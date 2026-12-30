@@ -6226,7 +6226,9 @@ const Net = (A, G) => {
   // ————— الغرفة
   const say = (t, bad) => { $('onS').textContent = t; $('onS').className = bad ? 'tip bad' : 'tip'; };
   function lobby(k) { for (const id of ['onPick', 'onHost', 'onJoin']) $(id).hidden = id !== k; if (k === 'onPick') { say(''); $('onGo').disabled = true; } }
-  function why(e) { return { 'browser-incompatible': 'متصفحك ما يدعم اللعب مع بعض. جرّب كروم أو سفاري.', 'peer-unavailable': 'ما فيه غرفة بهذا الرمز. تأكد من الرقم، ومن إن خويك لسا فاتح الغرفة.', network: 'ما قدرنا نوصل خدمة الغرف. تأكد من النت وجرّب مرة ثانية.', 'server-error': 'خدمة الغرف مشغولة. جرّب بعد شوي.', 'socket-error': 'انقطع الاتصال بخدمة الغرف. جرّب مرة ثانية.', 'socket-closed': 'انقطع الاتصال بخدمة الغرف. جرّب مرة ثانية.' }[e?.type] || 'ما ضبط الاتصال المباشر بين الجهازين. جرّبوا واي فاي بدل بيانات الجوال.'; }
+  // مفتوحة كملف أو داخل عارض، مو من رابطها
+  const boxed = () => !window.NETCFG && (!/^https?:$/.test(location.protocol) || location.origin === 'null' || window.origin === 'null' || !/\.github\.io$/.test(location.hostname) && window.top !== window);
+  function why(e) { if (boxed() && e?.type !== 'peer-unavailable') return 'أنت فاتح اللعبة كملف، والأونلاين ما يشتغل كذا. افتحها من رابطها في المتصفح.'; return { 'browser-incompatible': 'متصفحك ما يدعم اللعب مع بعض. جرّب كروم أو سفاري.', 'peer-unavailable': 'ما فيه غرفة بهذا الرمز. تأكد من الرقم، ومن إن خويك لسا فاتح الغرفة.', network: 'ما قدرنا نوصل خدمة الغرف. تأكد من النت وجرّب مرة ثانية.', 'server-error': 'خدمة الغرف مشغولة. جرّب بعد شوي.', 'socket-error': 'انقطع الاتصال بخدمة الغرف. جرّب مرة ثانية.', 'socket-closed': 'انقطع الاتصال بخدمة الغرف. جرّب مرة ثانية.' }[e?.type] || 'ما ضبط الاتصال المباشر بين الجهازين. جرّبوا واي فاي بدل بيانات الجوال.'; }
   function mk(id) { close(); return peer = new window.Peer(id, { debug: 0, ...(window.NETCFG || {}) }); }
   function create() {
     if (!window.Peer) return say(why({ type: 'browser-incompatible' }), 1); lobby('onHost'); code = String(10000 + Math.random() * 90000 | 0); $('onCode').textContent = '…'; say('نجهّز الغرفة…'); const p = mk(NETID + code);
@@ -6236,7 +6238,7 @@ const Net = (A, G) => {
     p.on('error', e => { if (p !== peer) return; if (e.type === 'unavailable-id' && tries++ < 5) return create(); if (!con && !['network', 'disconnected', 'socket-error', 'socket-closed'].includes(e.type) || !con && !p.open) { say(why(e), 1); $('onCode').textContent = '—'; } });
   }
   function join() {
-    const c = $('onIn').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if (c.length !== 5) return say('الرمز خمس أرقام.', 1); if (!window.Peer) return say(why({ type: 'browser-incompatible' }), 1); code = c; say('ندخل الغرفة…'); $('onJ').disabled = true; const p = mk(undefined);
+    const c = $('onIn').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if (c.length !== 5) return say('الرمز خمس أرقام.', 1); if (!window.Peer) return say(why({ type: 'browser-incompatible' }), 1); code = c; say('ندخل الغرفة…'); $('onJ').disabled = true; const p = mk(NETID + 'g-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
     p.on('open', () => { if (p === peer && !con) hook(p.connect(NETID + c, { reliable: true, serialization: 'json' }), false); }); p.on('error', e => { if (p !== peer || o.on) return; say(why(e), 1); $('onJ').disabled = false; close(); });
     clearTimeout(wait); wait = setTimeout(() => { if (p === peer && !o.on) { say(why(), 1); $('onJ').disabled = false; close(); } }, 25000);
   }
