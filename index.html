@@ -204,9 +204,16 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
 .istouch #buffs{top:112px}@media(max-height:460px){.istouch #buffs{top:98px}#buffs{gap:4px}#buffs div{padding:1px 10px 4px;min-width:96px;font-size:calc(14px*var(--z))}#buffs i{height:3px;margin-top:0}}
 
 #onPick,#onHost,#onJoin{display:grid;gap:10px}#onPick[hidden],#onHost[hidden],#onJoin[hidden]{display:none}#onCode{margin:0;display:flex;justify-content:center;gap:8px;font-size:38px;font-weight:800;min-height:62px;align-items:center}#onCode b{background:rgba(8,22,38,.9);color:#d8f4ff;border:1px solid #38b8ff;border-radius:4px;min-width:46px;text-align:center;padding:2px 0}#onIn{font:700 30px "IBM Plex Sans Arabic",Tahoma,sans-serif;letter-spacing:.28em;text-align:center;padding:8px;background:#10161e;color:#fff;border:1px solid #5a7a92;border-radius:4px;width:100%;box-sizing:border-box}#onS{min-height:1.5em;color:#cdefff}#onS.bad{color:#ffae9c}
-#mate{background:rgba(8,22,38,.86);color:#d8f4ff;padding:3px 12px 7px;border-radius:3px;font-weight:700;font-size:calc(15px*var(--z));min-width:112px;box-sizing:border-box}#mate[hidden]{display:none}#mate b{display:block;height:4px;background:rgba(255,255,255,.18);margin-top:3px}#mate u{display:block;height:100%;background:#5cd0ff;width:100%}#mate.low{color:#ffb4a6}#mate.low u{background:#ff6a50}
+#mate{display:flex;gap:4px}#mate[hidden]{display:none}#mate p{margin:0;background:rgba(8,22,38,.86);color:var(--c,#d8f4ff);padding:3px 9px 6px;border-radius:3px;font-weight:700;font-size:calc(14px*var(--z));min-width:70px;box-sizing:border-box;white-space:nowrap}#mate b{display:block;height:4px;background:rgba(255,255,255,.18);margin-top:3px}#mate u{display:block;height:100%;background:var(--c,#5cd0ff);width:100%}#mate .low{color:#ffb4a6}#mate .low u{background:#ff6a50}
 @media(max-height:460px){#onHost,#onPick{grid-template-columns:repeat(2,max-content);align-items:center}#onHost #diff{grid-column:1/-1}#onCode{font-size:28px;min-height:44px;gap:5px}#onCode b{min-width:34px}#mOn>#onS{order:0}#onHost fieldset{margin:0}}
 .mp>a.go{display:block;box-sizing:border-box;text-align:center;text-decoration:none;font:700 calc(17px*var(--z))/1.5 inherit;font-family:inherit;color:#e6fbff;background:linear-gradient(100deg,#12405c,#1f7a96);padding:12px 22px;border-radius:3px;min-height:48px}.mp>a.go[hidden]{display:none}.mp>a.go:hover,.mp>a.go:focus-visible{background:#2a90ae;outline:2px solid #9fe8ff}
+
+#rev{position:absolute;left:50%;top:60%;width:200px;height:8px;margin-left:-100px;background:rgba(0,0,0,.7)}#rev b{display:block;height:100%;width:0;background:#6cffa8}
+#abK{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);margin:0;display:flex;gap:8px;align-items:center;background:rgba(6,14,20,.82);color:#fff;padding:5px 12px;border-radius:3px;font-weight:700;font-size:calc(17px*var(--z))}#rev[hidden],#abK[hidden],#touch button[hidden]{display:none}
+#touch #tA1,#touch #tA2{width:64px;height:64px;background:rgba(20,104,66,.85);border-color:#a8f0c0}#touch #tA1{right:196px;bottom:22px}#touch #tA2{right:176px;bottom:98px;background:rgba(150,104,16,.88);border-color:#ffe0a0}#touch #tA1.on{background:#6cffa8;color:#062012}
+#clsF{flex-wrap:wrap}#clsF input:disabled+span{opacity:.4;text-decoration:line-through}#clsT,#clsW{margin:0}#clsW:empty{display:none}
+#mOn #clsF,#mOn #clsT,#mOn #clsW{order:-1}
+@media(max-height:460px){#mOn #clsF{grid-column:1/-1}#clsF legend{float:right;padding:8px 0 0 10px}#clsF span{min-height:38px}}
 
 </style>
 </head>
@@ -215,10 +222,10 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
 <div id="fx"><i id="scope" hidden></i><i id="blood"></i><i id="low"></i><i id="fade"></i></div>
 
 <div id="hud" hidden>
-  <div id="bossbar" hidden><b></b><small></small><i><u></u></i></div><div id="dot"></div><div id="hitmark"></div><div id="nums" aria-hidden="true"></div><div id="combo" hidden><span></span><i></i></div><div id="buffs"><section id="mate" hidden><span></span><b><u></u></b></section></div>
+  <div id="bossbar" hidden><b></b><small></small><i><u></u></i></div><div id="dot"></div><div id="hitmark"></div><div id="nums" aria-hidden="true"></div><div id="combo" hidden><span></span><i></i></div><div id="buffs"><section id="mate" hidden></section></div>
   <p id="goal"></p><p id="timer" hidden></p>
   <p id="prompt" hidden><kbd>E</kbd><span></span></p>
-  <div id="hold" hidden><b></b></div>
+  <div id="hold" hidden><b></b></div><div id="rev" hidden><b></b></div><p id="abK" hidden></p>
   <p id="phB" hidden><kbd>T</kbd><span></span></p><canvas id="gps" width="380" height="250" hidden></canvas>
   <p id="sub"></p>
   <div id="gun"><strong id="mag"></strong><span id="reserve"></span><small id="gunname"></small></div>
@@ -232,7 +239,7 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
 
 <div id="touch" hidden>
   <div id="look"></div><div id="stick"><i></i></div>
-  <button id="tFire"></button><button id="tAim"></button><button id="tUse"></button><button id="tReload"></button><button id="tSwap"></button><button id="tLight"></button><button id="tBag"></button><button id="tPhone"></button><button id="tPause"></button>
+  <button id="tFire"></button><button id="tAim"></button><button id="tUse"></button><button id="tReload"></button><button id="tSwap"></button><button id="tLight"></button><button id="tBag"></button><button id="tPhone"></button><button id="tA1" hidden></button><button id="tA2" hidden></button><button id="tPause"></button>
 </div>
 
 <section id="title" class="screen">
@@ -272,14 +279,16 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
       <div id="mSurv" class="mp" hidden>
         <p class="tip">موجات مصابين في ساحة مستشفى مهدوم ما تخلص. تبدأ بمسدس عادي، ومع الموجات توصلك أسلحة من عالم ثاني. اذبحهم ورا بعض عشان تتضاعف نقاطك، والقط اللي يطيح منهم.</p>
         <button id="start11">ابدأ البقاء <b class="beta">Beta</b></button>
-        <button id="tOn" hidden>العب مع خويك <b class="beta">Beta</b></button>
-        <a id="tOnL" class="go" href="https://raw.githack.com/saadaboeid220-arch/shaqqa13/main/index.html?online" target="_blank" rel="noopener">العب مع خويك أونلاين <b class="beta">Beta</b></a>
+        <button id="tOn" hidden>العب مع أخوياك <b class="beta">Beta</b></button>
+        <a id="tOnL" class="go" href="https://raw.githack.com/saadaboeid220-arch/shaqqa13/main/index.html?online" target="_blank" rel="noopener">العب مع أخوياك أونلاين <b class="beta">Beta</b></a>
         <p class="tip" id="tOnT">الأونلاين يفتح في صفحة ثانية، وحفظك هنا ما يتأثر.</p>
         <p class="tip" id="best"></p><p class="tip" id="rayN"></p>
         <button class="back quiet">رجوع</button>
       </div>
       <div id="mOn" class="mp" hidden>
-        <p class="tip">طور البقاء بلاعبين اثنين. واحد يسوي الغرفة، والثاني يدخل بالرمز. إذا طاح واحد يرجع بعد ما تخلص الموجة.</p>
+        <p class="tip">طور البقاء من لاعبين لين أربعة. واحد يسوي الغرفة، والباقين يدخلون بالرمز. إذا طاح واحد قوّموه، أو يرجع بعد ما تخلص الموجة. واللي ينقطع يقدر يدخل مرة ثانية بنفس الرمز.</p>
+        <fieldset class="gfx" id="clsF"><legend>قسمك</legend><label><input type="radio" name="cls" value="a" checked><span>مهاجم</span></label><label><input type="radio" name="cls" value="m"><span>معالج</span></label><label><input type="radio" name="cls" value="e"><span>مهندس</span></label></fieldset>
+        <p id="clsT" class="tip"></p><p id="clsW" class="tip" role="status"></p>
         <div id="onPick"><button id="onC">سوّ غرفة</button><button id="onOpenJ">ادخل برمز</button></div>
         <div id="onHost" hidden><p id="onCode" dir="ltr" aria-label="رمز الغرفة">—</p><button id="onShare" class="quiet">أرسل الدعوة</button><button id="onGo" disabled>ابدأ اللعب</button></div>
         <div id="onJoin" hidden><label for="onIn">رمز الغرفة</label><input id="onIn" inputmode="numeric" maxlength="5" autocomplete="off" dir="ltr" placeholder="12345"><button id="onJ">ادخل</button></div>
@@ -4848,7 +4857,7 @@ const Pad = G => {
     if (hit(B.left) && G.act.phone()) return; if (st.road) { if (hit(B.b) || hit(B.l3)) G.act.use(); if (hit(B.r3) || hit(B.up) || hit(B.y)) G.act.torch(); o.gas = Math.max(val(B.rt), p(B.a) ? 1 : 0); o.brake = Math.max(val(B.lt), p(B.x) ? 1 : 0); o.run = false; return; } o.gas = o.brake = 0;
     if (hit(B.rt)) M.fire = M.click = true; if (up(B.rt)) M.fire = false; if (hit(B.lt)) M.aim = true; if (up(B.lt)) M.aim = false; if (up(B.a)) K.tUse = false;
     if (hit(B.l3)) o.run = !o.run; if (Math.hypot(o.x, o.y) < .35 || o.y > .2) o.run = false; if (st.off) return;
-    if (hit(B.a)) { K.tUse = true; G.act.use(); } if (hit(B.b)) G.act.turn(); if (hit(B.x)) G.act.reload(); if (hit(B.y) || hit(B.back)) G.act.bag(); if (hit(B.r3) || hit(B.up)) G.act.torch(); if (hit(B.down)) G.act.heal(); if (hit(B.rb) || hit(B.right)) G.act.cycle(1); if (hit(B.lb) || hit(B.left)) G.act.cycle(-1);
+    if (hit(B.a)) { K.tUse = true; G.act.use(); } if (hit(B.b)) G.act.turn(); if (hit(B.x)) G.act.reload(); if (hit(B.y) || hit(B.back)) G.act.bag(); if (hit(B.up) && G.role()[1]) G.act.second(); else if (hit(B.r3) || hit(B.up)) G.act.torch(); if (hit(B.down)) G.act.heal(); if (hit(B.rb) || hit(B.right)) G.act.cycle(1); const R = G.role(); if (R[0]) { if (hit(B.lb)) K.KeyG = true; } else if (hit(B.lb)) G.act.cycle(-1); if (up(B.lb)) K.KeyG = false; if (hit(B.left)) G.act.cycle(-1);
   }
   let gp = null, side = 0;
   function rumble(s, ms) { if (!o.on || o.still || now() < buzz) return; buzz = now() + ms / 1000 * .7; try { gp?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: Math.min(1, s), weakMagnitude: Math.min(1, s * .8) })?.catch?.(() => { }); } catch { } }
@@ -5599,7 +5608,7 @@ const Drops = A => {
   function setup() { for (const o of L.slice()) drop1(o); on = {}; since = 0; wave = 0; last = ''; quiet = 0; P.boost = 1; P.insta = 0; for (const k in chips) chips[k].hidden = true; }
   function put(k, x, z) {
     const g = new THREE.Group(), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: icon(k), transparent: true, depthWrite: false, fog: false })), b = new THREE.Sprite(new THREE.SpriteMaterial({ map: beamT(), color: T[k][1], transparent: true, opacity: .5, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(.62); s.position.y = .95; b.center.set(.5, 0); b.scale.set(.55, 2.6, 1); g.add(b, s); g.position.set(x, A.W.ground(x, z), z); A.scene.add(g); L.push({ k, g, s, b, x, z, t: 24, a: R(0, 6) }); A.Snd.play('shard', { x, z }, .6); since = 0; last = k; }
-  function pick() { const low = A.count('ammo') + (A.S.mag.pistol || 0) < 24, W = Object.keys(T).filter(k => k !== last && !(on[k] > 6)).map(k => [k, T[k][3] + (k === 'ammo' && low ? 5 : 0)]); let q = Math.random() * W.reduce((a, w) => a + w[1], 0); for (const w of W) if ((q -= w[1]) <= 0) return w[0]; return W[0][0]; }
+  function pick() { const low = A.count('ammo') + (A.S.mag.pistol || 0) < 24 && A.has('pistol'), W = Object.keys(T).filter(k => k !== last && !(on[k] > 6)).map(k => [k, T[k][3] + (k === 'ammo' && low ? 5 : 0)]); let q = Math.random() * W.reduce((a, w) => a + w[1], 0); for (const w of W) if ((q -= w[1]) <= 0) return w[0]; return W[0][0]; }
   // كل ١٢ قتلة تقريبًا، وبحد أعلى للموجة
   function killed(e) { if (quiet > 0) return; since++; if (e.big && e.k !== 'pit') { put('ammo', e.x, e.z); return; } if (wave < 4 && L.length < 3 && since > 5 && Math.random() < .05 + (since - 6) * .018) { wave++; put(pick(), e.x, e.z); } }
   function take(o) {
@@ -5644,7 +5653,7 @@ const Crater = (A, arm) => {
   function wakeUp() { em = 3.4; roll = null; A.Snd.play('rumble', { x: at.x, z: at.z }, 1.6); A.Snd.play('holeOpen', null, .7); A.sub('الأرض تهتز... ابعد عن الحفرة!', 3.2); A.goal(); }
   function rise() { const f = F(), e = A.newFoe('pit' + n++, 'pit', 0, at.x, at.z); e.mh = e.hp *= Math.min(1.8, .55 + f.w * .05); e.em = 2.2; e.cd = 3; A.Snd.play('boom', e, 1.4); A.Snd.play('sting'); A.P.shake = 1.4; A.puff(v.set(at.x, .2, at.z), 0x50c8ff, 60, 6); A.puff(v, 0x5a4630, 50, 5); const dx = A.P.x - at.x, dz = A.P.z - at.z, d = Math.hypot(dx, dz); if (d < 3.4) { A.hurt(18, { yaw: Math.atan2(dx, dz) }); A.P.vx = (d > .1 ? dx / d : 0) * 9; A.P.vz = (d > .1 ? dz / d : 1) * 9; } A.goal(); }
   // ————— السلاح العشوائي
-  const free = sci => LOOT.filter(([t]) => !A.has(t) && (t !== 'ray' || A.rays.open()) && (!sci || SCI.includes(t)));
+  const free = sci => LOOT.filter(([t]) => !A.has(t) && A.roles.can(t) && (t !== 'ray' || A.rays.open()) && (!sci || SCI.includes(t)));
   const draw = L => { let k = Math.random() * L.reduce((a, l) => a + l[1], 0); for (const l of L) if ((k -= l[1]) <= 0) return l[0]; return L[0][0]; };
   function spin(gift) { const f = F(); if (!gift) { if (f.p < COST) { A.Snd.play('dry'); A.sub(`الحفرة تبي ${ar(COST)} نقطة، ومعك ${ar(f.p)}.`, 2.5); return; } f.p -= COST; } let L = gift ? free(1) : free(); if (!L.length) L = free(); const dud = !gift && Math.random() < .12; roll = { t: 0, w: gift && !A.has('fang') ? 'fang' : L.length && !dud ? draw(L) : null, dud, k: 0, nx: 0, gift }; A.Snd.play('holeOpen', { x: at.x, z: at.z }, 1); A.sub(gift ? A.has('fang') ? 'والحفرة ترد لك الجميل...' : 'نابه انكسر... وطالع لك من القاع!' : 'بلعت النقاط... وشي يطلع!', 2.5); }
   const model = t => { let g = mod[t]; if (!g) { g = mod[t] = new THREE.Group(); const o = Opt.fuse(Mod.item(t)), b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()); o.position.sub(c); g.add(o); g.scale.setScalar(1.7 / Math.max(.2, b.getSize(new THREE.Vector3()).length())); G.add(g); } return g; };
@@ -5707,25 +5716,26 @@ const Survive = A => {
   const get = t => { A.give(t); A.S.mag[t] = A.stat(t).mag; A.equip(t); look(); };
   const arm = t => { A.give(t); A.S.mag[t] = A.stat(t).mag || 0; if (t === 'magnum') A.give('mags', 6); if (t === 'rifle') A.give('rounds', 30); if (t === 'shotgun') A.give('shells', 6); A.equip(t); look(); A.hud(); }, cr = Crater(A, arm), sand = Sand(A), drops = Drops(A);
   let next = 0, idle = 0, id = 0, seen = 0;
-  function setup() { A.net.reset(); const W = A.W; next = 0; idle = 0; seen = 0; A.sci.clear(); look(); W.place(0); tanks(); cr.setup(); sand.setup(); drops.setup(); A.after(1, () => A.sub('أول موجة بعد شوي. المتجر عند صناديق الجيش، جنب الفانوس.', 4)); }
+  function setup() { A.net.reset(); const W = A.W; next = 0; idle = 0; seen = 0; A.sci.clear(); look(); W.place(0); tanks(); cr.setup(); sand.setup(); drops.setup(); A.roles.setup(); A.after(1, () => A.sub('أول موجة بعد شوي. المتجر عند صناديق الجيش، جنب الفانوس.', 4)); }
   function tanks() { for (const t of A.W.tanks) { t.off = false; t.g.visible = true; } A.dirty(); }
   const pool = w => ['normal', 'normal', 'normal', ...(w > 1 ? ['fast'] : []), ...(w > 2 ? ['crawl', 'fast'] : []), ...(w > 3 ? ['spit'] : []), ...(w > 5 ? ['blind', 'fast'] : []), ...(w >= SANDW ? ['bury', 'bury', 'bury'] : [])], bossOf = w => w % 5 ? null : ['tank', 'alpha', 'boss'][(w / 5 - 1) % 3];
   function start(both) {
-    const f = F(); if (!f.br) return; if (A.net.on && both !== 1) { if (A.net.push()) return; if (A.net.guest) return; } if (cr.busy()) { A.sub('خلّص من ساكن الحفرة أول!', 2.5); return; } f.br = 0; f.w++; f.left = Math.min(34, 4 + f.w * 2 + A.S.diff); if (A.net.on) f.left = Math.min(46, Math.round(f.left * 1.55)); f.boss = bossOf(f.w); idle = 0; next = 1; A.net.wave(f.w, f.boss); if (A.panel() === 'shop') A.show(null); fxStart(f.w, f.boss); record();
+    const f = F(); if (!f.br) return; if (A.net.on && both !== 1) { if (A.net.push()) return; if (A.net.guest) return; } if (cr.busy()) { A.sub('خلّص من ساكن الحفرة أول!', 2.5); return; } f.br = 0; f.w++; f.left = Math.min(34, 4 + f.w * 2 + A.S.diff); if (A.net.on) f.left = Math.min([34, 46, 56, 64][A.net.n - 1], Math.round(f.left * [1, 1.55, 2, 2.4][A.net.n - 1])); f.boss = bossOf(f.w); idle = 0; next = 1; A.net.wave(f.w, f.boss); if (A.panel() === 'shop') A.show(null); fxStart(f.w, f.boss); record();
   }
   // بداية الموجة ونهايتها عند كل لاعب
-  function fxStart(w, big) { F().br = 0; cr.wave(); drops.wave(); if (w === SANDW) A.after(2.5, () => A.sub('ريح ورمل... وفيه شي يمشي تحت الأرض! يسمعون خطواتك.', 5)); if (w % 3 === 1 && w > 1) tanks(); A.Snd.play('siren', null, .5); A.Snd.play('sting'); A.toast('الموجة ' + ar(w)); if (big) A.sub('معهم واحد كبير!', 3); A.goal(); }
-  function fxDone() { const f = F(), q = 100 + f.w * 40; f.p += q; f.tot += q; A.net.done(f.w); A.Snd.play('prize'); A.toast(`خلصت الموجة ${ar(f.w)}: +${ar(q)} نقطة`); A.goal(); record(); const nw = LAB.find(l => l[2] === f.w);
-    if (nw) A.after(1.2, () => { A.Snd.play('sting', null, .5); if (nw[0] === 'tesla' && !A.has('tesla')) { get('tesla'); A.sub('طلعت من الحفرة الزرقا: الصاعقة. هذي مو من عالمنا!', 5); } else A.toast('انفتح في المتجر: ' + A.name(nw[0])); });
-    A.after(nw ? 4.5 : 2.5, () => { if (F().br && !A.P.dead && !cr.busy() && !cr.roll) open(); });
+  function fxStart(w, big) { F().br = 0; cr.wave(); drops.wave(); A.roles.wave(w); if (w === SANDW) A.after(2.5, () => A.sub('ريح ورمل... وفيه شي يمشي تحت الأرض! يسمعون خطواتك.', 5)); if (w % 3 === 1 && w > 1) tanks(); A.Snd.play('siren', null, .5); A.Snd.play('sting'); A.toast('الموجة ' + ar(w)); if (big) A.sub('معهم واحد كبير!', 3); A.goal(); }
+  function fxDone() { const f = F(), q = 100 + f.w * 40; f.p += q; f.tot += q; A.roles.done(); A.net.done(f.w); A.Snd.play('prize'); A.toast(`خلصت الموجة ${ar(f.w)}: +${ar(q)} نقطة`); A.goal(); record(); const nw = LAB.find(l => l[2] === f.w);
+    if (nw) A.after(1.2, () => { if (!A.roles.can(nw[0])) return; A.Snd.play('sting', null, .5); if (nw[0] === 'tesla' && !A.has('tesla')) { get('tesla'); A.sub('طلعت من الحفرة الزرقا: الصاعقة. هذي مو من عالمنا!', 5); } else A.toast('انفتح في المتجر: ' + A.name(nw[0])); });
+    A.after(nw ? 4.5 : 2.5, () => { if (F().br && !A.P.dead && !cr.busy() && !cr.roll && !A.roles.busy()) open(); });
   }
+  const bench = () => !A.roles.on() || A.roles.me() === 'e' || !A.roles.eng();
   function record() { if (A.net.on) return; const f = F(), b = best(); f.new = f.new || f.w > b.w && b.w > 0 ? 1 : 0; A.store.set('best11', { w: Math.max(b.w, f.w), p: Math.max(b.p, f.tot) }); }
   function tick(dt) {
-    const f = F(), t = $('timer'), n = A.net.guest ? 0 : alive().length; A.sci.tick(dt); cr.tick(dt); sand.tick(dt); drops.tick(dt); if (A.W.sh) { A.W.sh = 0; A.dirty(); }
+    const f = F(), t = $('timer'), n = A.net.guest ? 0 : alive().length; A.sci.tick(dt); cr.tick(dt); sand.tick(dt); drops.tick(dt); A.roles.tick(dt); if (A.W.sh) { A.W.sh = 0; A.dirty(); }
     if (A.net.guest) f.left = A.net.leftN || 0; else if (f.br && cr.busy()) { } else if (f.br) { f.br = Math.max(.01, f.br - dt); if (f.br <= .02) start(1); }
     else {
-      const cap = Math.min(A.touch ? 6 : 9, 3 + Math.ceil(f.w / 2)) + (A.net.on ? 3 : 0); idle += dt;
-      if (f.left > 0 && n < cap && (next -= dt) <= 0) { const p = A.net.near(() => A.bosses.find(7, 22, true) || A.bosses.find(5, 24)); next = Math.max(.7, 2.6 - f.w * .12) * (A.net.on ? .7 : 1); if (p) { const L = pool(f.w), k = f.boss || (f.w === SANDW && f.left > 6 && Math.random() < .3 ? 'bury' : L[Math.random() * L.length | 0]), e = A.newFoe('w' + id++, k, Math.random() * 5 | 0, p[0], p[1], k === 'bury' ? 'stand' : 'chase'); if (k === 'bury') sand.born(e); f.boss = null; f.left--; idle = 0; const up = 1 + Math.min(2.6, (f.w - 1) * .05 + Math.max(0, f.w - 8) * .06); if (e.big) { e.mh = e.hp *= .55; e.sv = 1; } else e.hp *= up; } }
+      const cap = Math.min(A.touch ? 6 : 9, 3 + Math.ceil(f.w / 2)) + [0, 3, 4, 5][A.net.n - 1]; idle += dt;
+      if (f.left > 0 && n < cap && (next -= dt) <= 0) { const p = A.net.near(() => A.bosses.find(7, 22, true) || A.bosses.find(5, 24)); next = Math.max(.7, 2.6 - f.w * .12) * [1, .7, .58, .5][A.net.n - 1]; if (p) { const L = pool(f.w), k = f.boss || (f.w === SANDW && f.left > 6 && Math.random() < .3 ? 'bury' : L[Math.random() * L.length | 0]), e = A.newFoe('w' + id++, k, Math.random() * 5 | 0, p[0], p[1], k === 'bury' ? 'stand' : 'chase'); if (k === 'bury') sand.born(e); f.boss = null; f.left--; idle = 0; const up = 1 + Math.min(2.6, (f.w - 1) * .05 + Math.max(0, f.w - 8) * .06); if (e.big) { e.mh = e.hp *= .55 * [1, 1, 1.35, 1.7][A.net.n - 1]; e.sv = 1; } else e.hp *= up; } }
       // اللي ينشب بعيد يرجع قريب منك
       if (idle > 18 && n) { idle = 0; A.net.near(() => { for (const e of alive()) if (Math.hypot(e.x - A.P.x, e.z - A.P.z) > 4 && !A.sees(A.P.x, A.P.z, e.x, e.z)) { const p = A.bosses.find(5, 12, true); if (p) { [e.x, e.z] = p; if (e.under) { e.down = 9; continue; } if (e.st !== 'attack') e.st = 'chase'; } } }); }
       if (!f.left && !n && !f.boss) { f.br = 25; fxDone(); for (const e of A.foes.slice(0, -6)) A.remove(e); }
@@ -5736,15 +5746,16 @@ const Survive = A => {
   function open() { A.Snd.play('paper'); A.show('shop'); draw(); }
   function draw() {
     const f = F(), S = A.S; lab(); $('shopP').textContent = ar(f.p) + ' نقطة'; $('shopW').textContent = f.w ? `خلصت الموجة ${ar(f.w)}. الجاية: ${ar(f.w + 1)}${bossOf(f.w + 1) ? '، ومعها زعيم' : ''}.` : 'جهّز نفسك للموجة الأولى.';
-    $('shopL').replaceChildren(...SHOP.filter(([t]) => !NEED[t] || A.has(NEED[t])).map(([t, n, c]) => {
+    $('shopL').replaceChildren(...SHOP.filter(([t]) => A.roles.can(t) && (!NEED[t] || A.has(NEED[t])) && (t !== 'ammo' || A.has('pistol')) && (t !== 'parts' || bench())).map(([t, n, c]) => {
       const own = !n && A.has(t), lock = t === 'ray' && !A.rays.open(), b = document.createElement('button'), i = document.createElement('i'), a = document.createElement('b'), s = document.createElement('span'); i.style.backgroundImage = `url(${A.thumb(t)})`; a.textContent = A.name(t) + (n > 1 ? ' ×' + ar(n) : ''); s.textContent = own ? 'معك' : lock ? `خلّص ٤ فصول (${ar(A.rays.done())} من ٤)` : ar(c) + ' نقطة'; b.append(i, a, s); b.disabled = own || lock || f.p < c;
       b.onclick = () => { if (f.p < c) return; f.p -= c; if (n) A.give(t, n); else arm(t); A.Snd.play('ok'); A.hud(); draw(); }; return b;
     }));
   }
   function lab() {
     const f = F(), add = (img, n, d, txt, off, go) => { const b = document.createElement('button'), i = document.createElement('i'), a = document.createElement('b'), p = document.createElement('small'), s = document.createElement('span'); i.style.backgroundImage = `url(${img})`; a.textContent = n; p.textContent = d; s.textContent = txt; b.append(i, a, p, s); b.disabled = off; b.onclick = go; return b; };
-    const L = LAB.map(([t, c, w]) => { const own = A.has(t), lock = f.w < w; return add(A.thumb(t), A.name(t), ITEMS[t].d, own ? 'معك' : lock ? 'بعد الموجة ' + ar(w) : ar(c) + ' نقطة', own || lock || f.p < c, () => { if (f.p < c || A.has(t)) return; f.p -= c; get(t); A.Snd.play('prize'); draw(); }); });
-    L.push(add(A.thumb('fang'), A.name('fang'), A.has('fang') ? ITEMS.fang.d : 'ما ينباع. سرّه نايم في الحفرة.', A.has('fang') ? 'معك' : '؟؟؟', true, null));
+    $('shopUp').hidden = !bench(); const L = LAB.filter(([t]) => A.roles.can(t)).map(([t, c, w]) => { const own = A.has(t), lock = f.w < w; return add(A.thumb(t), A.name(t), ITEMS[t].d, own ? 'معك' : lock ? 'بعد الموجة ' + ar(w) : ar(c) + ' نقطة', own || lock || f.p < c, () => { if (f.p < c || A.has(t)) return; f.p -= c; get(t); A.Snd.play('prize'); draw(); }); });
+    if (A.roles.on()) { const R = A.roles, l = f.tu || 0, c = R.upCost(), mx = l >= 6; if (R.me() === 'e') L.unshift(add(A.thumb('rifle'), 'تطوير أسلحة الفريق', `ضربة كل أخوياك أقوى ١٢٪. المستوى ${ar(l)} من ${ar(6)}.`, mx ? 'وصلت الحد' : ar(c) + ' نقطة', mx || f.p < c, () => { if (R.upgrade()) draw(); })); else if (l || R.eng()) L.unshift(add(A.thumb('rifle'), 'أسلحة الفريق', 'المهندس هو اللي يطوّرها لكم.', 'المستوى ' + ar(l), true, null)); }
+    if (!A.roles.on()) L.push(add(A.thumb('fang'), A.name('fang'), A.has('fang') ? ITEMS.fang.d : 'ما ينباع. سرّه نايم في الحفرة.', A.has('fang') ? 'معك' : '؟؟؟', true, null));
     if (anySci()) { const c = ocCost(), max = (f.oc || 0) >= 6; L.push(add(A.thumb(SCI.findLast(A.has)), 'شحنة زايدة', `كل أسلحة هالعالم أقوى ٢٥٪. المستوى ${ar(f.oc || 0)} من ${ar(6)}.`, max ? 'وصلت الحد' : ar(c) + ' نقطة', max || f.p < c, () => { if (f.p < c) return; f.p -= c; f.oc = (f.oc || 0) + 1; A.Snd.play('prize'); draw(); })); }
     $('shopF').replaceChildren(...L);
   }
@@ -6261,15 +6272,136 @@ const Relay = (() => {
 
 </script>
 <script>
-// اللعب مع خويك: جهاز الهوست يحرّك المصابين ويحسب الموجات، والثاني يشوف ويضرب ويرسل. الاتصال مباشر بين الجهازين، وإذا انمنع يمر من relay.js
-const NETV = 1, NETID = 'shaqqa13-coop-';
+// أقسام الأونلاين: المعالج يداوي ويقوّم، المهندس يركّب أجهزة ويطوّر الأسلحة، والمهاجم دمه أعلى وله كل الأسلحة
+const ROLES = { a: ['مهاجم', 'دمه أعلى، ويستخدم كل الأسلحة.'], m: ['معالج', 'يداوي من بعيد ويقوّم اللي يطيح. مسدس وسكين، وماقنم خاص من الموجة ١٦.'], e: ['مهندس', 'أجهزة تساعدكم، وتطوير أسلحة الفريق. فأس ورشاش.'] };
+const Roles = A => {
+  const $ = A.$, ar = A.ar, V = THREE.Vector3, P = A.P, F = () => A.S.flags, KIT = { m: ['torch', 'flare', 'knife', 'pistol', 'magnum'], e: ['torch', 'flare', 'axe', 'rifle'] }, GUNS = ['knife', 'axe', 'pistol', 'shotgun', 'magnum', 'rifle', 'hunter', 'ray', 'tesla', 'frost', 'plasma', 'hole', 'fang'], DUR = 15, MAXG = 2;
+  const net = () => A.net, on = () => A.net.on && A.S?.part === 11, me = () => on() ? A.net.cls : '', num = (x, a, b) => typeof x === 'number' && isFinite(x) ? Math.max(a, Math.min(b, x)) : a, r2 = x => Math.round(x * 100) / 100, v = new V(), v1 = new V(), v2 = new V();
+  let meter = 0, buff = 0, prog = 0, tgt = null, acc = 0, hT = 0, beepT = 0, was = false, did = false, devs = new Map(), ids = 0, syncT = 0, healed = 0, tur = false, info = '', scan = 0;
+  const box = $('buffs'), chip = (c, cls) => { const d = document.createElement('div'), s = document.createElement('span'), i = document.createElement('i'); d.append(s, i); d.style.setProperty('--c', c); d.hidden = true; if (cls) d.id = cls; box.append(d); return d; }, cM = chip('#7dffb0', 'cM'), cB = chip('#ffd24a', 'cB');
+  const bar = (d, t, k) => { d.hidden = !t; if (!t) return; if (d.firstChild.textContent !== t) d.firstChild.textContent = t; d.lastChild.style.transform = `scaleX(${Math.max(0, Math.min(1, k)).toFixed(3)})`; };
+  const can = t => { const k = KIT[me()]; return !k || !GUNS.includes(t) || k.includes(t) && (t !== 'magnum' || F().w >= 16); };
+  const hasCls = c => me() === c || [...A.net.mates.values()].some(Q => Q.c === c);
+
+  // ————— العدة والقوة
+  function setup() {
+    clear(); meter = buff = prog = 0; bag.length = 0; tgt = null; was = false; P.quick = 1; P.armor = 1; if (!on()) return; const S = A.S, c = me(); P.armor = c === 'a' ? .62 : 1;
+    if (c === 'e') { S.inv = S.inv.filter(i => !['pistol', 'knife', 'ammo'].includes(i.t)); A.give('axe'); A.give('rifle'); A.give('rounds', 90); S.mag.rifle = A.stat('rifle').mag; A.equip('rifle', true); }
+    if (c === 'm' && F().w >= 16) gift(); touch(); A.hud(); A.after(4.8, () => { if (on()) A.sub(`أنت ${ROLES[c][0]}. ${c === 'm' ? 'استمر على «عالج» وعينك على خويك.' : c === 'e' ? 'ركّب أجهزتك قبل الموجة، وصلّحها بعدها.' : 'دمك أعلى من الباقين، خلّك قدامهم!'}`, 5); });
+  }
+  function gift() { if (A.has('magnum')) return; A.give('magnum'); A.give('mags', 30); A.S.mag.magnum = A.stat('magnum').mag; A.equip('magnum'); A.Snd.play('prize'); A.sub('ماقنم المعالج: ضربته مضاعفة!', 4); }
+  function wave(w) { if (me() === 'm' && w >= 16) gift(); }
+  // آخر الموجة: كل أجهزة المهندس تخرب
+  function done() { if (me() !== 'e') return; for (const d of devs.values()) if (d.mine) d.hp = 0; for (const b of bag) b.hp = 0; syncT = 0; if ([...devs.values()].some(d => d.mine)) A.after(1.8, () => A.sub('أجهزتك خربت! قرّب منها واستمر على «صلّح» قبل الموجة الجاية.', 5)); }
+  const mult = () => !on() ? 1 : tur ? 1 : (buff > 0 ? 2 : 1) * (1 + (F().tu || 0) * .12) * (me() === 'm' && A.S.weapon === 'magnum' ? 2 : 1);
+
+  // ————— المعالج
+  function aim() {
+    const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw); let best = null, bs = 1e9; for (const Q of A.net.mates.values()) {
+      if (!Q.t || performance.now() - Q.t > 4000 || !Q.dead && Q.hp >= 100) continue; const dx = Q.x - P.x, dz = Q.z - P.z, d = Math.hypot(dx, dz), dot = d < 1.6 ? 1 : (dx * fx + dz * fz) / d; if (d > (Q.dead ? 14 : 26) || dot < .8 || !A.sees(P.x, P.z, Q.x, Q.z)) continue; const s = (1 - dot) * 60 + d * .1 + (Q.dead ? -9 : Q.hp * .05) - (Q === tgt ? 3 : 0); if (s < bs) { bs = s; best = Q; }
+    } return best;
+  }
+  const fill = n => { const b = meter; meter = Math.min(100, meter + n); if (b < 100 && meter >= 100) { A.Snd.play('ok'); A.toast('الدعم جاهز! دبل دمج وتعشيق سريع للكل'); touch(); } };
+  function revive(Q, sec, dt) { prog += dt / sec; if ((acc += dt) > .25) { acc = 0; A.net.send(['hl', Q.s, 0]); } beam(P, Q); if (prog >= 1) { prog = 0; A.net.send(['rv', Q.s]); Q.dead = 0; A.Snd.play('heal'); A.toast('قوّمته!'); pay(200); if (me() === 'm') fill(35); } }
+  const pay = n => { F().p += n; F().tot += n; };
+  function heal(dt) {
+    const Q = aim(); if (Q !== tgt) { tgt = Q; prog = 0; } if (Q?.dead) return revive(Q, 2.5, dt); prog = 0; if (Q) { acc += dt; beam(P, Q); if (acc > .25) { const n = Math.min(5.5, 100 - Q.hp); acc = 0; A.net.send(['hl', Q.s, r2(n)]); fill(n / 1.6); healed += n; if (healed > 20) { pay(20); healed -= 20; } } }
+    else if (A.S.hp < 100) { const n = Math.min(6 * dt, 100 - A.S.hp); A.S.hp += n; fill(n / 5); if ((acc += dt) > .25) { acc = 0; A.hud(); } } else return;
+    if ((beepT -= dt) < 0) { beepT = .5; A.Snd.play('beep', null, .25); }
+  }
+  function boost() { buff = DUR; A.Snd.play('prize'); A.toast('دبل دمج وتعشيق سريع!'); P.shake = Math.max(P.shake, .12); }
+  // خيط أخضر بين المعالج واللي يداويه
+  const beams = []; function beam(a, b) { let o = beams.find(o => o.a === a && o.b === b) || beams.find(o => o.t <= 0); if (!o) { if (beams.length > 5) return; const m = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1, 5), new THREE.MeshBasicMaterial({ color: 0x35e07c, transparent: true, opacity: .7, depthWrite: false, fog: false })); beams.push(o = { m }); } if (!o.m.parent) A.scene.add(o.m); o.a = a; o.b = b; o.t = .35; }
+
+  // ————— أجهزة المهندس
+  const mats = () => mats.m ??= { b: new THREE.MeshStandardMaterial({ color: 0x3f4a3c, roughness: .7, metalness: .3 }), d: new THREE.MeshStandardMaterial({ color: 0x1b1e22, roughness: .5, metalness: .6 }), y: new THREE.MeshStandardMaterial({ color: 0xc88a1e, roughness: .6 }) };
+  function model(k) {
+    const g = new THREE.Group(), top = new THREE.Group(), M = mats(), add = (p, geo, m, x, y, z, rx = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); p.add(o); return o; }, C = (r, h, r1 = r) => new THREE.CylinderGeometry(r, r1, h, 10), B = (x, y, z) => new THREE.BoxGeometry(x, y, z), lamp = new THREE.MeshBasicMaterial({ color: 0x5cff9a, fog: false });
+    if (k === 'g') { for (let i = 0; i < 3; i++) { const p = new THREE.Group(); p.rotation.y = i * 2.094; add(p, B(.05, .72, .05), M.d, 0, .32, .2, -.55); add(p, B(.12, .03, .14), M.y, 0, .015, .4); g.add(p); } add(g, C(.07, .2), M.d, 0, .68, 0); top.position.y = .88; add(top, B(.3, .24, .42), M.b, 0, 0, 0); add(top, B(.32, .05, .2), M.y, 0, .1, .08); for (const x of [-.06, .06]) add(top, C(.024, .52), M.d, x, .01, -.44, Math.PI / 2); add(top, C(.1, .16), M.d, .23, -.02, .02, 0, Math.PI / 2); add(top, new THREE.SphereGeometry(.035, 8, 6), lamp, 0, .16, .1); }
+    else { add(g, C(.24, .12, .3), M.d, 0, .06, 0); add(g, C(.07, .95), M.b, 0, .55, 0); for (const y of [.4, .62, .84]) add(g, new THREE.TorusGeometry(.17, .025, 6, 16), M.y, 0, y, 0, Math.PI / 2); top.position.y = 1.12; add(top, new THREE.SphereGeometry(.12, 12, 8), new THREE.MeshBasicMaterial({ color: 0x8fdcff, fog: false }), 0, 0, 0); add(top, new THREE.SphereGeometry(.03, 8, 6), lamp, .1, -.2, 0); const r = new THREE.Mesh(new THREE.RingGeometry(3.05, 3.15, 40), new THREE.MeshBasicMaterial({ color: 0x6cc8ff, transparent: true, opacity: .35, depthWrite: false, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.position.y = .03; g.add(r); g.ring = r; }
+    const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.glint, false), color: k === 'g' ? 0xffc070 : 0x9fe0ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); fl.visible = false; fl.scale.setScalar(k === 'g' ? .5 : 1.1); fl.position.set(0, 0, k === 'g' ? -.74 : 0); top.add(fl); g.add(top); return { g, top, lamp, fl };
+  }
+  function make(id, k, x, z, yaw, hp, mine) { const m = model(k), d = { id, k, x, z, yaw, hp, mine, m, t: 0, s: 0, f: 0 }; m.g.position.set(x, A.W.ground(x, z), z); m.g.rotation.y = 0; m.top.rotation.y = yaw; A.scene.add(m.g); devs.set(id, d); return d; }
+  function kill(d) { A.scene.remove(d.m.g); d.m.g.traverse(o => o.geometry?.dispose()); devs.delete(d.id); }
+  function clear() { for (const d of [...devs.values()]) kill(d); for (const o of beams) { A.scene.remove(o.m); o.t = 0; } }
+  const near = () => { let b = null, bd = 1.7; for (const d of devs.values()) if (d.mine) { const q = Math.hypot(d.x - P.x, d.z - P.z); if (q < bd) { bd = q; b = d; } } return b; };
+  const mineOf = k => [...devs.values()].filter(d => d.mine && d.k === k);
+  function place(k) {
+    if (mineOf(k).length >= (k === 'g' ? MAXG : 1)) { A.toast(k === 'g' ? 'عندك مدفعين. قرّب من واحد وشيله عشان تنقله' : 'السياج مركّب. قرّب منه وشيله عشان تنقله'); return; }
+    const c = { x: P.x - Math.sin(P.yaw) * 1.15, z: P.z - Math.cos(P.yaw) * 1.15 }, x = c.x, z = c.z; A.collide(c, .3); if (Math.hypot(c.x - x, c.z - z) > .5 || !A.sees(P.x, P.z, c.x, c.z)) { A.toast('المكان ما يكفي'); A.Snd.play('locked', null, .5); return; }
+    const old = bag.find(b => b.k === k); if (old) bag.splice(bag.indexOf(old), 1); make(++ids, k, c.x, c.z, P.yaw, old ? old.hp : 100, true); A.Snd.play('ok'); A.Snd.play('thud', c, .7); syncT = 0;
+  }
+  // اللي تشيله ترجع له نفس حالته، عشان الشيل ما يكون تصليح مجاني
+  const bag = [];
+  function lift(d) { bag.push({ k: d.k, hp: d.hp }); kill(d); A.Snd.play('pick'); syncT = 0; }
+  function shoot(d, e) { d.f = .07; if (d.k === 'g') { d.yaw = Math.atan2(d.x - e.x, d.z - e.z); A.Snd.play('pistol', d, .22); line(d, e); } else A.Snd.play('tesla', d, .3); }
+  const lines = []; function line(d, e) { let o = lines.find(o => o.t <= 0); if (!o) { if (lines.length > 5) return; const m = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, 1, 4), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); lines.push(o = { m }); } if (!o.m.parent) A.scene.add(o.m); o.t = .06; span(o.m, v1.set(d.x, d.m.g.position.y + .9, d.z), v2.set(e.x, A.W.ground(e.x, e.z) + 1.1, e.z)); }
+  function span(m, a, b) { v.copy(b).sub(a); const L = v.length() || .01; m.scale.set(1, L, 1); m.position.copy(a).addScaledVector(v, .5); m.quaternion.setFromUnitVectors(new V(0, 1, 0), v.divideScalar(L)); }
+  function hurtBy(e, n, d) { tur = true; const h = $('hitmark').style.opacity; try { A.damage(e, n, 'body', new V(e.x - d.x, .1, e.z - d.z).normalize(), new V(e.x, A.W.ground(e.x, e.z) + 1.1, e.z)); } finally { tur = false; $('hitmark').style.opacity = h; } }
+  function run(d, dt) {
+    const w = 1 + F().w * .07; for (const e of A.foes) if (e.st !== 'dead' && !e.under && Math.hypot(e.x - d.x, e.z - d.z) < 1.15) d.hp -= dt * (e.big ? 20 : 7);
+    if (d.hp > 0 && (d.t -= dt) <= 0) {
+      const R = d.k === 'g' ? 13 : 3.1, L = A.foes.filter(e => e.st !== 'dead' && !e.under && Math.hypot(e.x - d.x, e.z - d.z) < R && A.sees(d.x, d.z, e.x, e.z)).sort((a, b) => Math.hypot(a.x - d.x, a.z - d.z) - Math.hypot(b.x - d.x, b.z - d.z)); d.t = L.length ? d.k === 'g' ? .2 : .5 : .25;
+      if (L.length) { if (d.k === 'g') { shoot(d, L[0]); A.net.send(['dz', d.id, L[0].nid || 0]); hurtBy(L[0], 9 * w, d); d.hp -= 1.4; } else { shoot(d, L[0]); A.net.send(['dz', d.id, L[0].nid || 0]); for (const e of L.slice(0, 3)) { if (!e.big) { e.held = .4; A.net.pull(e); } hurtBy(e, 10 * w, d); } d.hp -= 3; } }
+    }
+    if (d.hp <= 0) { d.hp = 0; A.Snd.play('locked', d); A.puff(v.set(d.x, d.m.g.position.y + .9, d.z), 0x404040, 20, 2); A.toast((d.k === 'g' ? 'المدفع' : 'السياج') + ' خرب!'); syncT = 0; }
+  }
+
+  // ————— الأزرار: الأول ينضغط باستمرار، والثاني ضغطة
+  function downNear() { if (hasCls('m')) return null; let b = null, bd = 2.1; for (const Q of A.net.mates.values()) if (Q.dead && Q.t) { const d = Math.hypot(Q.x - P.x, Q.z - P.z); if (d < bd) { bd = d; b = Q; } } return b; }
+  const label = () => { const c = me(); if (!c || P.dead) return [null, null]; if (c === 'm') return [tgt?.dead ? 'قوّم' : 'عالج', meter >= 100 ? 'دعم!' : null]; const q = downNear(); if (q) return ['قوّم', null]; if (c === 'e') { const d = near(); return [d ? d.hp < 100 ? 'صلّح' : 'شيل' : mineOf('g').length < MAXG ? 'مدفع' : null, d ? null : mineOf('c').length ? null : 'سياج']; } return [null, null]; };
+  function touch() { const [a, b] = on() ? label() : [null, null]; for (const [id, t, i] of [['tA1', a, me() === 'm' || a === 'قوّم' ? 'heal' : a === 'صلّح' || a === 'شيل' ? 'fix' : 'gun2'], ['tA2', b, me() === 'm' ? 'star' : 'zap']]) { $(id).hidden = !t; if (t) A.icon(id, i, t); } $('tA1').classList.toggle('on', me() === 'm' && !!tgt); const pc = $('abK'), t = !A.touch && (a || b) ? [a && ['G', a + (me() === 'm' && tgt ? ' ' + A.net.nm(tgt) : '')], b && ['V', b]].filter(Boolean) : null, k = t ? t.join() : ''; if (pc.dataset.k !== k) { pc.dataset.k = k; pc.hidden = !t; pc.replaceChildren(...(t || []).flatMap(([q, n]) => { const e = document.createElement('kbd'), s = document.createElement('span'); e.textContent = A.pad ? q === 'G' ? 'LB' : '↑' : q; s.textContent = n; return [e, s]; })); } }
+  function second() { if (!on() || P.dead) return; const c = me(); if (c === 'm') { if (meter < 100) { A.toast(`عدّاد الدعم ${ar(Math.floor(meter))}٪. داو أخوياك يتعبّى`); return; } meter = 0; A.net.send(['bf']); boost(); pay(100); } else if (c === 'e') { const d = near(); if (!d) place('c'); } touch(); }
+  function hold(dt, h) {
+    const c = me(), first = h && !was; was = h; if (first) did = false; if (!h || P.dead) { prog = 0; if (c === 'm' && !P.dead && (scan -= dt) < 0) { scan = .2; tgt = aim(); } return; }
+    if (c === 'm') return heal(dt); const q = downNear(); if (q) { if (q !== tgt) { tgt = q; prog = 0; } return revive(q, 5, dt); } if (c !== 'e') return;
+    const d = near(); if (d && d.hp < 100 && !did) { prog += dt / 2.2; if ((beepT -= dt) < 0) { beepT = .4; A.Snd.play('thud', d, .5); } if (prog >= 1) { prog = 0; did = true; const b = d.hp <= 0; d.hp = 100; syncT = 0; A.Snd.play('ok'); A.toast('تصلّح!'); if (b) pay(100); } return; }
+    prog = 0; if (first) { did = true; d ? lift(d) : place('g'); }
+  }
+
+  function tick(dt) {
+    if (!on()) { if (devs.size) clear(); if (!cM.hidden || !cB.hidden) { cM.hidden = cB.hidden = true; } if (!$('tA1').hidden || !$('tA2').hidden || !$('abK').hidden) { $('tA1').hidden = $('tA2').hidden = $('abK').hidden = true; } return; }
+    const c = me(); hold(dt, !!A.key.KeyG && A.panel() === null); if (buff > 0 && (buff -= dt) <= 0) A.Snd.play('beep', null, .5); P.quick = buff > 0 ? 1.8 : 1;
+    if (dt && A.S.inv.some(i => !can(i.t))) { A.S.inv = A.S.inv.filter(i => can(i.t)); if (!A.has(A.S.weapon)) A.equip(KIT[c].findLast(A.has)); A.hud(); } bar(cM, c === 'm' ? meter >= 100 ? 'الدعم جاهز' : 'الدعم ' + ar(Math.floor(meter)) + '٪' : '', meter / 100); bar(cB, buff > 0 ? 'دبل دمج + تعشيق سريع' : '', buff / DUR);
+    const H = $('rev'); if (prog > 0) { H.hidden = false; H.firstChild.style.width = prog * 100 + '%'; did2 = true; } else if (did2) { did2 = false; H.hidden = true; }
+    for (const d of devs.values()) { if (d.mine && d.hp > 0) run(d, dt); d.f -= dt; const T = d.m.top; let y = (d.yaw - T.rotation.y + Math.PI * 3) % (Math.PI * 2) - Math.PI; if (y < -Math.PI) y += Math.PI * 2; if (d.k === 'g') { T.rotation.y += y * Math.min(1, dt * 14); T.rotation.x = d.hp > 0 ? 0 : -.5; } d.m.fl.visible = d.f > 0; d.m.lamp.color.setHex(d.hp <= 0 ? 0xff3020 : d.hp < 35 ? 0xffb030 : 0x5cff9a); if (d.m.g.ring) d.m.g.ring.visible = d.hp > 0; if (d.hp <= 0 && (d.s -= dt) < 0) { d.s = .5; A.puff(v.set(d.x, d.m.g.position.y + 1, d.z), 0x555555, 2, .8); } }
+    for (const o of beams) if (o.t > 0) { o.t -= dt; o.m.visible = o.t > 0; if (o.t > 0) { const y = q => q === P ? P.eye - .45 : (q.gy || 0) + (q.dead ? .4 : 1.15); span(o.m, v1.set(o.a.x + (o.a === P ? Math.cos(P.yaw) * .22 - Math.sin(P.yaw) * .5 : 0), y(o.a) + (o.a === P ? .2 : 0), o.a.z + (o.a === P ? -Math.sin(P.yaw) * .22 - Math.cos(P.yaw) * .5 : 0)), v2.set(o.b.x, y(o.b), o.b.z)); o.m.material.opacity = .45 + Math.random() * .35; } } for (const o of lines) { o.t -= dt; o.m.visible = o.t > 0; }
+    if (c === 'e' && (syncT -= dt) <= 0) { syncT = .5; A.net.send(['dv', F().tu || 0, [...devs.values()].filter(d => d.mine).map(d => [d.id, d.k, r2(d.x), r2(d.z), r2(d.yaw), Math.round(d.hp)])]); }
+    if ((hT -= dt) < 0) { hT = .15; touch(); for (const d of [...devs.values()]) if (!d.mine && (!A.net.mates.has(d.o) || A.net.mates.get(d.o).c !== 'e')) kill(d); }
+  }
+  let did2 = false;
+
+  // ————— رسايل الأقسام، وكل وحدة ما تنقبل إلا من صاحب القسم
+  function msg(m, Q) {
+    const t = m[0];
+    if (t === 'hl') { if (m[1] !== A.net.me) { const q = A.net.mates.get(m[1]); if (q) beam(Q, q); return; } beam(Q, P); if (Q.c === 'm' && !P.dead) { const n = num(m[2], 0, 6), b = A.S.hp; A.S.hp = Math.min(100, b + n); if (n && b < 100) A.hud(); } return; }
+    if (t === 'rv') { if (Q.c !== 'm' && hasCls('m')) return; const q = A.net.mates.get(m[1]); if (m[1] === A.net.me) A.net.rise(); else if (q) q.dead = 0; return; }
+    if (t === 'bf') { if (Q.c === 'm') boost(); return; }
+    if (Q.c !== 'e') return;
+    if (t === 'dz') { const d = devs.get(Q.s + ':' + m[1]), e = A.net.find(m[2]); if (d && e) shoot(d, e); return; }
+    if (t === 'dv' && Array.isArray(m[2])) { const f = F(), l = num(m[1], 0, 6) | 0; if (l > (f.tu || 0)) { f.tu = l; A.toast(`المهندس طوّر أسلحتكم! المستوى ${ar(l)}`); A.Snd.play('prize'); } const seen = new Set(); for (const a of m[2].slice(0, 4)) { if (!Array.isArray(a) || !['g', 'c'].includes(a[1])) continue; const id = Q.s + ':' + (num(a[0], 0, 1e6) | 0), x = num(a[2], 0, 60), z = num(a[3], 0, 60); seen.add(id); let d = devs.get(id); if (!d) { d = make(id, a[1], x, z, num(a[4], -99, 99), 100, false); d.o = Q.s; } d.hp = num(a[5], 0, 100); } for (const d of [...devs.values()]) if (!d.mine && d.o === Q.s && !seen.has(d.id)) kill(d); }
+  }
+  // ————— المتجر
+  const upCost = () => 700 + (F().tu || 0) * 500, eng = () => hasCls('e');
+  function upgrade() { const f = F(), c = upCost(); if (me() !== 'e' || (f.tu || 0) >= 6 || f.p < c) return false; f.p -= c; f.tu = (f.tu || 0) + 1; syncT = 0; A.Snd.play('prize'); A.toast('تطوّرت أسلحة الفريق كله'); return true; }
+  return { busy: () => on() && me() === 'e' && [...devs.values()].some(d => d.mine && d.hp <= 0), label, setup, tick, wave, done, mult, can, msg, second, upgrade, upCost, on, me, eng, get tur() { return tur; }, get meter() { return meter; }, set meter(x) { meter = x; }, get buff() { return buff; }, devs, get tgt() { return tgt; } };
+};
+
+</script>
+<script>
+// اللعب مع أخوياك (لين أربعة): جهاز الهوست (رقم ٠) يحرّك المصابين ويحسب الموجات ويوصّل رسايل الباقين لبعض. الاتصال مباشر بين الجهازين، وإذا انمنع يمر من relay.js
+const NETV = 3, MAXP = 4, NETID = 'shaqqa13-coop-';
 const Net = (A, G) => {
   const $ = A.$, ar = A.ar, V = THREE.Vector3, P = A.P, KEYS = ['x', 'z', 'gy', 'eye', 'vx', 'vz', 'yaw'], ST = ['stand', 'chase', 'attack', 'dead', 'rise', 'lie', 'spit'], v = new V();
-  const o = { on: false, host: false, guest: false, by: 0, sw: 0, Q: null, quiet: 0, live: false };
-  const real = {}; let peer = null, con = null, code = '', byId = new Map(), nid = 0, snapT = 0, lastRx = 0, spec = 0, rdy = [0, 0], over = 0, mate = null, rx = 0, shotN = null, tries = 0, wait = 0, rel = null, relT = 0, pullT = 0, beat = 0;
+  const o = { on: false, host: false, guest: false, by: 0, sw: 0, me: 0, quiet: 0, live: false, cls: 'a' };
+  const real = {}; let peer = null, con = null, code = '', byId = new Map(), nid = 0, snapT = 0, lastRx = 0, spec = 0, rdy = new Set(), over = 0, turn = 0, late = 0, specQ = null, rx = 0, shotN = null, tries = 0, wait = 0, rel = null, relT = 0, pullT = 0, beat = 0;
   const num = (x, a, b, d = 0) => typeof x === 'number' && isFinite(x) ? Math.max(a, Math.min(b, x)) : d, r2 = x => Math.round(x * 100) / 100, r3 = x => Math.round(x * 1000) / 1000, vec = (a, m = 200) => Array.isArray(a) && a.length === 3 ? new V(num(a[0], -m, m), num(a[1], -m, m), num(a[2], -m, m)) : null, arr = a => a ? [r3(a.x), r3(a.y), r3(a.z)] : 0;
-  const send = m => { if (con?.open) try { con.send(m); } catch { } }, inGame = () => o.on && A.S?.part === 11 && A.W?.key === 11;
-  const awake = () => o.Q && o.Q.t && performance.now() - o.Q.t < 4000, mateUp = () => awake() && !o.Q.dead;
+  const mates = new Map(), links = new Set(), POS = [[0, 0], [1.1, 0], [-1.1, 0], [2.2, 0]], COL = [0x1d3c58, 0x6a3a1e, 0x2c5a34, 0x5a2c56], TAG = ['#9fe8ff', '#ffc48f', '#a8f0a0', '#f0a8e8'];
+  const put = (c, m) => { if (c?.open) try { c.send(m); } catch { } }, to = (s, m) => { for (const l of links) if (l.s === s) put(l.c, m); };
+  const send = m => { if (o.host) { for (const l of links) if (l.s) put(l.c, m); } else put(con, m); }, inGame = () => o.on && A.S?.part === 11 && A.W?.key === 11;
+  const awake = Q => Q.t && performance.now() - Q.t < 4000, ups = () => [...mates.values()].filter(Q => !Q.dead && awake(Q)), mateUp = () => ups().length > 0;
+  const cn = Q => ROLES[Q.c][0], CL = c => Object.hasOwn(ROLES, c) ? c : 'a', taken = (c, me) => c !== 'a' && (me !== 0 && o.cls === c || [...mates.values()].some(Q => Q.s !== me && Q.c === c)), list = () => ['in', [...mates.keys()], [o.cls, ...[...mates.values()].map(Q => Q.c)]];
+  const nm = Q => mates.size < 2 ? 'خويك' : 'لاعب ' + ar(Q.s + 1);
 
   // ————— الغرفة
   const say = (t, bad) => { $('onS').textContent = t; $('onS').className = bad ? 'tip bad' : 'tip'; };
@@ -6280,88 +6412,134 @@ const Net = (A, G) => {
   function mk(id) { close(); return peer = new window.Peer(id, { debug: 0, ...(window.NETCFG || {}) }); }
   function create() {
     if (!window.Peer) return say(why({ type: 'browser-incompatible' }), 1); lobby('onHost'); code = String(10000 + Math.random() * 90000 | 0); $('onCode').textContent = '…'; say('نجهّز الغرفة…'); const p = mk(NETID + code);
-    p.on('open', () => { if (p !== peer) return; tries = 0; $('onCode').replaceChildren(...[...code].map(c => { const b = document.createElement('b'); b.textContent = ar(+c); return b; })); if (!con) say('أرسل الرمز لخويك، وخلّ اللعبة مفتوحة لين يدخل.'); });
-    p.on('connection', c => { if (p !== peer) return; if (o.on && con && con !== c) { c.on('open', () => { c.send(['full']); setTimeout(() => c.close(), 500); }); return; } const old = con; hook(c, true); if (old && old !== c) try { old.close(); } catch { } if (Relay.valid(c.metadata)) backup(c.metadata, true, 4500); });
+    p.on('open', () => { if (p !== peer) return; tries = 0; $('onCode').replaceChildren(...[...code].map(c => { const b = document.createElement('b'); b.textContent = ar(+c); return b; })); if (!mates.size) say('أرسل الرمز لأخوياك، وخلّ اللعبة مفتوحة لين يدخلون.'); });
+    p.on('connection', c => { if (p !== peer) return; if (links.size > 9) return c.close(); hookH(c); });
     p.on('disconnected', () => { if (p === peer && !p.destroyed && !document.hidden) setTimeout(() => p === peer && p.disconnected && !p.destroyed && p.reconnect(), 1500); });
-    p.on('error', e => { if (p !== peer) return; if (e.type === 'unavailable-id' && tries++ < 5) return create(); if (!con && !['network', 'disconnected', 'socket-error', 'socket-closed'].includes(e.type) || !con && !p.open) { say(why(e), 1); $('onCode').textContent = '—'; } });
+    p.on('error', e => { if (p !== peer) return; if (e.type === 'unavailable-id' && tries++ < 5) return create(); if (!links.size && !['network', 'disconnected', 'socket-error', 'socket-closed'].includes(e.type) || !links.size && !p.open) { say(why(e), 1); $('onCode').textContent = '—'; } });
   }
   function join() {
     const c = $('onIn').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, ''); if (c.length !== 5) return say('الرمز خمس أرقام.', 1); if (!window.Peer) return say(why({ type: 'browser-incompatible' }), 1); code = c; say('ندخل الغرفة…'); $('onJ').disabled = true; const p = mk(NETID + 'g-' + Math.random().toString(36).slice(2, 12) + Date.now().toString(36));
-    p.on('open', () => { if (p === peer && !con) { const tk = Relay.ticket(); hook(p.connect(NETID + c, { reliable: true, serialization: 'json', metadata: tk }), false); if (tk) backup(tk, false, 5000); } }); p.on('error', e => { if (p !== peer || o.on) return; say(why(e), 1); $('onJ').disabled = false; close(); });
+    p.on('open', () => { if (p === peer && !con) { const tk = Relay.ticket(); hook(p.connect(NETID + c, { reliable: true, serialization: 'json', metadata: tk })); if (tk) backup(tk, 5000); } }); p.on('error', e => { if (p !== peer || o.on) return; say(why(e), 1); $('onJ').disabled = false; close(); });
     clearTimeout(wait); wait = setTimeout(() => { if (p === peer && !o.on) { say(why(), 1); $('onJ').disabled = false; close(); } }, 32000);
   }
   // المباشر ما فتح؟ نجرّب الطريق الاحتياطي، واللي يفتح أول يمشي
-  function backup(tk, host, ms) {
+  function backup(tk, ms) {
     clearTimeout(relT); rel?.close(); rel = null; const p = peer;
-    relT = setTimeout(() => { if (p !== peer || o.on || con?.open) return; if (!host) say('الاتصال المباشر ممنوع، نجرّب طريق ثاني…'); const c = rel = Relay.open(tk, host, c => { if (p !== peer || o.on || rel !== c) return c.close(); clearTimeout(relT); const old = con; hook(c, host); try { old?.close(); } catch { } }); }, ms);
+    relT = setTimeout(() => { relT = 0; if (p !== peer || o.on || con?.open) return; say('الاتصال المباشر ممنوع، نجرّب طريق ثاني…'); const c = rel = Relay.open(tk, false, c => { if (p !== peer || o.on || rel !== c) return c.close(); const old = con; hook(c); try { old?.close(); } catch { } }); }, ms);
   }
-  function hook(c, host) {
-    con = c; c.on('open', () => { if (c !== con) return; lastRx = performance.now(); send(['hi', NETV]); }); c.on('data', m => { if (c === con) { lastRx = performance.now(); try { on(m, host); } catch (e) { console.warn('net', e); } } });
+  // اتصال الضيف بالهوست
+  function hook(c) {
+    con = c; c.on('open', () => { if (c !== con) return; lastRx = performance.now(); put(c, ['hi', NETV, A.store.get('cls', 'a')]); }); c.on('data', m => { if (c === con) { lastRx = performance.now(); try { on(m, 0); } catch (e) { console.warn('net', e); } } });
     c.on('close', () => c === con && lost()); c.on('error', () => c === con && lost());
   }
-  function close() { clearTimeout(wait); clearTimeout(relT); const p = peer, r = rel; rel = null; con = null; peer = null; r?.close(); o.on = o.host = o.guest = false; o.by = o.sw = 0; o.quiet = 0; o.live = false; o.Q = null; byId.clear(); drop(); $('mate').hidden = true; if (p) setTimeout(() => { try { p.destroy(); } catch { } }, 300); }
-  function leave() { if (!peer) return; send(['bye']); close(); }
-  function lost() {
-    const was = o.on, h = o.host, game = inGame(), dead = P.dead; if (!was) { con = null; if (rel || !h && $('onHost').hidden && relT) return; if (peer && !peer.destroyed && !$('onHost').hidden) say('طلع خويك. الغرفة لسا مفتوحة بنفس الرمز.', 1); else { close(); say('الهوست سكّر الغرفة.', 1); $('onJ').disabled = false; } $('onGo').disabled = true; return; }
-    if (h && game) { close(); if (dead) G.die(); else { A.toast('طلع خويك. كمّل لحالك!'); if (G.mode() === 'ui') G.keep(); } } else { close(); if (game) G.menu(); A.toast('انقطع الاتصال بالهوست'); }
+  // اتصال كل ضيف عند الهوست
+  function hookH(c) {
+    const p = peer, l = { c, s: 0, rx: performance.now(), rel: null, T: 0 }; links.add(l);
+    const use = c => { l.c = c; c.on('data', m => { if (l.c === c && links.has(l)) { l.rx = performance.now(); try { from(l, m); } catch (e) { console.warn('net', e); } } }); const end = () => { if (l.c === c && !(l.rel && l.rel !== c) && (l.s || !l.T)) gonePlayer(l); }; c.on('close', end); c.on('error', end); };
+    use(c); if (Relay.valid(c.metadata)) l.T = setTimeout(() => { l.T = 0; if (p !== peer || !links.has(l) || l.s || l.c.open) return; const q = l.rel = Relay.open(c.metadata, true, c => { if (p !== peer || !links.has(l) || l.s) return c.close(); const old = l.c; use(c); try { old.close(); } catch { } }, () => { if (!l.s && !l.c.open) gonePlayer(l); }); setTimeout(() => { if (!l.s && links.has(l)) gonePlayer(l); }, 35000); }, 4500);
   }
-  function ready(h) { clearTimeout(wait); clearTimeout(relT); if (rel && rel !== con) { rel.close(); rel = null; } o.on = true; o.host = h; o.guest = !h; o.Q = { x: 0, z: 0, yaw: 0, pitch: 0, gy: 0, eye: 1.62, vx: 0, vz: 0, hp: 100, dead: 0, w: 'pistol', t: 0 }; if (h) { say('دخل خويك! اختر الصعوبة وابدأ.'); $('onGo').disabled = false; } else say('دخلت الغرفة! ننتظر الهوست يبدأ.'); A.Snd.play('ok'); }
-  function go() { if (!o.host) return; send(['go', G.diff()]); G.begin(A.fresh(G.diff(), 11)); }
+  function from(l, m) {
+    if (!Array.isArray(m)) return;
+    if (m[0] === 'hi') {
+      if (l.s) return; if (m[1] !== NETV) { put(l.c, ['hi', NETV]); say('واحد من أخوياك نسخته قديمة. حدّثوا الصفحة كلكم.', 1); return; } const now = performance.now(); let s = 1; while (mates.has(s)) s++;
+      if (s >= MAXP) { const old = [...links].filter(q => q.s && now - q.rx > 8000).sort((a, b) => a.rx - b.rx)[0]; if (!old) { put(l.c, ['full']); links.delete(l); setTimeout(() => l.c.close(), 500); return; } s = old.s; gonePlayer(old); }
+      clearTimeout(l.T); l.T = 0; if (l.rel && l.rel !== l.c) l.rel.close(); l.s = s; put(l.c, ['hi', NETV, s]); if (!o.on) begin(0); join1(s); { const c = CL(m[2]); if (!taken(c, s)) mates.get(s).c = c; } send(list()); pick(); $('onGo').disabled = false; room(); A.Snd.play('ok'); if (inGame()) { A.toast('دخل ' + nm(mates.get(s))); if (!over) put(l.c, ['go', A.S.diff, A.S.flags.w]); } return;
+    }
+    if (m[0] === 'bye') return gonePlayer(l); if (m[0] === 'cl') { const c = CL(m[1]), Q = mates.get(l.s); if (Q && !inGame()) { if (!taken(c, l.s)) Q.c = c; send(list()); pick(); room(); } return; } if (l.s) on(m, l.s);
+  }
+  function gonePlayer(l) {
+    if (!links.delete(l)) return; clearTimeout(l.T); const c = l.c; l.rel?.close(); setTimeout(() => { try { c.close(); } catch { } }, 200); if (!l.s) return; const Q = mates.get(l.s), n = nm(Q); out(l.s); rdy.delete(l.s); send(list()); pick();
+    if (inGame()) { A.toast(mates.size ? `طلع ${n}` : 'طلعوا أخوياك. كمّل لحالك!'); if (P.dead && !over && !mateUp()) finish(); else if (rdy.has(0) && allRdy() && A.S.flags.br) A.L2.start(1); } else if (!mates.size) { o.on = o.host = false; $('onGo').disabled = true; say('طلعوا أخوياك. الغرفة لسا مفتوحة بنفس الرمز.', 1); } else room();
+  }
+  const room = () => { if (!inGame()) say(o.host ? `في الغرفة ${ar(mates.size + 1)} من ${ar(MAXP)}. ${mates.size < MAXP - 1 ? 'ابدأ، أو انتظر الباقين.' : 'اكتملتوا، ابدأ!'}` : `دخلت الغرفة، وأنت لاعب ${ar(o.me + 1)}. العدد ${ar(mates.size + 1)} من ${ar(MAXP)}. ننتظر الهوست يبدأ.`); };
+  function join1(s) { if (mates.has(s) || s === o.me) return; mates.set(s, { s, c: 'a', x: 0, z: 0, yaw: 0, tx: 0, tz: 0, tyaw: 0, pitch: 0, gy: 0, eye: 1.62, vx: 0, vz: 0, hp: 100, dead: 0, w: 'pistol', t: 0, av: null, fl: 0 }); skin(); }
+  function out(s) { const Q = mates.get(s); if (!Q) return; drop(Q); mates.delete(s); skin(); }
+  // الأسماء تتغير إذا صاروا أكثر من اثنين
+  function skin() { for (const Q of mates.values()) drop(Q); $('mate').replaceChildren(); o.live = o.on && mates.size > 0 && (o.guest || inGame()); }
+  function close() { clearTimeout(wait); clearTimeout(relT); const p = peer, r = rel, L = [...links]; rel = null; con = null; peer = null; links.clear(); r?.close(); for (const l of L) { clearTimeout(l.T); l.rel?.close(); } for (const s of [...mates.keys()]) out(s); o.on = o.host = o.guest = false; o.by = o.sw = o.me = 0; o.cls = CL(A.store.get('cls', 'a')); pick(); o.quiet = 0; o.live = false; byId.clear(); $('mate').hidden = true; if (p) setTimeout(() => { try { p.destroy(); } catch { } }, 300); }
+  function leave() { if (!peer) return; send(['bye']); close(); }
+  // الضيف فقد الهوست
+  function lost() {
+    if (!o.on) { con = null; if (rel || relT) return; close(); say('الهوست سكّر الغرفة.', 1); $('onJ').disabled = false; return; }
+    const game = inGame(); close(); if (game) G.menu(); else { lobby('onJoin'); $('onJ').disabled = false; say('الهوست سكّر الغرفة.', 1); } A.toast('انقطع الاتصال بالهوست');
+  }
+  // اختيار القسم: الهوست هو اللي يثبّته، والمعالج والمهندس واحد بس من كل قسم
+  function choose(c) { c = CL(c); if (inGame()) return pick(); if (o.guest) { A.store.set('cls', c); send(['cl', c]); return; } if (taken(c, 0)) return pick(); A.store.set('cls', c); o.cls = c; if (o.host) send(list()); pick(); }
+  function pick() { for (const e of document.querySelectorAll('[name=cls]')) { e.checked = e.value === o.cls; e.disabled = o.on && taken(e.value, o.me); } $('clsT').textContent = ROLES[o.cls][1]; $('clsW').textContent = o.on && mates.size ? [...mates.values()].map(Q => `${nm(Q)}: ${cn(Q)}`).join('، ') : ''; }
+  function begin(me) { clearTimeout(wait); clearTimeout(relT); relT = 0; if (rel && rel !== con) { rel.close(); rel = null; } o.on = true; o.me = me; o.host = !me; o.guest = !!me; }
+  function go() { if (!o.host) return; send(['go', G.diff(), 0]); G.begin(A.fresh(G.diff(), 11)); }
 
   // ————— المشترك في اللعب
-  function reset() { byId.clear(); nid = 0; rdy = [0, 0]; over = 0; spec = 0; shotN = null; drop(); $('mate').hidden = !o.on; o.live = o.on; if (!o.on) return; Object.assign(o.Q, { t: 0, dead: 0, hp: 100 }); if (o.guest) { P.x += 1.1; send(['rdy']); } }
-  // يحط خويك مكان اللاعب وقت حساب المصاب اللي يلاحقه
-  function swap(f) { const Q = o.Q, k = KEYS.map(n => P[n]); KEYS.forEach((n, i) => real[n] = k[i]); for (const n of KEYS) P[n] = Q[n]; o.sw = 1; G.flow(1); try { return f(); } finally { KEYS.forEach((n, i) => P[n] = k[i]); o.sw = 0; G.flow(0); } }
+  function reset() { byId.clear(); nid = 0; rdy.clear(); over = 0; spec = 0; specQ = null; shotN = null; $('mate').hidden = !o.on; skin(); if (!o.on) return; o.live = mates.size > 0; for (const Q of mates.values()) Object.assign(Q, { t: 0, dead: 0, hp: 100, fl: 0 }); const [x, z] = POS[o.me]; P.x += x; P.z += z; if (o.guest) { if (late) { A.S.flags.w = late; A.S.flags.p += Math.min(4000, late * 300); } late = 0; send(['rdy']); } }
+  // يحط لاعب ثاني مكان الهوست وقت حساب المصاب اللي يلاحقه
+  function swap(f, Q) { const k = KEYS.map(n => P[n]); KEYS.forEach((n, i) => real[n] = k[i]); for (const n of KEYS) P[n] = Q[n]; o.sw = Q.s; G.flow(Q.s); try { return f(); } finally { KEYS.forEach((n, i) => P[n] = k[i]); o.sw = 0; G.flow(0); } }
+  // خريطة المشي لكل لاعب: واحد كل مرة عشان ما يثقل جهاز الهوست
+  function flows(build) { const L = ups(); turn++; L.forEach((Q, i) => { if (!Q.fl || turn % L.length === i) { Q.fl = 1; swap(build, Q); } }); }
   const d2 = (e, p) => Math.hypot(e.x - p.x, e.z - p.z);
-  function far(e, dt) { if (!mateUp()) return e.tg = 0; if (P.dead) return e.tg = 1; e.tgT = (e.tgT || 0) - dt; if (e.tgT > 0 && e.tg !== undefined || e.mv) return e.tg; e.tgT = .6; const a = d2(e, P), b = d2(e, o.Q); return e.tg = e.tg ? (a < b - 1.2 ? 0 : 1) : b < a - 1.2 ? 1 : 0; }
-  const near = f => o.host && mateUp() && (P.dead || Math.random() < .5) ? swap(f) : f();
-  // الثاني قريب من المكان أو يشوفه؟ عشان ما يطلع له مصاب قدامه
-  function clear(x, z, min, hide) { if (!o.host || !mateUp()) return true; const q = o.sw ? real : o.Q; if (P.dead && !o.sw) return true; return Math.hypot(q.x - x, q.z - z) > Math.min(min, 5) && !(hide && A.sees(q.x, q.z, x, z)); }
-  function hurtQ(d, yaw) { send(['d', r2(d), r2(yaw)]); }
-  // ضربات المكان (الزعماء) تصيب اللي مو مستهدف بعد
-  function area(x, z, r, d, e) { if (!o.host || !mateUp()) return; if (o.sw) { const m = real; if (!P.dead && Math.hypot(m.x - x, m.z - z) < r) G.hurtMe(d, Math.atan2(m.x - e.x, m.z - e.z)); } else if (Math.hypot(o.Q.x - x, o.Q.z - z) < r) hurtQ(d, Math.atan2(o.Q.x - e.x, o.Q.z - e.z)); }
+  function far(e, dt) {
+    const L = ups(), cur = L.find(Q => Q.s === e.tg) || null; if (!L.length) { e.tg = 0; return null; } e.tgT = (e.tgT || 0) - dt; const ok = e.tg === 0 ? !P.dead : !!cur; if (ok && (e.tgT > 0 || e.mv)) return cur; e.tgT = .6;
+    let best = null, bd = P.dead ? 1e9 : d2(e, P) - (ok && !cur ? 1.2 : 0); for (const Q of L) { const d = d2(e, Q) - (Q === cur ? 1.2 : 0); if (d < bd) { bd = d; best = Q; } } e.tg = best ? best.s : 0; return best;
+  }
+  function near(f) { if (!o.host) return f(); const L = ups(); if (!P.dead || !L.length) L.push(null); const Q = L[Math.random() * L.length | 0]; return Q ? swap(f, Q) : f(); }
+  // كل اللاعبين غير اللي نحسب له الحين
+  const rest = () => { const L = ups().filter(Q => Q.s !== o.sw).map(Q => [Q, Q.s]); if (o.sw && !P.dead) L.push([real, 0]); return L; };
+  // فيه لاعب ثاني قريب من المكان أو يشوفه؟ عشان ما يطلع له مصاب قدامه
+  function clear(x, z, min, hide) { return !o.host || rest().every(([q]) => Math.hypot(q.x - x, q.z - z) > Math.min(min, 5) && !(hide && A.sees(q.x, q.z, x, z))); }
+  function hurtQ(d, yaw, s = o.sw) { to(s, ['d', r2(d), r2(yaw)]); }
+  // ضربات المكان (الزعماء) تصيب اللي مو مستهدفين بعد
+  function area(x, z, r, d, e) { if (!o.host) return; for (const [q, s] of rest()) if (Math.hypot(q.x - x, q.z - z) < r) { const y = Math.atan2(q.x - e.x, q.z - e.z); s ? hurtQ(d, y, s) : G.hurtMe(d, y); } }
   function born(e) { if (!o.host) return; e.nid = ++nid; byId.set(e.nid, e); e.cutN = 0; e.kk = e.k; }
   const spawnMsg = e => ['s', e.nid, String(e.id), e.k, e.v || 0, r2(e.x), r2(e.z), r2(e.yaw), ST.indexOf(e.st), r2(e.hp), r2(e.mh || 0), e.k0 || e.k, e.cut || 0];
   function gone(e) { if (o.host) send(['x', e.nid]); byId.delete(e.nid); }
   // ضربة من جهاز الضيف: يرسلها، ويشوف أثرها عنده على طول
-  function hit(e, dmg, part, dir, pt, j, pw) { if (o.quiet || !e.nid || e.st === 'dead') return true; send(['h', e.nid, P.insta && !e.big ? 99999 : r2(dmg), part, dir ? arr(dir) : 0, pt ? arr(pt) : 0, j || 0, pw || 0, A.S.weapon === 'shotgun' && pw >= 2 && d2(e, P) < 3.6 ? 1 : 0]); return false; }
+  function hit(e, dmg, part, dir, pt, j, pw) { if (o.quiet || !e.nid || e.st === 'dead') return true; send(['h', e.nid, P.insta && !e.big && !A.roles.tur ? 99999 : r2(dmg), part, dir ? arr(dir) : 0, pt ? arr(pt) : 0, j || 0, pw || 0, A.S.weapon === 'shotgun' && pw >= 2 && d2(e, P) < 3.6 ? 1 : 0]); return false; }
   function killed(e, part, dir, pw, j) { if (o.host) send(['k', e.nid, part, dir ? arr(dir) : 0, pw || 0, j || 0, o.by]); }
   const fx = (...m) => { if (o.on && !rx) send(['e', ...m]); };
   function shot(w, a, d, t) { if (inGame()) send(['f', w, arr(a), arr(d), r2(t)]); }
-  function done(w) { if (o.host) send(['w+', w]); rdy = [0, 0]; if (P.dead) up(); }
-  function wave(w, b) { if (o.host) send(['w', w, b ? 1 : 0]); rdy = [0, 0]; }
-  function up() { P.dead = 0; spec = 0; P.inv = 3; A.S.hp = 60; [P.x, P.z, P.yaw] = [20.5 + (o.guest ? 1.1 : 0), 30.5, 0]; P.vx = P.vz = P.pitch = 0; P.gy = A.W.ground(P.x, P.z); A.fade(0, .6); A.hud(); A.toast('رجعت للعب! انتبه هالمرة'); A.Snd.play('heal'); }
-  function down() { P.dead = .01; send(['dn']); if (!mateUp()) return finish(); A.fade(1, 1.4); A.sub('طحت! خويك لازم يخلّص الموجة عشان ترجع.', 5); A.after(1.6, () => { if (P.dead && o.on && !over) { spec = 1; A.fade(0, .6); } }); }
+  function done(w) { if (o.host) send(['w+', w]); rdy.clear(); if (P.dead) up(); }
+  function wave(w, b) { if (o.host) send(['w', w, b ? 1 : 0]); rdy.clear(); }
+  function rise() { if (!P.dead || over || !inGame()) return; up(1); }
+  function up(here) { P.dead = 0; spec = 0; P.inv = 3; A.S.hp = 60; if (!here) [P.x, P.z, P.yaw] = [20.5 + POS[o.me][0], 30.5 + POS[o.me][1], 0]; P.vx = P.vz = P.pitch = 0; P.gy = A.W.ground(P.x, P.z); A.fade(0, .6); A.hud(); A.toast(here ? 'قوّمك خويك! انتبه هالمرة' : 'رجعت للعب! انتبه هالمرة'); A.Snd.play('heal'); }
+  function down() { P.dead = .01; send(['dn']); if (o.host && !mateUp()) return finish(); A.fade(1, 1.4); A.sub('طحت! خل واحد يقوّمك، أو انتظر نهاية الموجة.', 5); A.after(1.6, () => { if (P.dead && o.on && !over) { spec = 1; A.fade(0, .6); } }); }
+  const allRdy = () => ups().every(Q => rdy.has(Q.s)), count = () => `${ar(rdy.size)} من ${ar(mates.size + 1)}`;
   function finish() { if (over) return; over = 1; if (o.host) send(['over']); G.die(); }
-  function push() { if (!o.on) return false; if (rdy[0]) { A.sub('ننتظر خويك يجهز.', 2); return true; } rdy[0] = 1; send(['go?']); if (rdy[1] || !mateUp()) { if (o.host) return false; } else A.sub('جاهز! ننتظر خويك.', 2.5); return true; }
+  function push() { if (!o.on) return false; if (!mates.size) return false; if (rdy.has(o.me)) { A.sub(`ننتظر الباقين يجهزون. جاهز ${count()}.`, 2); return true; } rdy.add(o.me); send(['go?']); if (o.host && allRdy()) return false; A.sub(`جاهز! ${count()}.`, 2.5); return true; }
 
   // ————— الرسايل. كل شي يجي من برا ينفحص قبل نستخدمه
-  function on(m, host) {
-    if (!Array.isArray(m)) return; const t = m[0];
-    if (t === 'hi') { if (m[1] !== NETV) { say('نسختكم مختلفة. حدّثوا الصفحة عندكم الاثنين.', 1); return; } if (!o.on) ready(host); return; }
-    if (t === 'full') { close(); $('onJ').disabled = false; say('الغرفة مليانة.', 1); return; } if (t === 'bye') return lost(); if (!o.on) return;
-    if (t === 'go') { if (!host) G.begin(A.fresh(num(m[1], 0, 3, 1) | 0, 11)); return; } if (!inGame()) return; const S = A.S, f = S.flags, Q = o.Q;
+  const PASS = ['p', 'f', 'b', 'e', 'dn', 'go?', 'hl', 'rv', 'bf', 'dv', 'dz'];
+  function on(m, who) {
+    if (!Array.isArray(m)) return; let t = m[0]; const host = o.host;
+    if (!host && t === '@') { who = m[1]; m = m[2]; if (!mates.has(who) || who === 0 || !Array.isArray(m) || !PASS.includes(t = m[0])) return; }
+    if (!host && !who) {
+      if (t === 'hi') { if (m[1] !== NETV) { say('نسختكم مختلفة. حدّثوا الصفحة عندكم كلكم.', 1); return; } if (!o.on && [1, 2, 3].includes(m[2])) { begin(m[2]); join1(0); room(); A.Snd.play('ok'); } return; }
+      if (t === 'full') { close(); $('onJ').disabled = false; say('الغرفة مليانة (٤ لاعبين).', 1); return; } if (t === 'bye') return lost(); if (!o.on) return;
+      if (t === 'in') { if (!Array.isArray(m[1])) return; const L = m[1].filter(s => [1, 2, 3].includes(s) && s !== o.me); for (const s of [...mates.keys()]) if (s && !L.includes(s)) { if (inGame()) A.toast('طلع ' + nm(mates.get(s))); out(s); rdy.delete(s); } for (const s of L) if (!mates.has(s)) { join1(s); if (inGame()) A.toast('دخل ' + nm(mates.get(s))); } if (Array.isArray(m[2])) { if (mates.has(0)) mates.get(0).c = CL(m[2][0]); m[1].forEach((s, i) => { const c = CL(m[2][i + 1]); if (s === o.me) o.cls = c; else if (mates.has(s)) mates.get(s).c = c; }); skin(); pick(); } room(); return; }
+      if (t === 'go') { late = num(m[2], 0, 999) | 0; G.begin(A.fresh(num(m[1], 0, 3, 1) | 0, 11)); return; }
+    }
+    if (!o.on || !inGame()) return; const S = A.S, f = S.flags, Q = mates.get(who); if (!Q) return; if (host && PASS.includes(t)) for (const l of links) if (l.s && l.s !== who) put(l.c, ['@', who, m]);
     if (t === 'p') { const n = m[1]; if (!Array.isArray(n)) return; const nx = num(n[0], 0, 60, Q.x), nz = num(n[1], 0, 60, Q.z); if (!Q.t) { Q.x = nx; Q.z = nz; } Object.assign(Q, { t: performance.now(), tx: nx, tz: nz, tyaw: num(n[2], -1e4, 1e4), pitch: num(n[3], -1.5, 1.5), vx: num(n[4], -9, 9), vz: num(n[5], -9, 9), hp: num(n[6], 0, 100), dead: n[7] ? 1 : 0, w: Object.hasOwn(ITEMS, n[8]) ? n[8] : 'torch', aim: num(n[9], 0, 1), re: n[10] ? 1 : 0 }); return; }
-    if (t === 'f') { const a = vec(m[2]), d = vec(m[3], 1); if (a && d && Object.hasOwn(ITEMS, m[1])) { fire(m[1], a, d, num(m[4], 0, 60, 10)); if (o.host) G.noise(m[1] === 'ray' || SCI.includes(m[1]) ? 6 : 9); } return; }
-    if (t === 'b') { const c = A.W.tanks[num(m[1], 0, 99) | 0]; if (c && !c.off) { o.by = host ? 1 : 0; rx = 1; try { A.L2.boom(c); } finally { rx = 0; o.by = 0; } } return; }
-    if (t === 'e') { rx = 1; try { if (m[1] === 'ring' && !host) A.bosses.ring(num(m[2], 0, 60), num(m[3], 0, 60), num(m[4], .2, 5, 1), num(m[5], .2, 3, 1)); if (m[1] === 'cry') A.bosses.erupt(num(m[2], 0, 60), num(m[3], 0, 60), num(m[4], .2, 2, 1), .4); } finally { rx = 0; } return; }
-    if (t === 'dn') { Q.dead = 1; A.sub('طاح خويك! خلّص الموجة عشان يرجع.', 4); A.Snd.play('sting', null, .5); if (P.dead && o.host) finish(); return; }
-    if (t === 'go?') { rdy[1] = 1; if (o.host && rdy[0]) A.L2.start(1); else A.toast('خويك جاهز للموجة'); return; }
+    if (t === 'f') { const a = vec(m[2]), d = vec(m[3], 1); if (a && d && Object.hasOwn(ITEMS, m[1])) { fire(Q, m[1], a, d, num(m[4], 0, 60, 10)); if (o.host) G.noise(m[1] === 'ray' || SCI.includes(m[1]) ? 6 : 9); } return; }
+    if (t === 'b') { const c = A.W.tanks[num(m[1], 0, 99) | 0]; if (c && !c.off) { o.by = host ? who : 0; rx = 1; try { A.L2.boom(c); } finally { rx = 0; o.by = 0; } } return; }
+    if (t === 'e') { rx = 1; try { if (m[1] === 'ring' && !host && !who) A.bosses.ring(num(m[2], 0, 60), num(m[3], 0, 60), num(m[4], .2, 5, 1), num(m[5], .2, 3, 1)); if (m[1] === 'cry') A.bosses.erupt(num(m[2], 0, 60), num(m[3], 0, 60), num(m[4], .2, 2, 1), .4); } finally { rx = 0; } return; }
+    if (t === 'dn') { Q.dead = 1; A.sub(`طاح ${nm(Q)}! ${P.dead ? '' : o.cls === 'm' ? 'وجّه عليه واستمر على «قوّم».' : [...mates.values()].some(q => q.c === 'm' && !q.dead) ? 'المعالج يقدر يقوّمه.' : [...mates.values()].some(q => q.c === 'm') ? 'خلّصوا الموجة عشان يرجع.' : 'قرّب منه واستمر على «قوّم».'}`, 4); A.Snd.play('sting', null, .5); if (P.dead && host && !mateUp()) finish(); return; }
+    if (['hl', 'rv', 'bf', 'dv', 'dz'].includes(t)) { A.roles.msg(m, Q); return; }
+    if (t === 'go?') { rdy.add(who); if (host && rdy.has(0) && allRdy()) A.L2.start(1); else A.toast(`${nm(Q)} جاهز (${count()})`); return; }
     if (host) {
-      if (t === 'rdy') { for (const e of A.foes) if (e.nid) send(spawnMsg(e)); return; } const e = byId.get(m[1]);
-      if (t === 'h') { if (!e || e.st === 'dead' || !['head', 'body', 'arm', 'leg', 'core'].includes(m[3])) return; o.by = 1; o.blast = m[8] ? 1 : 0; try { A.damage(e, num(m[2], 0, 99999), m[3], vec(m[4], 1) || undefined, vec(m[5]) || new V(e.x, 1, e.z), Object.hasOwn(e.m, m[6]) ? m[6] : undefined, num(m[7], 0, 3)); } finally { o.by = 0; } return; }
+      if (t === 'rdy') { Q.dead = 0; to(who, ['tk', A.W.tanks.flatMap((c, i) => c.off ? [i] : [])]); for (const e of A.foes) if (e.nid && e.st !== 'dead') to(who, spawnMsg(e)); return; } const e = byId.get(m[1]);
+      if (t === 'h') { if (!e || e.st === 'dead' || !['head', 'body', 'arm', 'leg', 'core'].includes(m[3])) return; o.by = who; o.blast = m[8] ? 1 : 0; try { A.damage(e, num(m[2], 0, 99999), m[3], vec(m[4], 1) || undefined, vec(m[5]) || new V(e.x, 1, e.z), Object.hasOwn(e.m, m[6]) ? m[6] : undefined, num(m[7], 0, 3)); } finally { o.by = 0; } return; }
       if (t === 'z' && e && e.st !== 'dead') { A.sci.freeze(e); return; } if (t === 'u' && e && !e.big && e.st !== 'dead' && Math.hypot(e.x - m[2], e.z - m[3]) < 3) { e.x = num(m[2], 0, 60, e.x); e.z = num(m[3], 0, 60, e.z); A.collide(e, .2); e.held = .25; return; }
       if (t === 'g') { A.L2.sand.dig(num(m[1], 0, 60), num(m[2], 0, 60), num(m[3], 0, 3)); return; } if (t === 'nf') { A.newFoe('gd' + nid, 'fast', 1, num(m[1], 0, 60), num(m[2], 0, 60)); return; } return;
     }
+    if (who) return; if (t === 'tk') { if (Array.isArray(m[1])) { for (const i of m[1]) { const c = A.W.tanks[num(i, 0, 99) | 0]; if (c && !c.off) { c.off = true; c.g.visible = false; } } A.dirty(); } return; }
     if (t === 's') { const [, id, nm, k, vv, x, z, yaw, st, hp, mh, k0, cut] = m; if (byId.has(id) || !Object.hasOwn(FOES, k) || !Object.hasOwn(FOES, k0) || A.foes.length > 60) return; const e = A.spawn({ id: String(nm).slice(0, 40), k: k0, v: num(vv, 0, 9) | 0, x: num(x, 0, 60), z: num(z, 0, 60), yaw: num(yaw, -1e4, 1e4), st: ST[num(st, 0, 6) | 0], hp: num(hp, 0, 1e5, 1) }); e.nid = id; e.kk = k0; byId.set(id, e); if (num(mh, 0, 1e5)) { e.mh = mh; e.sv = 1; } e.nx = e.x; e.nz = e.z; e.ny = e.yaw; if (k === 'bury') A.L2.sand.born(e); if (st !== 3) A.Snd.groan(e, e.big, true); if (cut) limbs(e, k, cut, 0); return; }
     if (t === 'q') { // لقطة: الموجة، ثم كل مصاب
       f.w = num(m[1], 0, 999) | 0; f.br = num(m[2], 0, 99); o.leftN = num(m[3], 0, 99) | 0; if (Array.isArray(m[4])) for (const q of m[4]) { const e = byId.get(q[0]); if (!e || e.st === 'dead') continue; e.nx = num(q[1], 0, 60, e.x); e.nz = num(q[2], 0, 60, e.z); e.ny = num(q[3], -1e4, 1e4); const st = ST[q[4]]; if (st && st !== 'dead' && st !== e.st) { e.st = st; e.at = 0; if (st === 'attack' || st === 'spit') A.Snd.groan(e, e.big, true); } e.hp = num(q[5], .1, 1e5, 1); const b = q[6] | 0, un = !!(b & 1); if (e.k === 'bury' && e.under !== un) { if (e.under && !un) A.L2.sand.out(e); e.under = un; e.st = st || e.st; } e.hear = b & 4 ? .6 : 0; if (b & 2) { if (!(e.frz > 0)) A.sci.freeze(e, 1); e.frz = Math.max(e.frz, .5); e.fzT = 0; } else if (e.frz > 0 && (e.fzT = (e.fzT || 0) + 1) > 8) e.frz = 0; if (q[7] && A.bosses.MOVES[q[7]]) { if (e.mv?.k !== q[7]) e.mv = { k: q[7], t: 0 }; e.mv.t = num(q[8], 0, 9); e.mv.x = e.nx; e.mv.z = e.nz; } else e.mv = null; if (q[7]) e.open = 0; } return; }
     const e = byId.get(m[1]);
     if (t === 'k') { if (e && e.st !== 'dead') die(e, m); return; } if (t === 'x') { if (e) { A.remove(e); byId.delete(m[1]); } return; } if (t === 'c') { if (e && Array.isArray(m[3])) limbs(e, m[2], m[3], 1); return; }
     if (t === 'd') { A.hurt(num(m[1], 0, 80), { yaw: num(m[2], -9, 9) }); return; } if (t === 'sh') { const p = vec(m[1]), d = vec(m[2], 60); if (p && d) G.ghostShot(p, d, num(m[3], 0, 40), num(m[4], 0, 20), m[5] ? 1 : 0, num(m[6], 0, 0xffffff) | 0); return; }
-    if (t === 'w') { A.L2.fxStart(f.w = num(m[1], 1, 999) | 0, m[2]); rdy = [0, 0]; if (G.panel() === 'shop') A.show(null); return; } if (t === 'w+') { f.w = num(m[1], 1, 999) | 0; f.br = 25; A.L2.fxDone(); return; } if (t === 'over') { over = 1; G.die(); }
+    if (t === 'w') { A.L2.fxStart(f.w = num(m[1], 1, 999) | 0, m[2]); rdy.clear(); if (G.panel() === 'shop') A.show(null); return; } if (t === 'w+') { f.w = num(m[1], 1, 999) | 0; f.br = 25; A.L2.fxDone(); return; } if (t === 'over') { over = 1; G.die(); }
   }
-  function die(e, m) { const by = !!m[6], part = ['head', 'body', 'arm', 'leg', 'core'].includes(m[2]) ? m[2] : 'body', dir = vec(m[3], 1) || undefined, pt = new V(e.x, 1.1, e.z), j = Object.hasOwn(e.m, m[5]) ? m[5] : undefined; e.hp = 0; e.mv = null; e.x = e.nx ?? e.x; e.z = e.nz ?? e.z; if (e.under) A.L2.sand.out(e, 1); if (by) { A.feel.hit(e, part, null, pt, j, 0); $('hitmark').style.opacity = 1; } G.fall(e, part, dir, num(m[4], 0, 3), j, pt, by); }
+  function die(e, m) { const by = m[6] === o.me, part = ['head', 'body', 'arm', 'leg', 'core'].includes(m[2]) ? m[2] : 'body', dir = vec(m[3], 1) || undefined, pt = new V(e.x, 1.1, e.z), j = Object.hasOwn(e.m, m[5]) ? m[5] : undefined; e.hp = 0; e.mv = null; e.x = e.nx ?? e.x; e.z = e.nz ?? e.z; if (e.under) A.L2.sand.out(e, 1); if (by) { A.feel.hit(e, part, null, pt, j, 0); $('hitmark').style.opacity = 1; } G.fall(e, part, dir, num(m[4], 0, 3), j, pt, by); }
   function limbs(e, k, cut, fly) { for (const j of cut) if (typeof j === 'string' && Object.hasOwn(e.m, j) && !e.cut?.includes(j)) { const p = A.gore.sever(e, j, null, 1, !!fly); if (p && fly) { A.gore.chunks(p, 12, 1.6, null, .8); A.Snd.play('gib', e, .7); } } if (k === 'crawl' && e.k !== 'crawl') { e.k = 'crawl'; e.D = FOES.crawl; e.rise = 1; e.fall = fly ? 0 : 1; A.gore.reset(e.m); } }
 
   // ————— كل إطار
@@ -6372,45 +6550,51 @@ const Net = (A, G) => {
     e.ph += e.mvS * dt * (e.k === 'crawl' ? 5 : 4.1); if ((e.shBob += e.mvS * dt) > .55) { e.shBob = 0; A.Snd.play(e.big ? 'step' : 'shuffle', e, e.big ? 1.6 : .6); } if ((e.groan -= dt) < 0) { e.groan = 2.5 + Math.random() * 4; A.Snd.groan(e, e.big, false); } A.pose(e, e.mvS); if (e.mv) { e.mv.t += dt; if (e.mv.k === 'leap') e.mv.y = Math.sin(Math.max(0, Math.min(1, (e.mv.t - .45) / .55)) * Math.PI) * 1.1; A.bosses.MOVES[e.mv.k].pose?.(e, e.mv); }
   }
   function tick(dt) {
-    if (!inGame()) return; const now = performance.now(), Q = o.Q; if (Q.t) { const k = 1 - Math.exp(-dt * 11); Q.x += (Q.tx - Q.x) * k; Q.z += (Q.tz - Q.z) * k; let dy = (Q.tyaw - Q.yaw + Math.PI * 3) % (Math.PI * 2) - Math.PI; if (dy < -Math.PI) dy += Math.PI * 2; Q.yaw += dy * k; Q.gy += (A.W.ground(Q.x, Q.z) - Q.gy) * (1 - Math.exp(-dt * 14)); Q.eye = 1.62 + Q.gy; avatar(dt); }
+    if (!inGame()) return; const now = performance.now(); for (const Q of mates.values()) if (Q.t) { const k = 1 - Math.exp(-dt * 11); Q.x += (Q.tx - Q.x) * k; Q.z += (Q.tz - Q.z) * k; let dy = (Q.tyaw - Q.yaw + Math.PI * 3) % (Math.PI * 2) - Math.PI; if (dy < -Math.PI) dy += Math.PI * 2; Q.yaw += dy * k; Q.gy += (A.W.ground(Q.x, Q.z) - Q.gy) * (1 - Math.exp(-dt * 14)); Q.eye = 1.62 + Q.gy; avatar(Q, dt); }
     if (o.host) { if (shotN) for (const b of A.shots) if (!shotN.has(b)) send(['sh', arr(b.m.position), arr(b.d), b.dmg || 0, b.g || 0, b.spin ? 1 : 0, b.col || 0]); shotN = new Set(A.shots); for (const e of A.foes) if (!e.sent && e.nid) { e.sent = 1; e.k0 = e.k; send(spawnMsg(e)); } if (P.dead && !over && (!mateUp())) { if ((beat += dt) > 6) finish(); } else beat = 0; }
     if ((snapT -= dt) > 0) return; snapT = .066; const S = A.S; send(['p', [r3(P.x), r3(P.z), r3(P.yaw), r2(P.pitch), r2(P.vx), r2(P.vz), Math.ceil(S.hp), P.dead ? 1 : 0, S.weapon, r2(P.aim), G.gun().reload > 0 ? 1 : 0]]);
     if (o.host) { const L = [], f = S.flags; let n = 0; for (const e of A.foes) { if (!e.nid) continue; if ((e.cut?.length || 0) !== e.cutN || e.k !== e.kk) { e.cutN = e.cut?.length || 0; e.kk = e.k; if (e.st !== 'dead') send(['c', e.nid, e.k, e.cut || []]); } if (e.st === 'dead') continue; n++; const q = [e.nid, r2(e.x), r2(e.z), r2(e.yaw), ST.indexOf(e.st), r2(e.hp), (e.under ? 1 : 0) | (e.frz > 0 ? 2 : 0) | (e.hear > .3 ? 4 : 0)]; if (e.mv) q.push(e.mv.k, r2(e.mv.t)); L.push(q); } send(['q', f.w, r2(f.br), f.left + n, L]); }
     hud(now);
   }
-  function hud(now) { const Q = o.Q, b = $('mate'), late = now - (Q.t || 0) > 2500; b.className = !late && (Q.dead || Q.hp < 30) ? 'low' : ''; b.firstChild.textContent = !Q.t ? 'خويك يدخل…' : late ? 'ننتظر خويك…' : Q.dead ? 'خويك طاح' : 'خويك'; b.lastChild.firstChild.style.width = (Q.dead ? 0 : Q.hp) + '%'; }
+  function hud(now) {
+    const B = $('mate'); if (B.children.length !== mates.size) B.replaceChildren(...[...mates.values()].sort((a, b) => a.s - b.s).map(Q => { const p = document.createElement('p'), t = document.createElement('span'), b = document.createElement('b'), u = document.createElement('u'); b.append(u); p.append(t, b); if (mates.size > 1) p.style.setProperty('--c', TAG[Q.s]); Q.el = p; return p; }));
+    for (const Q of mates.values()) { if (!Q.el) continue; const off = now - (Q.t || 0) > 2500, c = !off && (Q.dead || Q.hp < 30) ? 'low' : '', n = nm(Q) + ' · ' + cn(Q), tx = !Q.t ? n + ' يدخل…' : off ? 'ننتظر ' + n + '…' : Q.dead ? n + ' طاح' : n, w = (Q.dead ? 0 : Q.hp) + '%'; if (Q.el.className !== c) Q.el.className = c; if (Q.el.firstChild.textContent !== tx) Q.el.firstChild.textContent = tx; const u = Q.el.lastChild.firstChild; if (u.style.width !== w) u.style.width = w; }
+  }
   // يموت الاتصال بدون خبر أحيانًا (الجوال انقفل أو النت راح)
-  setInterval(() => { if (!con?.open) return; send(['.']); if (performance.now() - lastRx > (document.hidden ? 9e9 : 40000)) { const c = con; lost(); try { c.close(); } catch { } } }, 3000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; lastRx = performance.now(); if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); });
+  setInterval(() => {
+    const now = performance.now(); if (document.hidden) { if (o.host) send(['.']); else put(con, ['.']); return; } if (o.host) { send(['.']); for (const l of [...links]) if (l.s && now - l.rx > 40000) gonePlayer(l); } else if (con?.open && o.on) { put(con, ['.']); if (now - lastRx > 40000) { const c = con; lost(); try { c.close(); } catch { } } }
+  }, 3000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; lastRx = performance.now(); for (const l of links) l.rx = lastRx; if (peer && peer.disconnected && !peer.destroyed) peer.reconnect(); });
   addEventListener('pagehide', () => { send(['bye']); });
 
-  // ————— شكل خويك
-  function drop() { if (mate) A.scene.remove(mate.g, mate.fl, mate.tr); mate = null; }
-  function avatar(dt) {
-    const Q = o.Q; if (!mate) {
-      const m = Mod.human('lad', { c: o.host ? 0x1d3c58 : 0x6a3a1e, p: 0x1c2026 }), g = new THREE.Group(), hand = new THREE.Group(), tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.canvas(256, 80, c => { c.font = '700 44px "IBM Plex Sans Arabic",Tahoma'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 9; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText('خويك', 128, 40); c.fillStyle = '#9fe8ff'; c.fillText('خويك', 128, 40); }), false), transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
-      tag.scale.set(.62, .19, 1); tag.position.y = 2.02; tag.renderOrder = 9; g.add(m.g, tag); hand.position.set(0, -.3, .02); m.eR.add(hand); A.scene.add(g); const add = c => ({ color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.glint, false), ...add(0xffc070) })), tr = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, 1, 5), new THREE.MeshBasicMaterial(add(0xffe0a0))); fl.visible = tr.visible = false; fl.scale.setScalar(.5); A.scene.add(fl, tr); mate = { m, g, hand, tag, fl, tr, ph: 0, w: '', guns: {}, t: 0, lie: 0, swing: 0 };
+  // ————— شكل اللاعبين الثانين
+  function drop(Q) { const a = Q.av; if (a) A.scene.remove(a.g, a.fl, a.tr); Q.av = null; }
+  function avatar(Q, dt) {
+    if (!Q.av) {
+      const m = Mod.human('lad', { c: COL[Q.s], p: 0x1c2026 }), g = new THREE.Group(), hand = new THREE.Group(), tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.canvas(256, 116, c => { c.font = '700 44px "IBM Plex Sans Arabic",Tahoma'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 9; c.strokeStyle = 'rgba(0,0,0,.85)'; c.strokeText(nm(Q), 128, 40); c.fillStyle = TAG[Q.s]; c.fillText(nm(Q), 128, 40); c.font = '700 32px "IBM Plex Sans Arabic",Tahoma'; c.strokeText(cn(Q), 128, 90); c.fillStyle = '#fff'; c.fillText(cn(Q), 128, 90); }), false), transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
+      tag.scale.set(.62, .28, 1); tag.position.y = 2.02; tag.renderOrder = 9; g.add(m.g, tag); hand.position.set(0, -.3, .02); m.eR.add(hand); A.scene.add(g); const add = c => ({ color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.glint, false), ...add(0xffc070) })), tr = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, 1, 5), new THREE.MeshBasicMaterial(add(0xffe0a0))); fl.visible = tr.visible = false; fl.scale.setScalar(.5); A.scene.add(fl, tr); Q.av = { m, g, hand, tag, fl, tr, ph: 0, w: '', guns: {}, t: 0, lie: 0, swing: 0 };
     }
-    const M = mate, m = M.m, sp = Math.min(3.8, Math.hypot(Q.vx, Q.vz)), w = Math.min(1, sp / 1.6); M.ph += sp * dt * 3.4; M.lie += ((Q.dead ? 1 : 0) - M.lie) * Math.min(1, dt * 5); M.t -= dt; M.swing = Math.max(0, M.swing - dt * 3); M.fl.visible = M.t > .1; M.tr.visible = M.t > .06; const gone = performance.now() - Q.t > 12000; M.g.visible = !gone;
+    const M = Q.av, m = M.m, sp = Math.min(3.8, Math.hypot(Q.vx, Q.vz)), w = Math.min(1, sp / 1.6); M.ph += sp * dt * 3.4; M.lie += ((Q.dead ? 1 : 0) - M.lie) * Math.min(1, dt * 5); M.t -= dt; M.swing = Math.max(0, M.swing - dt * 3); M.fl.visible = M.t > .1; M.tr.visible = M.t > .06; const gone = performance.now() - Q.t > 12000; M.g.visible = !gone;
     if (M.w !== Q.w) { M.w = Q.w; for (const k in M.guns) M.guns[k].visible = false; if (!M.guns[Q.w]) { const g = M.guns[Q.w] = new THREE.Group(), it = Opt.fuse(Mod.item(Q.w)); g.add(it); M.hand.add(g); g.rotation.x = -Math.PI / 2; } M.guns[Q.w].visible = true; }
     M.g.position.set(Q.x, Q.gy, Q.z); M.g.rotation.y = Q.yaw + Math.PI; const s = Math.sin(M.ph), c = Math.cos(M.ph), long = !['pistol', 'magnum', 'ray', 'tesla', 'torch', 'knife', 'axe', 'flare'].includes(Q.w), cut = ['knife', 'axe', 'torch', 'flare'].includes(Q.w), L = M.lie;
     m.body.rotation.x = -1.5 * L; m.body.position.y = .16 * L; const back = Math.cos(Math.atan2(Q.vx, Q.vz) - Q.yaw - Math.PI) < -.3 ? -1 : 1; m.hips.position.y = .92 - Math.abs(c) * .03 * w; m.lR.rotation.x = -s * .6 * w * back; m.lL.rotation.x = s * .6 * w * back; m.kR.rotation.x = Math.max(0, c * back) * .9 * w + .06; m.kL.rotation.x = Math.max(0, -c * back) * .9 * w + .06; m.spine.rotation.set(.04 + w * .05, 0, 0); m.neck.rotation.x = -Q.pitch * .6 * (1 - L);
-    const up = (-1.5 - Q.pitch * .9) * (1 - L); m.aR.rotation.set((cut ? -1 - Math.sin(M.swing * Math.PI) * 1.4 : up) * (1 - L) - (Q.re ? -.4 : 0), 0, cut ? 0 : -.16); m.eR.rotation.x = cut ? -.55 : -.05; m.aL.rotation.set(cut ? s * .5 * w : up, 0, cut ? -.08 : long ? .5 : .42); m.eL.rotation.x = cut ? -.3 : -.12; M.hand.rotation.x = 0; M.tag.material.opacity = Q.dead ? .5 : .95; const d = Math.hypot(P.x - Q.x, P.z - Q.z), ts = Math.max(1, d / 7); M.tag.scale.set(.62 * ts, .19 * ts, 1);
+    const up = (-1.5 - Q.pitch * .9) * (1 - L); m.aR.rotation.set((cut ? -1 - Math.sin(M.swing * Math.PI) * 1.4 : up) * (1 - L) - (Q.re ? -.4 : 0), 0, cut ? 0 : -.16); m.eR.rotation.x = cut ? -.55 : -.05; m.aL.rotation.set(cut ? s * .5 * w : up, 0, cut ? -.08 : long ? .5 : .42); m.eL.rotation.x = cut ? -.3 : -.12; M.hand.rotation.x = 0; M.tag.material.opacity = Q.dead ? .5 : .95; const d = Math.hypot(P.x - Q.x, P.z - Q.z), ts = Math.max(1, d / 7); M.tag.scale.set(.62 * ts, .28 * ts, 1);
   }
   const SND = w => w;
-  function fire(w, a, d, t) {
-    const Q = o.Q; if (!mate) return; if (['knife', 'axe'].includes(w)) { mate.swing = 1; A.Snd.play(w, Q, .7); return; } if (w === 'torch' || w === 'flare') return; const p = { x: Q.x, z: Q.z }; if (SCI.includes(w) || w === 'ray') A.sci.ghost(w, a, d, t); else A.Snd.play(A.W.ceil(Q.x, Q.z) > 90 ? SND(w) + 'Out' : SND(w), p, .8);
+  function fire(Q, w, a, d, t) {
+    const mate = Q.av; if (!mate) return; if (['knife', 'axe'].includes(w)) { mate.swing = 1; A.Snd.play(w, Q, .7); return; } if (w === 'torch' || w === 'flare') return; const p = { x: Q.x, z: Q.z }; if (SCI.includes(w) || w === 'ray') A.sci.ghost(w, a, d, t); else A.Snd.play(A.W.ceil(Q.x, Q.z) > 90 ? SND(w) + 'Out' : SND(w), p, .8);
     const tip = v.copy(a).addScaledVector(d, .62); tip.y -= .14; mate.fl.position.copy(tip); mate.fl.material.color.setHex(SCOL[w] || (w === 'ray' ? 0x60ffa8 : 0xffc070)); mate.fl.material.rotation = Math.random() * 6; mate.t = .16; if (['frost', 'plasma', 'hole', 'fang'].includes(w)) { mate.tr.scale.y = .001; return; } const L = Math.max(.5, t - .7); mate.tr.material.color.copy(mate.fl.material.color); mate.tr.scale.set(w === 'ray' || w === 'tesla' ? 3 : 1, L, w === 'ray' || w === 'tesla' ? 3 : 1); mate.tr.position.copy(tip).addScaledVector(d, L / 2); mate.tr.quaternion.setFromUnitVectors(new V(0, 1, 0), d.clone().normalize());
   }
-  // اللي طاح يشوف من ورا خويه
-  function cam(c) { if (!spec || !P.dead || !o.Q?.t) return; const Q = o.Q, y = Q.yaw, L = Math.min(2.4, Math.max(.5, A.wall(new V(Q.x, Q.eye + .3, Q.z), new V(Math.sin(y), .12, Math.cos(y)).normalize(), 2.6) - .25)); c.position.set(Q.x + Math.sin(y) * L, Q.eye + .3 + L * .1, Q.z + Math.cos(y) * L); c.rotation.set(-.12 + Q.pitch * .5, y, 0, 'YXZ'); }
+  // اللي طاح يشوف من ورا واحد حي
+  function cam(c) { if (!spec || !P.dead) return; if (!specQ || !mates.has(specQ.s) || specQ.dead && mateUp()) specQ = ups()[0] || mates.values().next().value; if (!specQ?.t) return; const Q = specQ, y = Q.yaw, L = Math.min(2.4, Math.max(.5, A.wall(new V(Q.x, Q.eye + .3, Q.z), new V(Math.sin(y), .12, Math.cos(y)).normalize(), 2.6) - .25)); c.position.set(Q.x + Math.sin(y) * L, Q.eye + .3 + L * .1, Q.z + Math.cos(y) * L); c.rotation.set(-.12 + Q.pitch * .5, y, 0, 'YXZ'); }
   function pull(e) { if (!o.guest || !e.nid) return; e.nx = e.x; e.nz = e.z; const n = performance.now(); if (n - (e.uT || 0) > 90) { e.uT = n; send(['u', e.nid, r2(e.x), r2(e.z)]); } }
 
   $('onC').onclick = create; $('onOpenJ').onclick = () => { lobby('onJoin'); say(''); $('onJ').disabled = false; $('onIn').focus(); }; $('onJ').onclick = join; $('onIn').onkeydown = e => { if (e.key === 'Enter') join(); }; $('onGo').onclick = go;
-  $('onShare').onclick = async () => { const u = location.origin + location.pathname + '?room=' + code, t = `تعال العب معي شقة ١٣. رمز الغرفة: ${code}`; try { if (navigator.share && A.touch) await navigator.share({ title: 'شقة ١٣', text: t, url: u }); else { await navigator.clipboard.writeText(t + '\n' + u); say('انتسخ الرابط. أرسله لخويك.'); } } catch (e) { if (e?.name !== 'AbortError') say('ما قدرنا ننسخ الرابط. أرسل له الرمز بنفسك.', 1); } };
-  function open() { const q = new URLSearchParams(location.search).get('room'); if (peer) return; if (q && /^\d{5}$/.test(q)) { lobby('onJoin'); $('onIn').value = q; $('onJ').disabled = false; } else lobby('onPick'); }
-  Object.defineProperties(o, { code: { get: () => code }, spec: { get: () => spec } });
-  return Object.assign(o, { close, leave, open, go, reset, swap, far, near, clear, area, born, gone, hit, killed, fx, shot, done, wave, down, push, foe, tick, cam, pull, hurtQ, mateUp, inGame, send: m => o.on && send(m), solo: () => !o.on, boomed: c => { if (o.on && !rx) send(['b', A.W.tanks.indexOf(c)]); }, map: () => o.on && o.Q.t && !o.Q.dead ? [[o.Q.x, o.Q.z, 'خويك']] : [] });
+  $('onShare').onclick = async () => { const u = location.origin + location.pathname + '?room=' + code, t = `تعال العب معي شقة ١٣. رمز الغرفة: ${code}`; try { if (navigator.share && A.touch) await navigator.share({ title: 'شقة ١٣', text: t, url: u }); else { await navigator.clipboard.writeText(t + '\n' + u); say('انتسخ الرابط. أرسله لأخوياك.'); } } catch (e) { if (e?.name !== 'AbortError') say('ما قدرنا ننسخ الرابط. أرسل لهم الرمز بنفسك.', 1); } };
+  for (const e of document.querySelectorAll('[name=cls]')) e.onchange = () => choose(e.value);
+  function open() { if (!o.on) o.cls = CL(A.store.get('cls', 'a')); pick(); const q = new URLSearchParams(location.search).get('room'); if (peer) return; if (q && /^\d{5}$/.test(q)) { lobby('onJoin'); $('onIn').value = q; $('onJ').disabled = false; } else lobby('onPick'); }
+  Object.defineProperties(o, { code: { get: () => code }, spec: { get: () => spec }, Q: { get: () => mates.values().next().value || null }, n: { get: () => o.on ? mates.size + 1 : 1 }, mates: { get: () => mates } });
+  return Object.assign(o, { nm, rise, find: id => byId.get(id), choose, close, leave, open, go, reset, swap, far, near, clear, area, born, gone, hit, killed, fx, shot, done, wave, down, push, foe, tick, cam, pull, flows, hurtQ, mateUp, inGame, send: m => o.on && send(m), solo: () => !o.on, boomed: c => { if (o.on && !rx) send(['b', A.W.tanks.indexOf(c)]); }, map: () => o.on ? ups().map(Q => [Q.x, Q.z, nm(Q)]) : [] });
 };
 
 </script>
@@ -6424,7 +6608,7 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem('apt13.' +
 const opt = Object.assign({ sens: 1, bright: 1.2, vol: .8, gfx: 0, fix: 0, txt: 0, fps: 0, vib: 1, cam: 0 }, store.get('opt'));
 if (touch) document.documentElement.classList.add('istouch');
 
-let net = null, flow1 = null, flow2 = null, renderer, scene, cam, W, vmScene, vm = {}, flash, muzzle, vmLight, thumbs = {}, S = null, mode = 'title', panel = 'title', hotSave = null;
+let net = null, roles = null, flow1 = null, flows = [], renderer, scene, cam, W, vmScene, vm = {}, flash, muzzle, vmLight, thumbs = {}, S = null, mode = 'title', panel = 'title', hotSave = null;
 let rays, sci, tel, gear, gore, bosses, L2 = null, lev = {}, lastNoise = -9, root = null, shots = [], holdId = null; const isBig = k => k === 'boss' || k === 'tank' || k === 'surgeon' || k === 'alpha' || k === 'source' || k === 'stalk' || k === 'digger' || k === 'pit', blade = w => w === 'knife' || w === 'axe';
 let foes = [], picks = [], spots = [], timers = [], T0 = 0, dirtySh = 2, menuGhost;
 const P = { x: 0, z: 0, yaw: 0, pitch: 0, eye: 1.62, bob: 0, stepAcc: 0, vx: 0, vz: 0, stam: 1, aim: 0, kick: 0, shake: 0, inv: 0, turn: 0, wake: 0, swayX: 0, swayY: 0 };
@@ -6452,7 +6636,7 @@ const after = (s, f) => timers.push({ t: s, f });
 // بناء المرحلة المطلوبة والتخلص من السابقة
 function load(part) {
   if (W?.key === part) return cabLight(); if (root) { scene.remove(root); root.traverse(o => { o.geometry?.dispose(); if (o.isLight) o.shadow?.dispose?.(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } }); }
-  pools.splice(0).forEach(m => scene.remove(m)); holes.forEach(h => h.visible = false); root = new THREE.Group(); scene.add(root); const low = touch && !Gfx.hi; W = part === 'k1' || part === 'k2' ? buildHaul(root, low, +part[1]) : part === 'd1' ? buildDunes(root, low) : part === 'ds' ? buildStuck(root, low) : part === 8 ? buildShift(root, low) : part === 10 ? buildShift(root, low, 1) : part === 7 ? buildFloor(root, low) : part === 6 ? buildDesert(root, low) : part === 'm1' ? buildMount(root, low, 1) : part === 'm2' ? buildMount(root, low, 2) : part === 5 ? buildSummit(root, low) : part === 'f1' ? buildWoodsRoad(root, low, 1) : part === 'f2' ? buildWoodsRoad(root, low, 2) : part === 4 ? buildWoods(root, low) : part === 'road' ? buildRoad(root, low) : part === 11 ? buildYard(root, low) : part === 3 ? buildClinic(root, low) : part === 2 ? buildStairs(root, low) : buildWorld(root, low, part === 'pro'); W.key = part; if (W.road && W.car && Opt.on !== false) Opt.cab(W); cabLight(); if (!W.road) buildDeco(root, W, W.part, low); if (!W.road && part !== 'pro') gear.mesh(root, part); if (Opt.on !== false) Opt.last = Opt.batch(root, W, W.road ? 40 : 14); Gfx.world(W, root, true); L2 = lev[part]; cam.far = W.far || 60; cam.updateProjectionMatrix(); flow = new Int16Array(NX * NZ); flow2 = null; if (part === 1) makeSpots(); else spots = L2.spots(); if (!W.road && part !== 'pro') spots.push(...gear.spots(part)); dirtySh = 2;
+  pools.splice(0).forEach(m => scene.remove(m)); holes.forEach(h => h.visible = false); root = new THREE.Group(); scene.add(root); const low = touch && !Gfx.hi; W = part === 'k1' || part === 'k2' ? buildHaul(root, low, +part[1]) : part === 'd1' ? buildDunes(root, low) : part === 'ds' ? buildStuck(root, low) : part === 8 ? buildShift(root, low) : part === 10 ? buildShift(root, low, 1) : part === 7 ? buildFloor(root, low) : part === 6 ? buildDesert(root, low) : part === 'm1' ? buildMount(root, low, 1) : part === 'm2' ? buildMount(root, low, 2) : part === 5 ? buildSummit(root, low) : part === 'f1' ? buildWoodsRoad(root, low, 1) : part === 'f2' ? buildWoodsRoad(root, low, 2) : part === 4 ? buildWoods(root, low) : part === 'road' ? buildRoad(root, low) : part === 11 ? buildYard(root, low) : part === 3 ? buildClinic(root, low) : part === 2 ? buildStairs(root, low) : buildWorld(root, low, part === 'pro'); W.key = part; if (W.road && W.car && Opt.on !== false) Opt.cab(W); cabLight(); if (!W.road) buildDeco(root, W, W.part, low); if (!W.road && part !== 'pro') gear.mesh(root, part); if (Opt.on !== false) Opt.last = Opt.batch(root, W, W.road ? 40 : 14); Gfx.world(W, root, true); L2 = lev[part]; cam.far = W.far || 60; cam.updateProjectionMatrix(); flow = new Int16Array(NX * NZ); flows = []; if (part === 1) makeSpots(); else spots = L2.spots(); if (!W.road && part !== 'pro') spots.push(...gear.spots(part)); dirtySh = 2;
 }
 // التنكر على الجوال: سيارات وأنوار كثيرة، فظل الكشافات يطفى
 function cabLight() { flash.castShadow = !(W.part === 9 && W.road && touch && !Gfx.hi); }
@@ -6461,7 +6645,7 @@ function begin(state) {
   if (W.key !== want) { $('wait').hidden = false; setTimeout(() => { try { load(want); } finally { $('wait').hidden = true; } begin(state); }, 80); return; }
   endCine(false); shots.forEach(b => scene.remove(b.m)); shots = []; gore.clear(); holdId = null; lastNoise = -9; $('timer').hidden = true; S = JSON.parse(JSON.stringify(state)); if (!has('torch')) S.inv.unshift({ t: 'torch', n: 1 }); if (has('knife')) S.taken.knife = 1; lastArm = null; timers = []; foes.forEach(f => scene.remove(f.m.g)); foes = []; picks.forEach(p => scene.remove(p.g)); picks = [];
   if (menuGhost) { scene.remove(menuGhost.g); menuGhost = null; }
-  S.part = part; [P.x, P.z, P.yaw] = S.pos; feel.reset(); P.boost = 1; P.insta = 0; for (const c of $('buffs').children) c.hidden = true; P.gy = W.ground(P.x, P.z); Object.assign(P, { pitch: 0, vx: 0, vz: 0, stam: 1, aim: 0, kick: 0, shake: 0, inv: 0, turn: 0, wake: S.stats.t < 1 && part === 1 && !pro ? 1 : 0, dead: 0 });
+  S.part = part; [P.x, P.z, P.yaw] = S.pos; feel.reset(); P.boost = P.quick = P.armor = 1; P.insta = 0; for (const c of $('buffs').children) c.hidden = true; roles.tick(0); P.gy = W.ground(P.x, P.z); Object.assign(P, { pitch: 0, vx: 0, vz: 0, stam: 1, aim: 0, kick: 0, shake: 0, inv: 0, turn: 0, wake: S.stats.t < 1 && part === 1 && !pro ? 1 : 0, dead: 0 });
   Object.assign(gun, { t: 0, reload: 0, swap: 1, flash: 0, swing: 0, light: S.light !== false }); hold = 0; ringT = 0; mouse.fire = mouse.aim = false;
   if (!pro) for (const p of [...(part > 1 ? L2.PICK : PICKUPS), ...(road ? [] : gear.picks(part))]) if (!S.taken[p[0]]) addPick(p);
   if (!road) for (const f of S.foes) spawn(f);
@@ -6505,6 +6689,7 @@ let fadeV = 1, fadeTo = 1, fadeSp = 1; function fade(to, s, white) { fadeTo = to
 const lifeOf = h => h > 65 ? ['بخير', '#8fd08a'] : h > 30 ? ['مصاب', '#e2b04a'] : ['خطر', '#ef4f43'];
 // أزرار اللمس: أيقونة وتحتها اسمها، وما يطلع إلا الزر اللي له فايدة الحين
 const ICON = {
+  heal: '<path d="M9.500 3h5v6.500H21v5h-6.500V21h-5v-6.500H3v-5h6.500z"/>', fix: '<path d="M14.500 6.500a4.500 4.500 0 0 1 6-3l-3 3 .5 2.500 2.500.5 1-1a4.500 4.500 0 0 1-6 5L8 21l-4-4 7.500-7.500z"/>', gun2: '<path d="M12 14v7M12 15l-5 6M12 15l5 6M7 7h9v6H7zM16 9h5M16 11h5"/>', star: '<path d="M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200L12 16.900 6.400 20l1.300-6.200L3 9.500l6.300-.7z"/>', zap: '<path d="M13 2L5 13.500h6L10 22l9-12h-6.500z"/>',
   gun: '<path d="M3 7h17v4h-8l-1 3H8l-1 5H3l1.5-7H3z"/><path d="M20 8.5h1.5"/>', slash: '<path d="M20 3C14 5 9 9 7 14l3 3c5-2 9-7 10-14zM8 15l-4.5 5.5M5.5 13.5l5 5"/>', aim: '<circle cx="12" cy="12" r="6.5"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>',
   reload: '<path d="M19.5 12a7.5 7.5 0 1 1-2.5-5.600M17.5 2.5v4.200h-4.200"/><path d="M10.5 15.5v-5l1.5-2 1.5 2v5z"/>', swap: '<path d="M4 8h14M14.5 4.5L18 8l-3.5 3.5M20 16H6M9.5 12.5L6 16l3.5 3.5"/>', hand: '<path d="M7.5 12V6.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v8c0 4-2 7-5.5 7-3 0-4.300-1.600-5.5-4l-2-4c-.6-1.600 1.300-2.5 2.300-1.200z"/>',
   horn: '<path d="M3 9.500v5h3.500L13 19V5L6.500 9.500zM16 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', phone: '<path d="M7 2.500h10v19H7zM10.500 18.500h3M9.500 5h5"/>', light: '<path d="M8 10h8l1.5-4h-11zM8.5 10v10h7V10M12 13v2.5M5 2.5l1 1.5M12 1.5V3.5M19 2.5L18 4"/>', bag: '<path d="M5 9.5a7 5.5 0 0 1 14 0V20H5zM9 4.5V3h6v1.5M5 13h14M10.5 13v2.5h3V13"/>', pause: '<path d="M8.5 5v14M15.5 5v14"/>', lamp: '<path d="M12 5h2a7 7 0 0 1 0 14h-2zM9 7L3 8.5M9 12H3M9 17l-6-1.5"/>', gas: '<path d="M12 20V4M5.5 10.5L12 4l6.5 6.5"/>', brake: '<path d="M8 3h8l5 5v8l-5 5H8l-5-5V8zM8 12h8"/>',
@@ -6691,11 +6876,11 @@ function hitFoe(o, d, max, skip) {
 // أقرب نقطة (راس أو صدر) لاتجاه نظرك، للمس والسلاح الأبيض
 function assist(min, far) { let b = min, out = null; for (const e of foes) { if (e.st === 'dead' || e.st === 'lie' || !e.m.g.visible) continue; for (const [j, y] of [['head', 0], ['spine', .24], ['core', 0]]) { if (!e.m[j]) continue; tv.set(0, y, 0); e.m[j].localToWorld(tv).sub(eye); const L = tv.length(), q = tv.dot(dirv) / L; if (L > far || q <= b || !sees(P.x, P.z, e.x, e.z)) continue; b = q; out = tv.clone().divideScalar(L); } } return out; }
 function damage(e, dmg, part, dir, pt, j, pw = 0) {
-  const ot = net.by; if (net.guest) { if (net.hit(e, dmg, part, dir, pt, j, dir ? pw : 3)) return; } if (!dir) pw = 3; if (e.frz > 0) { dmg *= 2.5; pw = 3; }
+  const ot = net.by; if (!ot) dmg *= roles.mult(); if (net.guest) { if (net.hit(e, dmg, part, dir, pt, j, dir ? pw : 3)) return; } if (!dir) pw = 3; if (e.frz > 0) { dmg *= 2.5; pw = 3; }
   const boss = e.big; if (e.k === 'surgeon' && !(e.expo > 0)) dmg *= .45; if (e.k === 'source' && !(e.expo > 0)) dmg *= .03; if (boss) dmg *= part === 'core' ? 2 : part === 'head' ? 1.4 : .75; else dmg *= part === 'head' ? 2.4 : part === 'leg' || part === 'arm' ? .6 : 1;
-  if (net.guest) { e.hurt = 1; Snd.play('hit', e); puff(pt, 0x5a0404, part === 'head' ? 16 : 8, 2); if (P.insta && !boss) dmg = Math.max(dmg, e.hp); sci.num(e, dmg, part, pt); const h = $('hitmark'); h.className = part === 'head' || part === 'core' ? 'head' : ''; h.style.opacity = 1; e.hp = Math.max(.5, e.hp - dmg); feel.hit(e, part, dir, pt, j, pw); e.kv = null; return; }
-  if (boss) dmg = bosses.hit(e, dmg, part); else if (P.insta && !ot) dmg = Math.max(dmg, e.hp); e.hp -= dmg; e.hurt = 1; Snd.play(part === 'head' && e.hp <= 0 ? 'head' : 'hit', e); puff(pt, 0x5a0404, part === 'head' ? 16 : 8, 2); if (e.st === 'lie' || e.st === 'stand') wake(e);
-  if (!ot) { if (S.part === 11) sci.num(e, dmg, part, pt); const h = $('hitmark'); h.className = part === 'head' || part === 'core' ? 'head' : ''; h.style.opacity = 1; } e.sinceStag = (e.sinceStag || 0) + dmg; feel.hit(e, part, dir, pt, j, pw, ot ? { b: net.blast } : null);
+  if (net.guest) { e.hurt = 1; Snd.play('hit', e); puff(pt, 0x5a0404, part === 'head' ? 16 : 8, 2); if (P.insta && !boss && !roles.tur) dmg = Math.max(dmg, e.hp); sci.num(e, dmg, part, pt); const h = $('hitmark'); h.className = part === 'head' || part === 'core' ? 'head' : ''; h.style.opacity = 1; e.hp = Math.max(.5, e.hp - dmg); feel.hit(e, part, dir, pt, j, pw); e.kv = null; return; }
+  if (boss) dmg = bosses.hit(e, dmg, part); else if (P.insta && !ot && !roles.tur) dmg = Math.max(dmg, e.hp); e.hp -= dmg; e.hurt = 1; Snd.play(part === 'head' && e.hp <= 0 ? 'head' : 'hit', e); puff(pt, 0x5a0404, part === 'head' ? 16 : 8, 2); if (e.st === 'lie' || e.st === 'stand') wake(e);
+  if (!ot) { if (S.part === 11) sci.num(e, dmg, part, pt); const h = $('hitmark'); h.className = part === 'head' || part === 'core' ? 'head' : ''; h.style.opacity = 1; } e.sinceStag = (e.sinceStag || 0) + dmg; feel.hit(e, part, dir, pt, j, pw, ot ? { b: net.blast } : roles.tur ? { b: 0 } : null);
   if (e.hp <= 0 && e.k === 'stalk') return bosses.down(e);
   if (e.hp <= 0) {
     net.killed(e, part, dir, pw, j); fallen(e, part, dir, pw, j, pt, !ot);
@@ -6748,7 +6933,7 @@ for (const k in SW) SW[k].at = [...SW[k].at, ...SW[k].at];
 const av = new V3(), av2 = new V3(); function swingPose(m, w, t) { if (t >= 1) return; const K = w.k; let i = 1; while (t > K[i][0]) i++; const a = K[i - 1], b = K[i]; let u = (t - a[0]) / (b[0] - a[0]); u = u * u * (3 - 2 * u); const f = n => lerp(a[n], b[n], u); m.position.x += f(1); m.position.y += f(2); m.position.z += f(3); m.rotation.x += f(4); m.rotation.y += f(5); m.rotation.z += f(6); }
 function torch() { if (cine) return; if (W.road) { L2.light(); touchUI(); return; } gun.light = !gun.light; Snd.play('beep', null, .5); }
 function draw1() { const a = lastArm && has(lastArm) ? lastArm : [...[...SCI].reverse(), 'rifle', 'shotgun', 'pistol', 'magnum', 'hunter', 'ray', 'axe', 'knife'].find(has); if (a) equip(a); else toast('ما معك سلاح'); }
-function equip(w, now) { Snd.prep(cop(w) ? cop(w).m : w); if (!has(w)) return; S.weapon = w; if (w === 'torch') { if (!now) { gun.light = true; Snd.play('beep', null, .5); } } else if (w !== 'flare') lastArm = w; gun.reload = 0; gun.swap = now ? 1 : 0; for (const k in vm) vm[k].visible = k === skin(w); hud(); }
+function equip(w, now) { Snd.prep(cop(w) ? cop(w).m : w); if (!has(w) || !roles.can(w)) return; S.weapon = w; if (w === 'torch') { if (!now) { gun.light = true; Snd.play('beep', null, .5); } } else if (w !== 'flare') lastArm = w; gun.reload = 0; gun.swap = now ? 1 : 0; for (const k in vm) vm[k].visible = k === skin(w); hud(); }
 function reload() { if (cine) return; const w = S.weapon, G = stat(w); if (melee(w) || gun.reload > 0 || S.mag[w] >= G.mag) return; if (G.self) { toast('يشحن لحاله، انتظره شوي'); return; } if (!has(G.ammo)) { toast('ما عندك ذخيرة'); return; } gun.reload = G.re; Snd.play(w === 'shotgun' ? 'shell' : w === 'magnum' ? 'cylinder' : w === 'hunter' ? 'reloadHunter' : w === 'rifle' ? 'reloadRifle' : 'reload'); }
 const dirv = new V3(), eye = new V3();
 function fire() {
@@ -6777,7 +6962,7 @@ let zapT = -1; function zap(d, t, miss) { if (miss && zapT === S.stats.t) return
 function heal(t) { if (!has(t)) return; if (S.hp >= 100) { toast('صحتك كاملة'); return; } S.hp = Math.min(100, S.hp + ITEMS[t].use); take(t); S.stats.heals++; Snd.play('heal'); hud(); }
 function quickHeal() { if (cine) return; const t = S.hp > 65 && has('antiseptic') ? 'antiseptic' : has('bandage') ? 'bandage' : has('medkit') ? 'medkit' : has('antiseptic') ? 'antiseptic' : null; if (t) heal(t); else toast('ما عندك علاج'); }
 function hurt(d, e) {
-  if (net.sw) { net.hurtQ(d, e.yaw); return; } if (P.inv > 0 || P.dead) return; S.hp -= d * DIFF[S.diff].d * (has('vest') ? .66 : 1); P.inv = .7; P.shake = .8; P.kick += .05; if (cine?.live) { endCine(false); toast('قطعوا شغلك! تقدر تكمّل من نفس الخطوة'); } $('blood').style.opacity = 1; P.vx += Math.sin(e.yaw) * 3; P.vz += Math.cos(e.yaw) * 3; Snd.play('hurt'); hud();
+  if (net.sw) { net.hurtQ(d, e.yaw); return; } if (P.inv > 0 || P.dead) return; S.hp -= d * DIFF[S.diff].d * (has('vest') ? .66 : 1) * (P.armor || 1); P.inv = .7; P.shake = .8; P.kick += .05; if (cine?.live) { endCine(false); toast('قطعوا شغلك! تقدر تكمّل من نفس الخطوة'); } $('blood').style.opacity = 1; P.vx += Math.sin(e.yaw) * 3; P.vz += Math.cos(e.yaw) * 3; Snd.play('hurt'); hud();
   if (S.hp <= 0 && net.inGame()) { S.hp = 0; hud(); net.down(); return; }
   if (S.hp <= 0) { S.hp = 0; P.dead = .01; fade(1, 2.6); after(2.7, () => { $('retry').textContent = S.part === 11 ? 'العب من جديد' : 'حاول من آخر حفظ'; $('deadP').textContent = L2?.dead || 'صرت واحد منهم.'; show('dead'); fade(0, .5); }); }
 }
@@ -6903,9 +7088,9 @@ function play(dt) {
   // أحداث
   if (S.part === 1 && here === 'hall' && !S.flags.phone && !S.flags.pro) { S.flags.phone = 1; after(3, () => ringT = 26); } if (ringT > 0) { const o = ringT; ringT -= dt; if (Math.floor(o / 2.6) !== Math.floor(ringT / 2.6)) Snd.play('ring', { x: 6.4, z: 4.5 }, 1.3); }
   // سلاح
-  if (rays.tick(dt, S, stat('ray')) && S.weapon === 'ray') hud(); tel.tick(dt); gun.t -= dt; gun.swap = Math.min(1, gun.swap + dt * 3.2); if (gun.reload > 0 && (gun.reload -= dt * (P.boost > 1 ? 1.6 : 1)) <= 0) { const w = S.weapon, G = stat(w), n = w === 'shotgun' ? Math.min(1, count(G.ammo)) : Math.min(G.mag - S.mag[w], count(G.ammo)); S.mag[w] += n; take(G.ammo, n); hud(); if (w === 'shotgun' && S.mag[w] < G.mag && has(G.ammo)) reload(); }
+  if (rays.tick(dt, S, stat('ray')) && S.weapon === 'ray') hud(); tel.tick(dt); gun.t -= dt; gun.swap = Math.min(1, gun.swap + dt * 3.2); if (gun.reload > 0 && (gun.reload -= dt * (P.boost > 1 ? 1.6 : 1) * (P.quick || 1)) <= 0) { const w = S.weapon, G = stat(w), n = w === 'shotgun' ? Math.min(1, count(G.ammo)) : Math.min(G.mag - S.mag[w], count(G.ammo)); S.mag[w] += n; take(G.ammo, n); hud(); if (w === 'shotgun' && S.mag[w] < G.mag && has(G.ammo)) reload(); }
   if (mouse.click || (mouse.fire && (blade(S.weapon) || (stat(S.weapon).auto && (S.mag[S.weapon] > 0 || (gun.reload <= 0 && has(stat(S.weapon).ammo))))))) { mouse.click = false; if (!P.dead && !S.flags.out && mode === 'play') fire(); }
-  flowT -= dt; if (flowT < 0) { flowT = .2; if (!net.guest) { buildFlow(); if (net.on && net.mateUp()) net.swap(buildFlow); } else if (!P.dead) buildFlow(); } for (const e of foes.slice()) if (net.guest) net.foe(e, dt); else if (net.host && net.far(e, dt)) net.swap(() => foeStep(e, dt)); else foeStep(e, dt); if (halt()) return; if (net.on) net.tick(dt);
+  flowT -= dt; if (flowT < 0) { flowT = .2; if (!net.guest) { buildFlow(); if (net.on) net.flows(buildFlow); } else if (!P.dead) buildFlow(); } let tq; for (const e of foes.slice()) if (net.guest) net.foe(e, dt); else if (net.host && (tq = net.far(e, dt))) net.swap(() => foeStep(e, dt), tq); else foeStep(e, dt); if (halt()) return; if (net.on) net.tick(dt);
   target = cine ? null : findTarget(); $('prompt').hidden = !target; if (target) $('prompt').lastChild.textContent = target.n; touchUI();
   // أفعال الضغط المستمر: السلاسل، الحاجز، باب العمارة
   const hd = !target || S.flags.out ? null : target.door?.front ? (S.part > 1 ? L2.front() : has('frontkey') ? { work: 'chains', done: escape } : null) : target.spot?.hold?.() || null, hid = target?.spot || target?.door;
@@ -7005,7 +7190,7 @@ addEventListener('keydown', e => {
   if (panel === 'safe') { const d = e.code.match(/^(?:Digit|Numpad)(\d)$/); if (d) return press(d[1]); if (e.code === 'Backspace') return press('⌫'); }
   if (mode === 'ui') { if (panel === 'phone' && !e.repeat && ['Escape', 'KeyT'].includes(e.code) || panel === 'shop' && !e.repeat && e.code === 'Escape') { e.preventDefault(); show(null); return; } if (['Escape', 'Tab', 'KeyI', 'KeyE', 'KeyP'].includes(e.code) && !e.repeat && ['pause', 'bag', 'note', 'clock', 'safe'].includes(panel) && !(e.code === 'KeyE' && panel === 'pause')) { if (e.code === 'Tab' && panel !== 'bag') return; e.preventDefault(); show(null); } return; }
   if (mode !== 'play') return; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return; if (cine && !['Escape', 'KeyP', 'Enter'].includes(e.code)) { if (['KeyE', 'Space'].includes(e.code)) pressMini(); if (e.code === 'KeyQ' || cine.live && ['KeyS', 'ArrowDown'].includes(e.code)) skipCine(); if (['KeyA', 'ArrowLeft'].includes(e.code)) pressMini(-1); if (['KeyD', 'ArrowRight'].includes(e.code)) pressMini(1); return; } key[e.code] = true; if (P.dead || S.flags.out) return; if (W.road && !['Escape', 'KeyP', 'Enter', 'KeyF', 'KeyE', 'KeyT'].includes(e.code)) return;
-  switch (e.code) { case 'KeyE': use(); break; case 'KeyR': reload(); break; case 'KeyF': torch(); break; case 'Enter': full(); break; case 'KeyQ': if (!P.turn) P.turn = Math.PI; break; case 'KeyH': quickHeal(); break; case 'Tab': case 'KeyI': bag(); break; case 'Digit1': equip('knife'); break; case 'Digit2': equip('pistol'); break; case 'Digit3': equip('shotgun'); break; case 'Digit4': equip('torch'); break; case 'Digit5': equip('axe'); break; case 'Digit6': equip('magnum'); break; case 'Digit7': equip('rifle'); break; case 'Digit8': equip('hunter'); break; case 'Digit9': equip('flare'); break; case 'Digit0': { const l = ['ray', ...SCI].filter(has); if (l.length) equip(l[(l.indexOf(S.weapon) + 1) % l.length]); break; } case 'KeyT': tel.open(); break; case 'Escape': case 'KeyP': show('pause'); }
+  switch (e.code) { case 'KeyE': use(); break; case 'KeyR': reload(); break; case 'KeyF': torch(); break; case 'Enter': full(); break; case 'KeyQ': if (!P.turn) P.turn = Math.PI; break; case 'KeyH': quickHeal(); break; case 'Tab': case 'KeyI': bag(); break; case 'Digit1': equip('knife'); break; case 'Digit2': equip('pistol'); break; case 'Digit3': equip('shotgun'); break; case 'Digit4': equip('torch'); break; case 'Digit5': equip('axe'); break; case 'Digit6': equip('magnum'); break; case 'Digit7': equip('rifle'); break; case 'Digit8': equip('hunter'); break; case 'Digit9': equip('flare'); break; case 'Digit0': { const l = ['ray', ...SCI].filter(has); if (l.length) equip(l[(l.indexOf(S.weapon) + 1) % l.length]); break; } case 'KeyV': roles.second(); break; case 'KeyT': tel.open(); break; case 'Escape': case 'KeyP': show('pause'); }
 });
 addEventListener('keyup', e => { key[e.code] = false; if (['KeyE', 'Space'].includes(e.code)) releaseMini(); }); addEventListener('blur', () => { if (mode === 'play') show('pause'); });
 $('view').addEventListener('mousedown', e => { if (mode !== 'play' || touch) return; if (!document.pointerLockElement && !free()) { lock(); return; } if (e.button === 0) { mouse.fire = mouse.click = true; } if (e.button === 2) mouse.aim = true; });
@@ -7022,7 +7207,7 @@ function cycle(d) { if (cine) return; const l = ['torch', 'knife', 'axe', 'pisto
   const tap = (i, f) => $(i).addEventListener('pointerdown', e => { e.preventDefault(); if (!P.dead && !S.flags.out) f(); });
   // زر الإطلاق يحرّك النظر أيضًا أثناء السحب
   let fx, fy; $('tFire').addEventListener('pointermove', e => { if (fx !== undefined && e.buttons) { lookBy((e.clientX - fx) * 2.6, (e.clientY - fy) * 2.2); fx = e.clientX; fy = e.clientY; } }); $('tFire').addEventListener('pointerdown', e => { fx = e.clientX; fy = e.clientY; mouse.fire = mouse.click = true; }); for (const t of ['pointerup', 'pointercancel']) { $('tFire').addEventListener(t, () => { mouse.fire = false; fx = undefined; }); $('tUse').addEventListener(t, () => key.tUse = false); $('tAim').addEventListener(t, () => key.tBrake = false); }
-  tap('tUse', () => { key.tUse = true; use(); }); tap('tReload', reload); tap('tSwap', () => cycle(1)); tap('tLight', torch); tap('tBag', bag); tap('tPhone', () => tel.open()); icon('tPhone', 'phone', 'جوال'); $('tPhone').classList.add('off'); tap('tPause', () => show('pause')); tap('tAim', () => { if (W.road) { key.tBrake = true; return; } mouse.aim = !mouse.aim; $('tAim').classList.toggle('on', mouse.aim); });
+  tap('tUse', () => { key.tUse = true; use(); }); tap('tReload', reload); tap('tSwap', () => cycle(1)); tap('tLight', torch); tap('tA1', () => key.KeyG = true); for (const t of ['pointerup', 'pointercancel']) $('tA1').addEventListener(t, () => key.KeyG = false); tap('tA2', () => roles.second()); tap('tBag', bag); tap('tPhone', () => tel.open()); icon('tPhone', 'phone', 'جوال'); $('tPhone').classList.add('off'); tap('tPause', () => show('pause')); tap('tAim', () => { if (W.road) { key.tBrake = true; return; } mouse.aim = !mouse.aim; $('tAim').classList.toggle('on', mouse.aim); });
 }
 // الجرافيكس: المرحلة تنبني من جديد أول ما تدخلها، والباقي يتغير فورًا
 function setGfx(v) { opt.gfx = v; store.set('opt', opt); if (Gfx.lv !== v) { ratio = 1; slow = 0; frames = 0; gfxTip = 0; Gfx.set(v, root, touch); size(); dirtySh = 2; } drawGfx(); }
@@ -7037,7 +7222,7 @@ const drawKeys = () => $('keys').innerHTML = (padc?.on ? padc.keys() : touch ? [
 padc = Pad({
   Snd, key, mouse, rtl: true, toast, look: (x, y) => lookBy(x, y), mode: () => mode, panel: () => panel, close: () => show(null), pause: () => show('pause'), shake: () => P.shake,
   state: () => ({ road: !!W.road, cine: !!cine, off: P.dead || S.flags.out }), near: () => { if (melee(S.weapon)) return false; eye.set(P.x, P.eye, P.z); cam.getWorldDirection(dirv); return !!assist(.99, 25); },
-  act: { phone: () => tel.open(), use, reload, bag, torch, cycle, heal: quickHeal, turn: () => { if (!P.turn) P.turn = Math.PI; } }, mini: { press: s => pressMini(s), release: () => releaseMini(), skip: () => skipCine() },
+  role: () => roles.label(), act: { second: () => roles.second(), phone: () => tel.open(), use, reload, bag, torch, cycle, heal: quickHeal, turn: () => { if (!P.turn) P.turn = Math.PI; } }, mini: { press: s => pressMini(s), release: () => releaseMini(), skip: () => skipCine() },
   gone: was => { if (was && mode === 'play') { show('pause'); toast('انفصلت يد التحكم'); } },
   changed: () => { $('prompt').querySelector('kbd').textContent = padc.on ? padc.nm('a') : 'E'; $('touch').hidden = !touch || mode !== 'play' || padc.on; if (padc.on && document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } drawKeys(); }
 }); const feelSet = () => { padc.still = calm || !+opt.vib; for (const [n, k] of [['vib1', 'vib'], ['vib2', 'vib'], ['cam1', 'cam'], ['cam2', 'cam']]) for (const e of document.querySelectorAll(`[name=${n}]`)) { e.checked = +e.value === +opt[k]; e.onchange = () => { opt[k] = +e.value; store.set('opt', opt); feelSet(); if (k === 'vib' && opt.vib) try { navigator.vibrate?.(40); } catch { } }; } }; feelSet();
@@ -7079,17 +7264,17 @@ async function boot() {
   Gfx.init(renderer, scene, flash); Gfx.set(+opt.gfx || 0, null, touch); Rain.init(scene, touch); vmScene = new THREE.Scene(); vm.cam = new THREE.PerspectiveCamera(55, 1, .01, 5); vmLight = new THREE.DirectionalLight(0xffe6c4, 1); vmLight.position.set(-.5, 1.2, .8); vmScene.add(vmLight, new THREE.HemisphereLight(0x8090a8, 0x30241a, .5)); const env = {};
   for (const k of ['torch', 'knife', 'axe', 'pistol', 'shotgun', 'magnum', 'rifle', 'hunter', 'ray', ...SCI, 'baton', 'cane', 'duty', 'riot', 'smg', 'flare', ...Object.keys(GOLD).map(k => k + 'X')]) { const g = env[k] = Mod.viewmodel(k); g.visible = false; if (g.slide) { g.userData.slide = g.slide; g.userData.sz = g.slide.position.z; } vmScene.add(g); }
   Gfx.gun(vmScene, env); const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.glint, false), color: 0xffc070, blending: THREE.AdditiveBlending, depthTest: false })); fl.visible = false; vmScene.add(fl);
-  rays = Ray(api); sci = Sci(api); tel = Phone(api); gear = Gear(api); bosses = Bosses(api); lev = { pro: Intro(api), 2: Part2(api), 3: Part3(api), road: Drive(api), 4: Part4(api), f1: Drive(api, FCFG[1]), f2: Drive(api, FCFG[2]), 5: Part5(api), m1: Drive(api, MCFG[1]), m2: Drive(api, MCFG[2]), 6: Part6(api), d1: Drive(api, DCFG), ds: Stuck(api), 7: Part7(api), 8: Part8(api), 10: Part10(api, store), k1: Tanker(api, 1), k2: Tanker(api, 2) }; lev[9] = lev.k1; net = Net(api, { begin, menu: () => menu(), die: die2, keep: () => { if (panel === 'dead') return; }, mode: () => mode, panel: () => panel, diff: () => +document.querySelector('[name=d]:checked').value, flow: v => { const a = flow; flow = v ? flow2 ??= new Int16Array(a.length).fill(-1) : flow1; if (v) flow1 = a; }, hurtMe: (d, yaw) => { const s = net.sw; net.sw = 0; hurt(d, { yaw }); net.sw = s; }, noise: r => noise(r), gun: () => gun, fall: (e, part, dir, pw, j, pt, by) => fallen(e, part, dir, pw, j, pt, by), ghostShot }); lev[11] = Survive(api); load(1); await wait(10); makeThumbs(); const c0 = vm.cam; vm = env; Object.defineProperties(vm, { cam: { value: c0 }, fl: { value: fl } });
+  rays = Ray(api); sci = Sci(api); tel = Phone(api); gear = Gear(api); bosses = Bosses(api); lev = { pro: Intro(api), 2: Part2(api), 3: Part3(api), road: Drive(api), 4: Part4(api), f1: Drive(api, FCFG[1]), f2: Drive(api, FCFG[2]), 5: Part5(api), m1: Drive(api, MCFG[1]), m2: Drive(api, MCFG[2]), 6: Part6(api), d1: Drive(api, DCFG), ds: Stuck(api), 7: Part7(api), 8: Part8(api), 10: Part10(api, store), k1: Tanker(api, 1), k2: Tanker(api, 2) }; lev[9] = lev.k1; roles = Roles(api); net = Net(api, { begin, menu: () => menu(), die: die2, keep: () => { if (panel === 'dead') return; }, mode: () => mode, panel: () => panel, diff: () => +document.querySelector('[name=d]:checked').value, flow: v => { if (v) { flow1 = flow; flow = flows[v] ??= new Int16Array(flow.length).fill(-1); } else flow = flow1; }, hurtMe: (d, yaw) => { const s = net.sw; net.sw = 0; hurt(d, { yaw }); net.sw = s; }, noise: r => noise(r), gun: () => gun, fall: (e, part, dir, pw, j, pt, by) => fallen(e, part, dir, pw, j, pt, by), ghostShot }); lev[11] = Survive(api); load(1); await wait(10); makeThumbs(); const c0 = vm.cam; vm = env; Object.defineProperties(vm, { cam: { value: c0 }, fl: { value: fl } });
   elog.seed(); size(); addEventListener('resize', size); Snd.volume = opt.vol; menu(); draw(.016, 0); $('loading').hidden = true; $('menu').hidden = false; if (window.ONLINE) { $('tOnL').hidden = $('tOnT').hidden = true; } if (window.ONLINE && /[?&](room=\d{5}|online)\b/.test(location.search)) { tab('mOn'); net.open(); } requestAnimationFrame(t => { last = t; frame(t); });
   const h = window.claude?.hot; h?.snapshot?.(() => S && !P.dead && !S.flags.out ? { save: serialize() } : {}); h?.ready?.(d => { if (d?.save) { hotSave = moved(d.save); $('cont').hidden = false; } });
 }
 function makeThumbs() { const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .01, 10), l = new THREE.DirectionalLight(0xffeed4, 3.2); l.position.set(-1, 2, 2); s.environment = vmScene.environment; s.add(l, new THREE.HemisphereLight(0xaab4c4, 0x50402c, 1.3)); renderer.setPixelRatio(1); renderer.setSize(200, 200, false); renderer.setClearColor(0, 0); renderer.toneMappingExposure = 1.2;
   for (const t of [...Object.keys(ITEMS), 'cane', 'duty', 'riot', 'smg', ...Object.keys(GOLD).map(k => k + 'X')]) { const g = Mod.item(t), gunny = t.endsWith('X') || !ITEMS[t] || ITEMS[t].eq; if (gunny) g.rotation.set(0, -Math.PI / 2 + .25, 0); else g.rotation.set(.65, .5, 0); const h = new THREE.Group(); h.add(g); if (gunny) h.rotation.z = .45; h.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h), m = b.getCenter(new V3()), r = b.getSize(new V3()).length() / 2; h.position.sub(m); s.add(h); c.position.set(0, 0, r / Math.sin(.262) * .93); s.background = new THREE.Color(0x1d1611); renderer.clear(); renderer.render(s, c); thumbs[t] = $('view').toDataURL('image/jpeg', .85); s.remove(h); } }
-const api = { get net() { return net; }, feel, panel: () => panel, count: t => count(t), get gear() { return gear; }, lev: k => lev[k], get tel() { return tel; }, get rays() { return rays; }, get sci() { return sci; }, get cam() { return cam; }, get vm() { return vm; }, hitFoe: (...a) => hitFoe(...a), wall: (...a) => wallT(...a), tidy() { gore.clear(); sci.clear(); pools.splice(0).forEach(m => scene.remove(m)); holes.forEach(h => h.visible = false); $('toast').textContent = ''; }, store, fresh, get flow() { return flow; }, get shots() { return shots; }, get L2() { return L2; }, sees: (...a) => sees(...a), clearLine: (...a) => clearLine(...a), collide: (...a) => collide(...a), addPick: a => addPick(a), diff: () => DIFF[S.diff], diffOf: d => DIFF[d], draw1: () => draw1(), freeCell: (x, z) => freeCell(x, z), get bosses() { return bosses; }, get scene() { return scene; }, solids: () => solids(), pool: (x, z, s) => bloodPool(x, z, s), get gore() { return gore; }, get S() { return S; }, get W() { return W; }, get foes() { return foes; }, P, Snd, has, give, take, after, sub, toast, goal, hurt, equip, newFoe, wake, setDoor, saveGame, pad, escape, damage, stat, show, hud, $, ar, name: nameOf, thumb: thumbOf, spit: e => spit(e), puff, spawn, pose, begin, get touch() { return touch; }, remove(e) { net.gone(e); scene.remove(e.m.g); foes.splice(foes.indexOf(e), 1); }, film(f, t) { $('clockC').className = 'film'; const g = $('clockC').getContext('2d'); g.clearRect(0, 0, 640, 640); f(g); $('clockP').textContent = t; show('clock'); }, fade: (a, b) => fade(a, b), dirty: () => dirtySh = 2, cine: c => startCine(c), pour: () => cine?.pour || 0, ask, gunLight: v => { gun.light = v; }, gunOn: () => gun.light, touchUI: () => touchUI() };
+const api = { get net() { return net; }, get roles() { return roles; }, get key() { return key; }, get pad() { return !!padc?.on; }, icon: (a, b, c) => icon(a, b, c), feel, panel: () => panel, count: t => count(t), get gear() { return gear; }, lev: k => lev[k], get tel() { return tel; }, get rays() { return rays; }, get sci() { return sci; }, get cam() { return cam; }, get vm() { return vm; }, hitFoe: (...a) => hitFoe(...a), wall: (...a) => wallT(...a), tidy() { gore.clear(); sci.clear(); pools.splice(0).forEach(m => scene.remove(m)); holes.forEach(h => h.visible = false); $('toast').textContent = ''; }, store, fresh, get flow() { return flow; }, get shots() { return shots; }, get L2() { return L2; }, sees: (...a) => sees(...a), clearLine: (...a) => clearLine(...a), collide: (...a) => collide(...a), addPick: a => addPick(a), diff: () => DIFF[S.diff], diffOf: d => DIFF[d], draw1: () => draw1(), freeCell: (x, z) => freeCell(x, z), get bosses() { return bosses; }, get scene() { return scene; }, solids: () => solids(), pool: (x, z, s) => bloodPool(x, z, s), get gore() { return gore; }, get S() { return S; }, get W() { return W; }, get foes() { return foes; }, P, Snd, has, give, take, after, sub, toast, goal, hurt, equip, newFoe, wake, setDoor, saveGame, pad, escape, damage, stat, show, hud, $, ar, name: nameOf, thumb: thumbOf, spit: e => spit(e), puff, spawn, pose, begin, get touch() { return touch; }, remove(e) { net.gone(e); scene.remove(e.m.g); foes.splice(foes.indexOf(e), 1); }, film(f, t) { $('clockC').className = 'film'; const g = $('clockC').getContext('2d'); g.clearRect(0, 0, 640, 640); f(g); $('clockP').textContent = t; show('clock'); }, fade: (a, b) => fade(a, b), dirty: () => dirtySh = 2, cine: c => startCine(c), pour: () => cine?.pour || 0, ask, gunLight: v => { gun.light = v; }, gunOn: () => gun.light, touchUI: () => touchUI() };
 boot().catch(e => { console.error(e); $('loading').textContent = 'تعذّر تشغيل العرض ثلاثي الأبعاد على هذا الجهاز. جرّب متصفح أحدث أو فعّل WebGL.'; });
 document.addEventListener('pointerdown', e => { if (!cine || mode !== 'play' || e.target.closest('#tPause')) return; if (e.target.closest('#skip')) return skipCine(); pressMini(e.target.closest('#miniL') ? -1 : e.target.closest('#miniR') ? 1 : 0); });
 for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, releaseMini);
-window.game = { get net() { return net; }, get flow2() { return flow2; }, feel, get tel() { return tel; }, get rays() { return rays; }, elog, get cine() { return cine; }, skipCine, pressMini, releaseMini, draw, get cam() { return cam; }, get flash() { return flash; }, get scene() { return scene; }, get padc() { return padc; }, get bosses() { return bosses; }, get gear() { return gear; }, get DIFF() { return DIFF; }, get gore() { return gore; }, damage, get renderer() { return renderer; }, Opt, hitFoe: (...a) => hitFoe(...a), rayBox, rayShot, fire, pose,  get S() { return S; }, P, gun, get foes() { return foes; }, get target() { return target; }, begin, fresh, use, show, bag, play, get W() { return W; }, get mode() { return mode; }, key, mouse, addFoe: newFoe, get flow() { return flow; }, load, get L2() { return L2; }, foeStep, buildFlow, bossIn, equip, picks: () => picks, menu, pad, opt, spots: () => spots, get vm() { return vm; }, look() { P.gy = W.ground(P.x, P.z); P.eye = 1.62 + P.gy; cam.position.set(P.x, P.eye, P.z); cam.rotation.set(P.pitch + P.kick, P.yaw, 0, "YXZ"); cam.updateMatrixWorld(); target = findTarget(); } };
+window.game = { get net() { return net; }, get roles() { return roles; }, key, get flow2() { return flows[1]; }, feel, get tel() { return tel; }, get rays() { return rays; }, elog, get cine() { return cine; }, skipCine, pressMini, releaseMini, draw, get cam() { return cam; }, get flash() { return flash; }, get scene() { return scene; }, get padc() { return padc; }, get bosses() { return bosses; }, get gear() { return gear; }, get DIFF() { return DIFF; }, get gore() { return gore; }, damage, get renderer() { return renderer; }, Opt, hitFoe: (...a) => hitFoe(...a), rayBox, rayShot, fire, pose,  get S() { return S; }, P, gun, get foes() { return foes; }, get target() { return target; }, begin, fresh, use, show, bag, play, get W() { return W; }, get mode() { return mode; }, key, mouse, addFoe: newFoe, get flow() { return flow; }, load, get L2() { return L2; }, foeStep, buildFlow, bossIn, equip, picks: () => picks, menu, pad, opt, spots: () => spots, get vm() { return vm; }, look() { P.gy = W.ground(P.x, P.z); P.eye = 1.62 + P.gy; cam.position.set(P.x, P.eye, P.z); cam.rotation.set(P.pitch + P.kick, P.yaw, 0, "YXZ"); cam.updateMatrixWorld(); target = findTarget(); } };
 }
 
 </script>
