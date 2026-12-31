@@ -5983,11 +5983,15 @@ const Choke = (A, C) => {
   // ————— الهوست
   const alive = () => [[0, P], ...[...A.net.mates.values()].filter(Q => Q.t).map(Q => [Q.s, Q])].filter(q => !q[1].dead);
   const say = (...m) => A.net.send(['ck', ...m]);
-  function pick() { const L = alive(); if (L.length < 2) return null; const O = L.map(([s, p]) => [s, p, Math.min(...L.filter(q => q[0] !== s).map(q => Math.hypot(q[1].x - p.x, q[1].z - p.z)))]).filter(q => q[2] < 48 && !C.riding(q[0])); if (!O.length) return null; O.sort((a, b) => b[2] - a[2]); return Math.random() < .6 ? O[0] : O[Math.random() * O.length | 0]; } // يحب اللي يمشي لحاله
+  function pick() { const L = alive(); if (L.length < 2) return null; const O = L.map(([s, p]) => [s, p, Math.min(...L.filter(q => q[0] !== s).map(q => Math.hypot(q[1].x - p.x, q[1].z - p.z)))]).filter(q => q[2] < 48); return O.length ? O[Math.random() * O.length | 0] : null; } // أي واحد فيهم، راكب أو يمشي، بنفس الحظ
+  // اللي في الجيب: يتعلّق وراه لحظة ثم يسحبه برا
+  function tail() { const [x, z] = C.tail(), k = A.freeCell(x, z); return [(k % NX + .5) * CELL, ((k / NX | 0) + .5) * CELL]; }
   function start(s) {
     if (e || !A.net.on || !A.net.host) return false; const o = s === undefined ? pick() : [s, who(s)]; if (!o) return false; const [i, p] = o;
-    for (let k = 0; k < 60; k++) { const a = p.yaw + R(-.9, .9), d = R(6, 11), x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (!C.free(x, z) || Math.abs(A.W.ground(x, z) - A.W.ground(p.x, p.z)) > 1.2 || !A.sees(p.x, p.z, x, z)) continue; e = A.newFoe('ck' + id++, 'choke', 0, x, z, 'stand'); e.hp *= C.power(); e.h0 = e.hp; e.st = 'chase'; e.vic = i; e.yaw = Math.atan2(p.x - x, p.z - z); on = false; age = look = 0; return true; } return false;
+    if (C.riding(i)) { const [x, z] = tail(); spawn(i, p, x, z); e.amb = .45; return true; }
+    for (let k = 0; k < 60; k++) { const a = p.yaw + R(-.9, .9), d = R(6, 11), x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (!C.free(x, z) || Math.abs(A.W.ground(x, z) - A.W.ground(p.x, p.z)) > 1.2 || !A.sees(p.x, p.z, x, z)) continue; spawn(i, p, x, z); return true; } return false;
   }
+  function spawn(i, p, x, z) { e = A.newFoe('ck' + id++, 'choke', 0, x, z, 'stand'); e.hp *= C.power(); e.h0 = e.hp; e.st = 'chase'; e.vic = i; e.yaw = Math.atan2(p.x - x, p.z - z); on = false; age = look = 0; }
   function vanish(s = -1) { const q = e; clear(); if (!q) return; poof(q.x, q.z, s); say(3, r2(q.x), r2(q.z), s); if (A.foes.includes(q)) A.remove(q); plan = R(45, 90); }
   function drop(s, k) { if (!on || !e) return; const p = who(vic), q = e; if (p) { const x = p.x + Math.sin(p.yaw) * 1.1, z = p.z + Math.cos(p.yaw) * 1.1; q.x = p.x; q.z = p.z; if (C.free(x, z)) { q.x = x; q.z = z; } } q.vic = null; if (!k) { q.st = 'chase'; q.stag = 1.8; } off(s); say(2, s, q.nid); e = null; plan = R(120, 210); }
   function host(dt) {
@@ -5996,11 +6000,12 @@ const Choke = (A, C) => {
     const p = who(e.vic); if (e.st === 'dead' || e.k !== 'choke') { if (on) drop(A.net.by || 0, 1); else { clear(); plan = R(90, 160); } return; }
     if (!p || p.dead || e.vic && !A.net.mates.has(e.vic)) return vanish(); if (on) { e.x = p.x; e.z = p.z; e.st = 'stand'; e.stag = 0; if (e.frz > 0) return drop(-1); if ((sync -= dt) <= 0) { sync = 1; say(1, vic, e.nid); } return; }
     if (e.hp < e.h0 - 1) { e.vic = null; e.free = 1; say(2, -2, e.nid); e = null; plan = R(120, 210); return; } // انكشف قبل ينط: يصير مصاب عادي
-    if (age > 26 || C.riding(e.vic)) vanish();
+    if (C.riding(e.vic)) { if (!e.amb) { if (Math.hypot(e.x - p.x, e.z - p.z) > 12) return vanish(); e.amb = .45; } [e.x, e.z] = tail(); if ((e.amb -= dt) <= 0) { const s = e.vic, q = e; q.amb = 0; C.eject(s); grab(s, q); sync = .4; say(1, s, q.nid); } return; }
+    e.amb = 0; if (age > 26) vanish();
   }
   // المشي من ورا: P هنا هو اللي يلاحقه
   function step(q, dt, dist) {
-    if (q.k !== 'choke' || q.st === 'dead') return false; if (on && q === e) { pose(q, dt); return true; } if (q.free || q !== e) return false;
+    if (q.k !== 'choke' || q.st === 'dead') return false; if (on && q === e) { pose(q, dt); return true; } if (q.free || q !== e) return false; if (q.amb > 0) return true;
     q.groan = 9; q.shBob = 0; q.dash = 2; q.wild = dist > 5 ? 1.45 : 1.15; const d = Math.max(.01, dist), f = (-(q.x - P.x) * Math.sin(P.yaw) - (q.z - P.z) * Math.cos(P.yaw)) / d; look = f > .6 && dist < 18 && A.sees(P.x, P.z, q.x, q.z) ? look + dt : Math.max(0, look - dt * .5); if (look > .5) { look = -9; seenT = .01; return true; }
     if (dist < 1.4 && f < .5 && Math.abs(A.W.ground(q.x, q.z) - (P.gy || 0)) < .8 && A.sees(q.x, q.z, P.x, P.z)) seenT = -1; return false;
   }
@@ -6202,7 +6207,7 @@ const Trip = A => {
   });
 
   // الوحش اللي يجي من ورا
-  const ck = Choke(A, { riding: s => T().seat.includes(s), night, free: (x, z) => { if (x < 3 || z < 3 || x > TX - 3 || z > TZ - 3 || TRIP.at(x, z)) return false; return !A.W.grid[(z / CELL | 0) * NX + (x / CELL | 0)]; }, power: () => .8 + day() * .12, open: () => T().ph < 2 && !wonT && grace <= 0 && !ev.cur && !A.foes.some(e => e.big && e.st !== 'dead') });
+  const ck = Choke(A, { riding: s => T().seat.includes(s), tail: () => W2(0, 2.9), eject: s => { const t = T(), o = t.seat.indexOf(s); if (o < 0) return; t.seat[o] = -1; sendT = 0; see(); }, night, free: (x, z) => { if (x < 3 || z < 3 || x > TX - 3 || z > TZ - 3 || TRIP.at(x, z)) return false; return !A.W.grid[(z / CELL | 0) * NX + (x / CELL | 0)]; }, power: () => .8 + day() * .12, open: () => T().ph < 2 && !wonT && grace <= 0 && !ev.cur && !A.foes.some(e => e.big && e.st !== 'dead') });
 
   const cars = Cars(A, { ask, up: () => T().leg + day() * .3, drop: (q, x, z) => st.drop(q, x, z), thing: up => st.thing(1, up), jump(x, z) { put(Math.random() < .5 ? 'fast' : 'normal', x, z, 'chase'); A.Snd.play('sting', { x, z }); } });
 
