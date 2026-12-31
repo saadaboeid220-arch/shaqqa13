@@ -224,6 +224,7 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
 @media(max-height:430px){.trip #goal{top:58px;font-size:calc(15px*var(--z))}}
 #hunt{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 90px 24px rgba(200,20,10,.85)}
 .onl{background:linear-gradient(100deg,#12405c,#1f7a96)}.onl:hover,.onl:focus-visible{background:#2a90ae}
+@media(max-width:560px){.istouch.trip #timer,.istouch .trip #timer{font-size:calc(16px*var(--z))}}
 
 </style>
 </head>
@@ -290,7 +291,7 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
       </div>
       <div id="mSurv" class="mp" hidden>
         <p class="tip">البقاء: موجات في ساحة مستشفى مهدوم ما تخلص، ومن الموجة الثالثة ممكن يصير شي ما تتوقعه. تبدأ بمسدس عادي، ومع الموجات توصلك أسلحة من عالم ثاني. اذبحهم ورا بعض عشان تتضاعف نقاطك، والقط اللي يطيح منهم.</p>
-        <p class="tip">«الرحلة»: تبدأ بسكين، والباقي حظك. اجمع السلاح والأكل والموارد، خزّنها في الجيب، ووصّلها ثلاث محطات. كل يوم المصابين أقوى.</p>
+        <p class="tip">«الرحلة»: تبدأ بسكين، والباقي حظك. اجمع السلاح والأكل والموارد، خزّنها في الجيب، ووصّلها ثلاث محطات. كل يوم المصابين أقوى، وكل كم دقيقة ممكن يصير شي ما تتوقعه.</p>
         <button id="start12">ابدأ الرحلة <b class="beta">Beta</b></button><button id="cont12" hidden>كمّل الرحلة</button>
         <button id="start11">ابدأ البقاء <b class="beta">Beta</b></button>
         <button id="tOn" hidden>العب مع أخوياك <b class="beta">Beta</b></button>
@@ -5705,7 +5706,7 @@ function buildTrip(scene, low) {
   const PL = [[20, 2.6, 88, 0xffc078, 7], [49, 2.6, 86.5, 0xffc078, 7], [33, 2.6, 116, 0xffb060, 6], [146, 4.3, 98.5, 0xe8f0ff, 16], [158, 4.3, 98.5, 0xe8f0ff, 16], [154, 2.9, 80, 0xe0f0e8, 9], [172.5, 3.4, 83, 0xffe0b0, 9], [91, -.4, 13, 0xffc880, 6], [83, -.5, 26, 0xffb060, 4], [110, -.5, 31, 0xffb060, 4], [124, -.5, 25, 0xffb060, 4], ...TSTOPS.map(([x, z]) => [x + 3.4, 2.3, z - 4.6, 0xc0e0ff, 8])]; let re = 0, sx = 1e9, sz = 1e9; W.tod = .42;
   W.place = (x, z) => { W.sh = 1; sx = 1e9; }; W.calmSun = true;
   W.tick = (now, dt, S, at) => {
-    const Q = sky(W.tod, at, 0), nt = TRIP.sm(.72, 1, W.tod); W.day = 1 - .72 * nt; W.fog += (Math.max(low ? .024 : .019, Q.fog + .01) - W.fog) * Math.min(1, dt * 2); const ins = W.ceil(at.x, at.z) < 90; W.hemiK += (Q.h * (ins ? .55 : 1) - W.hemiK) * Math.min(1, dt * 3); dust(at, dt, .12, W.sky);
+    const dm = W.dim || 0, Q = sky(W.tod, at, dm), nt = TRIP.sm(.72, 1, W.tod); W.day = (1 - .72 * nt) * (1 - .5 * dm); if (dm) { sun.intensity *= 1 - .7 * dm; W.dome.material.uniforms.hor.value.multiplyScalar(1 - .68 * dm); const k = W.sky; W.sky = [16, 8, 0].reduce((a, s) => a | (k >> s & 255) * (1 - .52 * dm) << s, 0); } W.gloom = 1 - .6 * dm; W.fog += (Math.max(low ? .024 : .019, Q.fog + .01) + dm * .075 - W.fog) * Math.min(1, dt * 2); const ins = W.ceil(at.x, at.z) < 90; W.hemiK += (Q.h * (ins ? .55 : 1) - W.hemiK) * Math.min(1, dt * 3); dust(at, dt, .12 + dm * .8, W.sky);
     if (Math.hypot(at.x - sx, at.z - sz) > R * .42 && (W.vel || 0) < 7 || Math.hypot(at.x - sx, at.z - sz) > R * .8) { sx = at.x; sz = at.z; const e = Math.max(.22, Q.e), d = 60; sun.position.set(sx - Math.cos(e) * .93 * d, Math.sin(e) * d, sz - Math.cos(e) * .37 * d); sun.target.position.set(sx, 0, sz); sun.target.updateMatrixWorld(); W.sh = 1; }
     if ((re -= dt) <= 0) { re = .5; const near = PL.slice().sort((a, b) => Math.hypot(a[0] - at.x, a[2] - at.z) - Math.hypot(b[0] - at.x, b[2] - at.z)).slice(0, 3), L = Object.values(W.lights); for (const l of L) if (l.cfg && !near.includes(l.cfg)) l.cfg = null; for (const c of near) if (!L.some(l => l.cfg === c)) { const l = L.find(l => !l.cfg); l.cfg = c; l.on = 0; l.position.set(c[0], c[1], c[2]); l.distance = 13; W.sh = 1; } }
     for (const n in W.lights) { const l = W.lights[n], c = l.cfg; W.lamps[n].visible = false; if (!c) { l.intensity = 0; continue; } l.on = Math.min(1, l.on + dt * 2); l.color.setHex(c[3]); l.intensity = c[4] * l.on * (.45 + .75 * nt); }
@@ -5966,13 +5967,31 @@ const Trip = A => {
   function spawns(dt) {
     const t = T(); TSPOT.forEach((Z, i) => { const d = far(Z.x, Z.z); if (!t.pk[i] && d < Z.r + 26) { t.pk[i] = 1; crowd(Z, i); } else if (t.pk[i] && d > Z.r + 62 && t.it.some((o, q) => o[4] === 0 && Z.k.includes(o[0]))) t.pk[i] = 0; });
     for (const e of A.foes.slice()) { const d = far(e.x, e.z); if (d > 78 || e.st === 'dead' && d > 34 && !(e.rev > 0)) A.remove(e); else if (e.st === 'chase' && d > 48) A.remove(e); }
-    if ((grace -= dt) > 0) return; if ((spawnT -= dt) > 0) return; const n = A.net.n, near = A.foes.filter(e => e.st !== 'dead' && far(e.x, e.z) < 40).length, hold = t.ph === 2, cap = Math.min(A.touch ? 9 : 13, (hold ? 6 : night() ? 5 : 1) + A.S.diff + Math.min(5, day() - 1)) + [0, 2, 4, 5][n - 1]; spawnT = (hold ? 2.4 : night() ? 5 : 11) * [1, .75, .6, .5][n - 1]; if (near >= cap) return;
+    if ((grace -= dt) > 0) return; const hu = ev.prey() >= 0; if (hu) spawnT = Math.min(spawnT, 2); if ((spawnT -= dt) > 0) return; const n = A.net.n, near = A.foes.filter(e => e.st !== 'dead' && far(e.x, e.z) < 40).length, hold = t.ph === 2, cap = Math.min(A.touch ? 9 : 13, (hold ? 6 : night() ? 5 : 1) + A.S.diff + Math.min(5, day() - 1)) + [0, 2, 4, 5][n - 1] + (hu ? 4 : 0); spawnT = (hold ? 2.4 : night() ? 5 : 11) * [1, .75, .6, .5][n - 1]; if (near >= cap) return;
     if (hold && t.leg > 1 && t.hold < 42 && !bigged) { const p = A.bosses.find(16, 34, true) || A.bosses.find(12, 36); if (p) { bigged = true; put('boss', p[0], p[1], 'chase'); A.sub('معهم واحد كبير!', 3); return; } }
     // كل ليلتين وحش قوي
     if (day() % 2 === 0 && sun() > TNIGHT + 30 && t.lit < day()) { const p = A.bosses.find(18, 36, true) || A.bosses.find(14, 38); if (p) { t.lit = day(); put(['tank', 'alpha', 'boss'][(day() / 2 - 1) % 3], p[0], p[1], 'chase'); A.Snd.play('sting'); A.net.send(['tb']); A.sub('الأرض تهتز... الليلة جا الكبير!', 4); return; } }
     if (Math.abs(c.v) > 6) { const s = R(30, 38), x = c.x - Math.sin(c.md) * s + R(-3, 3), z = c.z - Math.cos(c.md) * s + R(-3, 3); if (x > 3 && z > 3 && x < TX - 3 && z < TZ - 3 && !A.W.grid[A.freeCell(x, z)] && !TRIP.at(x, z) && far(x, z) > 20) put(kind(), x, z, 'chase'); spawnT *= .5; return; }
     const p = A.net.near(() => A.bosses.find(15, 34, true)); if (p) put(kind(), p[0], p[1], 'chase');
   }
+
+  // ————— الأحداث النادرة: كل كم دقيقة، وإذا كان الوضع يسمح
+  const near2 = () => { const L = folk().filter(p => !p.dead); return L.every(p => Math.hypot(p.x - L[0].x, p.z - L[0].z) < 45); };
+  // أماكن مكشوفة ومستوية يقدرون يوصلونها، بعيد عن الجيب والطريق
+  function plot(n, lo, hi) {
+    const W = A.W, G = W.ground, ok = (x, z) => { if (x < 5 || z < 5 || x > TX - 5 || z > TZ - 5 || W.roadD(x, z) < 4.5 || Math.hypot(x - c.x, z - c.z) < 5) return false; const y = G(x, z), k = (z / CELL | 0) * NX + (x / CELL | 0); if (!(A.flow[k] >= 0)) return false; for (let i = -4; i <= 4; i += 2) for (let j = -4; j <= 4; j += 2) { const a = x + i * CELL, b = z + j * CELL; if (W.grid[k + i + j * NX] || W.ceil(a, b) < 90 || TRIP.at(a, b) || Math.abs(G(a, b) - y) > .22) return false; } return true; };
+    return A.net.near(() => { const o = []; for (let i = 0; i < 700; i++) { const a = R(0, 6.283), d = R(lo, hi), x = r2(P.x + Math.cos(a) * d), z = r2(P.z + Math.sin(a) * d); if (o.length) { const q = Math.hypot(x - o[0][0], z - o[0][1]); if (q < 14 || q > 27) continue; } if (!ok(x, z)) continue; o.push([x, z]); if (o.length === n) return o; } return null; });
+  }
+  const ev = Events(A, {
+    plot, open: k => T().ph < 2 && !wonT && grace <= 0 && Math.abs(c.v) < 3 && !A.foes.some(e => e.big && e.st !== 'dead') && (k === 'imp' || near2()),
+    hunted() { for (const e of A.foes) if (e.st === 'stand' && far(e.x, e.z) < 34) e.st = 'chase'; spawnT = 1; },
+    prize(k, x, z) {
+      const up = T().leg + day() * .3, w = (...L) => L[Math.random() * L.length | 0], D = (...q) => st.drop(q, x + R(-.9, .9), z + R(-.9, .9)); if (k === 'imp') st.drop(st.weapon(w('pistol', 'axe', 'shotgun', 'magnum'), up, 2), x, z);
+      if (k === 'hunt') { D('medkit', 1, 0, 0); D('ammo', 10, 0, 0); if (Math.random() < .4) st.drop(st.weapon(w('pistol', 'shotgun', 'magnum'), up + 1), x, z); }
+      if (k === 'dark') { D(...w(['shells', 4], ['ammo', 9], ['mags', 3], ['rounds', 18]), 0, 0); D(w('beans', 'drink'), 1, 0, 0); if (Math.random() < .35) D('tool', 1, 0, 0); }
+      if (k === 'box') { st.drop(st.weapon(w('pistol', 'shotgun', 'shotgun', 'rifle', 'magnum', 'hunter'), up + 1, 2), x, z); D('ammo', 12, 0, 0); D(...w(['shells', 5], ['mags', 4], ['rounds', 24], ['slugs', 3]), 0, 0); D('beans', 1, 0, 0); D('drink', 1, 0, 0); D('medkit', 1, 0, 0); D('tool', 1, 0, 0); }
+    }
+  });
 
   // ————— كل إطار
   // الأغراض اللي نجمعها، تنبني من جديد كل محطة
@@ -5982,8 +6001,8 @@ const Trip = A => {
   function setup() {
     A.net.reset(); const W = A.W, t = T(), J = W.jeep; c = { x: t.j[0], z: t.j[1], yaw: t.j[2], md: t.j[2], v: 0, st: 0, y: 0, p: 0, r: 0, gas: 0 }; was = null; sendT = jpT = 0; spawnT = 3; grace = 14; crash = heat = gt = fl = deadT = tipT = wonT = uiT = 0; hot = bigged = false; P.ride = 0; lastYaw = c.yaw; t.seat = [-1, -1, -1, -1]; for (const o of t.it) if (o[4] === 1) { o[4] = 0; o[1] = r2(P.x); o[3] = r2(P.z); o[2] = r2(W.ground(P.x, P.z)); }
     if (t.ph > 1) { t.ph = 1; t.hold = HOLD; } if (!box.length || !W.colliders.includes(box[0])) { box = [0, 1, 2].map(() => ({ x0: 0, x1: 0, z0: 0, z1: 0, y0: 0, h: 1, bars: 1, s: [] })); W.colliders.push(...box); J.g.traverse(o => { if (o.isMesh) o.castShadow = false; }); const sh = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 5.6), new THREE.MeshBasicMaterial({ map: Tex.tex(Tex.canvas(64, 64, g => { const k = g.createRadialGradient(32, 32, 8, 32, 32, 32); k.addColorStop(0, 'rgba(0,0,0,.62)'); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(0, 0, 64, 64); }), false), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 })); sh.rotation.x = -Math.PI / 2; sh.position.y = .07; J.g.add(sh); fx = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.glint, false), color: 0xffc070, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); fx.scale.setScalar(.7); fx.position.set(0, .04, -1.2); fx.visible = false; J.gun.add(fx); hands(J); }
-    kit(); if (boss() && !t.loot.length && A.S.stats.t < 2) st.fill(14 + A.net.n * 3 - A.S.diff, 0, true); st.setup(); dayS = day(); nightS = night(); ver = -1; if (!A.has('torch')) A.gunLight(false); A.touchUI();
-    if (A.net.guest) for (const e of A.foes.slice()) A.remove(e); else for (const e of A.foes) A.net.born(e); W.tod = todOf(); W.place(P.x, P.z); place(0); if (Math.hypot(P.x - c.x, P.z - c.z) < 3) getOff(); see(); if (!ways.length) for (let i = 0; i < 4; i++) { const p = document.createElement('p'); p.hidden = true; $('ways').append(p); ways.push(p); } A.roles.setup(); if (A.S.stats.t < 2) { A.after(1.2, () => A.sub('ما معي غير سكين. البيوت أكيد فيها شي ينفع.', 4)); A.after(7, () => A.sub('والجيب بطاريته ميتة. لازم ألقى بطارية، وأخزّن أغراضي في صندوقه.', 5)); }
+    kit(); if (boss() && !t.loot.length && A.S.stats.t < 2) st.fill(14 + A.net.n * 3 - A.S.diff, 0, true); st.setup(); ev.setup(); dayS = day(); nightS = night(); ver = -1; if (!A.has('torch')) A.gunLight(false); A.touchUI();
+    if (A.net.guest) for (const e of A.foes.slice()) A.remove(e); else for (const e of A.foes) A.net.born(e); W.tod = todOf(); W.place(P.x, P.z); place(0); if (Math.hypot(P.x - c.x, P.z - c.z) < 3) getOff(); see(); if (!ways.length) for (let i = 0; i < 6; i++) { const p = document.createElement('p'); p.hidden = true; $('ways').append(p); ways.push(p); } A.roles.setup(); if (A.S.stats.t < 2) { A.after(1.2, () => A.sub('ما معي غير سكين. البيوت أكيد فيها شي ينفع.', 4)); A.after(7, () => A.sub('والجيب بطاريته ميتة. لازم ألقى بطارية، وأخزّن أغراضي في صندوقه.', 5)); }
   }
   // يدين السوّاق على الدركسون
   let arms = null; function hands(J) { arms = new THREE.Group(); const sk = new THREE.MeshStandardMaterial({ color: 0xb08060, roughness: .8 }), sl = new THREE.MeshStandardMaterial({ color: 0x2c3a44, roughness: .9 }); for (const q of [-1, 1]) { const a = q < 0 ? .25 : -.25, h = new THREE.Group(); h.position.set(q * .165 * Math.cos(a), .165 * Math.sin(Math.abs(a)), .012); const p = new THREE.Mesh(new THREE.SphereGeometry(.036, 12, 10), sk); p.scale.set(.95, 1.15, .85); h.add(p); for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.CapsuleGeometry(.0095, .03, 4, 8), sk); f.position.set(-q * .012, -.03 + i * .02, -.024); f.rotation.z = Math.PI / 2; h.add(f); } const th = new THREE.Mesh(new THREE.CapsuleGeometry(.01, .035, 4, 8), sk); th.position.set(-q * .02, .03, .018); th.rotation.z = q * .9; h.add(th); const d = new V(q * .1, -.42, .33), L = d.length(), s = new THREE.Mesh(new THREE.CylinderGeometry(.032, .05, L, 12), sl); s.position.copy(d).multiplyScalar(.56).add(v.set(0, -.01, .02)); s.quaternion.setFromUnitVectors(new V(0, -1, 0), d.clone().normalize()); h.add(s); arms.add(h); } J.st.add(arms); arms.visible = false; }
@@ -6003,6 +6022,7 @@ const Trip = A => {
     if (P.dead && A.net.on) { if ((deadT += dt) > 25) { const Q = [...A.net.mates.values()].find(Q => !Q.dead && Q.t); if (Q) { deadT = 0; A.net.back(Q.x, Q.z); } } } else deadT = 0;
     W.tod += (todOf() - W.tod) * Math.min(1, dt * .8); W.jeep.hm.emissiveIntensity = t.seat[0] >= 0 && !any('bat') ? 2.4 : .15;
     const Dj = Math.hypot(P.x - c.x, P.z - c.z); A.Snd.engine(t.seat[0] >= 0 && !any('bat') && t.hp > 0 && Dj < 22 ? Math.min(1, .03 + Math.abs(c.v) / 20) : 0, c.gas, true); if (t.hp < 30 && Math.random() < dt * 7) { const [x, z] = W2(R(-.4, .4), -1.6); A.puff(v.set(x, c.y + 1.1, z), 0x3a3a3a, 2, .9); }
+    ev.tick(dt);
     // الرشاش يتبع اللي ماسكه
     const g = W.jeep.gun, gs = t.seat[1], Q = gs < 0 ? null : gs === me0 ? P : A.net.mates.get(gs); g.rotation.set(Q ? (Q.pitch || 0) : -.1, Q ? Q.yaw - c.yaw : 0, 0, 'YXZ'); if (Q && Q !== P && Q.av?.t > .05) fl = .04; fl -= dt; fx.visible = fl > 0; fx.material.rotation = Math.random() * 6; if (arms) arms.visible = P.ride === 1;
     const el = $('timer'); el.hidden = false; const n = loaded(), txt = t.ph === 2 ? `اصمد ${ar(Math.ceil(t.hold))} ث` : P.ride ? `وقود ${ar(Math.round(t.fuel))}٪ · الجيب ${ar(Math.round(t.hp))}٪${P.ride === 1 ? ' · ' + ar(Math.round(Math.abs(c.v) * 3.6)) + ' كم' : P.ride === 2 ? ' · حرارة ' + ar(Math.min(100, Math.round(heat * 100))) + '٪' : ''}` : `اليوم ${ar(day())}${night() ? ' (ليل)' : ''} · محطة ${ar(t.leg + 1)} من ٣ · ${mine().length ? 'معك ' + mine().map(i => TRES[i[0]]).join(' و') : `الموارد ${ar(n)}/${ar(total())}`}`; if (el.textContent !== txt) el.textContent = txt; el.className = t.ph === 2 && t.hold < 15 || t.hp < 25 || hot ? 'hot' : ''; if ((uiT -= dt) < 0) { uiT = .25; if (P.ride) A.touchUI(); }
@@ -6018,6 +6038,7 @@ const Trip = A => {
   // أسهم على الشاشة: وين الجيب، ووين المكان الجاي
   function marks() {
     const t = T(), L = []; if (!P.ride) L.push([c.x, c.y + 2.2, c.z, 'الجيب', '#ffd890', 5]); if (t.ph) { const s = TSTOPS[t.stop]; L.push([s[0], 3.5, s[1], 'الموقف ' + ar(t.stop + 1), '#8fe6ff', 8]); } else for (const Z of TSPOT) { const k = t.it.filter(o => o[4] === 0 && Z.k.includes(o[0])).length; if (k && (Z !== TSPOT[0] ? !any('bat') : true)) L.push([Z.x, 4, Z.z, `${Z.n} · باقي ${ar(k)}`, '#f0e6cc', Z.r]); }
+    for (const m of ev.marks()) L.push([m[0], A.W.ground(m[0], m[1]) + 1.8, m[1], m[2], '#ffb060', 8]);
     const w = innerWidth, h = innerHeight; ways.forEach((p, i) => { const q = L[i], d = q ? Math.hypot(q[0] - P.x, q[2] - P.z) : 0, show = !!q && d > q[5]; if (p.hidden === show) p.hidden = !show; if (!show) return; v.set(q[0], q[1], q[2]).project(A.cam); let x = v.x, y = v.y; if (v.z > 1) { x = -x; x = x < 0 ? -1 : 1; y = 0; } y = clamp(y, -.12, Math.abs(x) > .55 ? .08 : .5); const hw = (p.w || 80) / 2 + 8; p.style.transform = `translate(${clamp((x + 1) / 2 * w, hw + 160, w - hw - (A.touch ? 100 : 0)).toFixed(0)}px,${((1 - y) / 2 * h + i * 26 - 26).toFixed(0)}px) translate(-50%,-50%)`; const s = `${q[3]} · ${ar(Math.round(d))} م`; if (p.textContent !== s) { p.textContent = s; p.w = p.offsetWidth; } p.style.color = q[4]; });
   }
   // مكان خويك الراكب، وجلسته
@@ -6026,12 +6047,12 @@ const Trip = A => {
   const beam = f => { const J = A.W.jeep.g; f.distance = 60; f.angle = .6; f.intensity = any('bat') ? 0 : 420; f.decay = .9; J.localToWorld(f.position.set(0, 1.05, -2.5)); J.localToWorld(f.target.position.set(0, .1, -20)); f.target.updateMatrixWorld(); };
   function ui(icon, off) { const r = P.ride, t = T(); off('tUse'); off('tSwap', 1); off('tLight', r === 1); if (r === 1) { icon('tFire', 'gas', 'بنزين'); icon('tAim', 'brake', 'فرامل'); off('tFire'); off('tAim'); $('tAim').classList.remove('on'); icon('tReload', 'swap', 'الرشاش'); off('tReload', t.seat[1] >= 0); } else if (r === 2) { icon('tFire', 'gun', 'إطلاق'); off('tFire'); off('tAim', 1); icon('tReload', 'swap', 'الدركسون'); off('tReload', t.seat[0] >= 0); } }
   const PICK = [];
-  const goal = () => { const t = T(); if (A.net.on && P.dead) return 'انتظر خويك يقوّمك'; if (t.ph === 3) return 'خلصت الرحلة'; if (t.ph === 2) return 'اصمد في الموقف لين يوصلون'; if (t.ph === 1) return `وصّل الجيب لموقف ${ar(t.stop + 1)} في ${TSTOPS[t.stop][2]}`; if (mine().length) return 'حمّل اللي معك في الجيب'; if (any('bat')) return 'لقّ بطارية الجيب في بيوت القرية'; return 'اجمع: ' + Object.keys(TRES).map(k => [k, t.it.filter(o => o[0] === k && o[4] !== 2).length]).filter(q => q[1]).map(([k, n]) => TRES[k] + (n > 1 ? ' ×' + ar(n) : '')).join('، '); };
+  const goal = () => { const t = T(); if (A.net.on && P.dead) return 'انتظر خويك يقوّمك'; if (t.ph === 3) return 'خلصت الرحلة'; const q = ev.goal(); if (q) return q; if (t.ph === 2) return 'اصمد في الموقف لين يوصلون'; if (t.ph === 1) return `وصّل الجيب لموقف ${ar(t.stop + 1)} في ${TSTOPS[t.stop][2]}`; if (mine().length) return 'حمّل اللي معك في الجيب'; if (any('bat')) return 'لقّ بطارية الجيب في بيوت القرية'; return 'اجمع: ' + Object.keys(TRES).map(k => [k, t.it.filter(o => o[0] === k && o[4] !== 2).length]).filter(q => q[1]).map(([k, n]) => TRES[k] + (n > 1 ? ' ×' + ar(n) : '')).join('، '); };
   return {
-    PICK, fresh, setup, tick, ride, sit, gun, hop, rideTarget, msg, carry, legs, beam, ui, goal, start() { }, fxStart() { }, fxDone() { }, picked() { }, solved() { }, code: () => 0, unsafe: () => true, locked: d => A.Snd.play('locked', d), front: () => null, frontName: () => '', frontSay: () => '', boom() { }, killed(e) { e.rev = undefined; if (!boss()) return; const up = T().leg + day() * .3; if (e.big) { st.drop(st.weapon(['shotgun', 'rifle', 'magnum', 'hunter'][Math.random() * 4 | 0], up + 2, 2), e.x, e.z); for (let i = 0; i < 3; i++) st.drop(st.thing(2, up), e.x, e.z); } else if (Math.random() < .13) { let q = st.thing(0, 0); if (q[0] === 'tool' || q[0] === 'torch' || ITEMS[q[0]].eq) q = ['ammo', 3 + Math.random() * 4 | 0, 0, 0]; st.drop(q, e.x, e.z); } },
-    wear: w => st.wear(w), trace: (...a) => st.trace(...a), eat: t => st.eat(t), color: w => st.color(w), info: w => st.info(w), stash: st,
-    step: (e, dt) => A.sci.step(e, dt), sand: { dig() { }, born() { }, out() { } }, bitten: d => ask('dmg', r2(d * .25)), home: () => [c.x, c.z], spots: () => [...IT, ...st.spots, S1, S2, ...S0, ...PUMPS, WELL], mkind: () => T()?.ph,
-    map: () => { const t = T(), I = (k, x) => [k[0], k[1], k[2], k[3]]; return { t: 'خريطة الرحلة', x: 0, q: 4.4, ox: 40, oy: 70, blocks: [...[[16, 84, 24, 92], [28, 80, 36, 87], [44, 82, 54, 91], [14, 102, 22, 110], [28, 112, 38, 120], [48, 104, 57, 113], [146, 76, 162, 84], [166, 78, 179, 88]], ...TROOMS.map(I), ...TRAMPS.map(o => o.r)], roads: TROADS, marks: [[36, 98, 'القرية'], [156, 97, 'المحطة'], [104, 27, 'الخندق'], [c.x, c.z, 'الجيب'], ...TSTOPS.map((s, i) => [s[0], s[1], t.ph && i === t.stop ? '★ موقف ' + ar(i + 1) : 'موقف ' + ar(i + 1)]), ...A.net.map()] }; },
+    PICK, fresh, setup, tick, ride, sit, gun, hop, rideTarget, msg, carry, legs, beam, ui, goal, start() { }, fxStart() { }, fxDone() { }, picked() { }, solved() { }, code: () => 0, unsafe: () => true, locked: d => A.Snd.play('locked', d), front: () => null, frontName: () => '', frontSay: () => '', boom() { }, killed(e) { e.rev = undefined; ev.killed(e); if (!boss()) return; const up = T().leg + day() * .3; if (e.big) { st.drop(st.weapon(['shotgun', 'rifle', 'magnum', 'hunter'][Math.random() * 4 | 0], up + 2, 2), e.x, e.z); for (let i = 0; i < 3; i++) st.drop(st.thing(2, up), e.x, e.z); } else if (Math.random() < .13) { let q = st.thing(0, 0); if (q[0] === 'tool' || q[0] === 'torch' || ITEMS[q[0]].eq) q = ['ammo', 3 + Math.random() * 4 | 0, 0, 0]; st.drop(q, e.x, e.z); } },
+    wear: w => st.wear(w), trace: (...a) => st.trace(...a), eat: t => st.eat(t), color: w => st.color(w), info: w => st.info(w), stash: st, ev,
+    step: (e, dt) => A.sci.step(e, dt), sand: { dig() { }, born() { }, out() { } }, bitten: d => ask('dmg', r2(d * .25)), home: () => [c.x, c.z], spots: () => [...IT, ...st.spots, S1, S2, ...S0, ...PUMPS, WELL, ...ev.spots()], mkind: () => T()?.ph,
+    map: () => { const t = T(), I = (k, x) => [k[0], k[1], k[2], k[3]]; return { t: 'خريطة الرحلة', x: 0, q: 4.4, ox: 40, oy: 70, blocks: [...[[16, 84, 24, 92], [28, 80, 36, 87], [44, 82, 54, 91], [14, 102, 22, 110], [28, 112, 38, 120], [48, 104, 57, 113], [146, 76, 162, 84], [166, 78, 179, 88]], ...TROOMS.map(I), ...TRAMPS.map(o => o.r)], roads: TROADS, marks: [[36, 98, 'القرية'], [156, 97, 'المحطة'], [104, 27, 'الخندق'], [c.x, c.z, 'الجيب'], ...TSTOPS.map((s, i) => [s[0], s[1], t.ph && i === t.stop ? '★ موقف ' + ar(i + 1) : 'موقف ' + ar(i + 1)]), ...ev.marks(), ...A.net.map()] }; },
     end: () => ({ h: T().hp > 70 ? 'ولا خدش' : 'وصلت الموقف', p: T().hp > 70 ? 'وصلوا ولقوا الجيب سليم والموارد كاملة. قال واحد منهم: «مين هالسوّاق؟»' : 'أنوار من بعيد، وصوت مكينة. الجيب يطقطق، بس الموارد وصلت، وأنتم وصلتوا معها.', next: A.net.guest ? '' : 'رحلة جديدة' }), get dead() { return `عشت لين اليوم ${ar(day())}، ووصلت المحطة ${ar(T().leg + 1)} من ٣.`; }, best: () => A.store.get('best12') || {}, get c() { return c; }, act, ask
   };
 };
@@ -6114,16 +6135,18 @@ const Drops = A => {
 };
 
 </script><script>
-// أحداث البقاء النادرة: المتخفّي، المطلوب، انقطاع الكهرب، صندوق الإمداد. الهوست يقرر، والباقين يعرضون
-const Events = A => {
+// الأحداث النادرة: المتخفّي، المطلوب، الظلام (كهرب أو عاصفة)، صندوق الإمداد. الهوست يقرر، والباقين يعرضون
+// C: إعدادات الرحلة. هناك الأماكن حول اللاعبين، والوقت بدل الموجات، والجوائز أغراض على الأرض
+const Events = (A, C) => {
   const $ = A.$, ar = A.ar, V = THREE.Vector3, v = new V(), P = A.P, F = () => A.S.flags, R = (a, b) => a + Math.random() * (b - a), num = (x, a, b, d = a) => typeof x === 'number' && isFinite(x) ? Math.max(a, Math.min(b, x)) : d, r2 = x => Math.round(x * 100) / 100;
-  const HUNT = 20, BOXT = 55, OPEN = 10, FALL = 6, SPOT = [[13, 13], [30.4, 19.4], [26.4, 26.6], [13.4, 24.6], [33.4, 25.4], [30.6, 11.4], [20.6, 24.4], [12, 17.6]], GEN = [[3, 21.6], [39, 20.6]];
+  const HUNT = 20, BOXT = 55, OPEN = 10, FALL = 6, SPOT = [[13, 13], [30.4, 19.4], [26.4, 26.6], [13.4, 24.6], [33.4, 25.4], [30.6, 11.4], [20.6, 24.4], [12, 17.6]], GEN = [[3, 21.6], [39, 20.6]], LIM = C ? [TX, TZ] : [41, 34], GO = 80;
+  let G = GEN;
   const net = () => A.net, me = () => A.net.on ? A.net.me : 0, who = s => s === me() ? 'أنت' : A.net.nm(A.net.mates.get(s) || { s });
   // cur: الحدث الشغّال. imp:{e,s} hunt:{s} dark:{g:[،]} box:{x,z,k}
   let cur = null, plan = 0, next = 3, last = '', sync = 0, beep = 0, dim = 0, wv = 0, fake = null, box = null, gens = null, drag = 0;
-  const chip = document.createElement('div'), cS = document.createElement('span'), cI = document.createElement('i'); chip.append(cS, cI); chip.id = 'cE'; chip.hidden = true; $('buffs').prepend(chip);
+  const chip = document.createElement('div'), cS = document.createElement('span'), cI = document.createElement('i'); chip.append(cS, cI); chip.id = C ? 'cT' : 'cE'; chip.hidden = true; $('buffs').prepend(chip);
   const bar = (t, k, c) => { chip.hidden = !t; if (!t) return; if (cS.textContent !== t) cS.textContent = t; chip.style.setProperty('--c', c); cI.style.transform = `scaleX(${Math.max(0, Math.min(1, k)).toFixed(3)})`; };
-  const pay = n => { F().p += n; F().tot += n; };
+  const pay = n => { if (C) return; F().p += n; F().tot += n; }, pts = n => C ? '' : ` +${ar(n)} نقطة`, gift = (k, x, z) => { if (C && !A.net.guest) C.prize(k, x, z); };
 
   // ————— علامات تنشاف من بعيد
   const mark = (t, c) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.canvas(256, 64, g => { g.font = '700 40px "IBM Plex Sans Arabic",Tahoma'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 9; g.strokeStyle = 'rgba(0,0,0,.85)'; g.strokeText(t, 128, 32); g.fillStyle = c; g.fillText(t, 128, 32); }), false), transparent: true, depthTest: false, depthWrite: false, fog: false, toneMapped: false })); s.renderOrder = 9; return s; };
@@ -6147,12 +6170,12 @@ const Events = A => {
   // ————— المولّدات والظلام
   function build() {
     const m = c => new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: .35 }), Y = m(0xb8791c), D = m(0x1c1f22), add = (g, geo, mt, x, y, z, r = 0) => { const o = new THREE.Mesh(geo, mt); o.position.set(x, y, z); o.rotation.z = r; g.add(o); return o; };
-    return gens = GEN.map(([x, z], i) => { const g = new THREE.Group(); add(g, new THREE.BoxGeometry(.72, .5, 1.1), Y, 0, .42, 0); add(g, new THREE.BoxGeometry(.8, .08, 1.2), D, 0, .12, 0); add(g, new THREE.CylinderGeometry(.06, .06, .5, 8), D, .2, .9, -.35); add(g, new THREE.BoxGeometry(.3, .24, .06), D, 0, .5, .56); const l = add(g, new THREE.SphereGeometry(.06, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3020, fog: false }), 0, .74, .4), t = mark('مولّد', '#ffd24a'); t.position.y = 1.7; g.add(t); g.position.set(x, A.W.ground(x, z), z); g.visible = false; A.scene.add(g); return { g, l, t, x, z }; });
+    return gens = G.map(([x, z], i) => { const g = new THREE.Group(); add(g, new THREE.BoxGeometry(.72, .5, 1.1), Y, 0, .42, 0); add(g, new THREE.BoxGeometry(.8, .08, 1.2), D, 0, .12, 0); add(g, new THREE.CylinderGeometry(.06, .06, .5, 8), D, .2, .9, -.35); add(g, new THREE.BoxGeometry(.3, .24, .06), D, 0, .5, .56); const l = add(g, new THREE.SphereGeometry(.06, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff3020, fog: false }), 0, .74, .4), t = mark('مولّد', '#ffd24a'); t.position.y = 1.7; g.add(t); g.position.set(x, A.W.ground(x, z), z); g.visible = false; A.scene.add(g); return { g, l, t, x, z }; });
   }
-  const sec = () => A.net.on && A.net.cls === 'e' ? 1.6 : 3, win = () => live().length > 1 ? 9 : 20;
-  const spots = () => GEN.map(([x, z], i) => ({ x, y: .7, z, n: () => cur?.k === 'dark' && cur.g[i] > 0 ? 'هذا شغّال، الحق على الثاني!' : 'شغّل المولّد', on: () => cur?.k === 'dark', f: () => cur?.g[i] > 0 || A.sub('استمر على الزر.', 1.5), hold: () => cur?.k === 'dark' && !(cur.g[i] > 0) ? { sec: sec(), snd: 'thud', done: () => A.net.guest ? A.net.send(['eq', i]) : crank(i) } : null }));
-  function crank(i) { if (cur?.k !== 'dark' || !GEN[i]) return; cur.g[i] = win(); if (cur.g[0] > 0 && cur.g[1] > 0) return end(1); push(); hum(i); }
-  const hum = i => { A.Snd.play('ok', { x: GEN[i][0], z: GEN[i][1] }); A.toast('اشتغل مولّد! باقي الثاني'); };
+  const sec = () => A.net.on && A.net.cls === 'e' ? 1.6 : 3, win = () => live().length > 1 ? C ? 12 : 9 : C ? 24 : 20;
+  const spots = () => cur?.k !== 'dark' && C ? [] : G.map(([x, z], i) => ({ x, y: (C ? A.W.ground(x, z) : 0) + .7, z, n: () => cur?.k === 'dark' && cur.g[i] > 0 ? 'هذا شغّال، الحق على الثاني!' : 'شغّل المولّد', on: () => cur?.k === 'dark', f: () => cur?.g[i] > 0 || A.sub('استمر على الزر.', 1.5), hold: () => cur?.k === 'dark' && !(cur.g[i] > 0) ? { sec: sec(), snd: 'thud', done: () => A.net.guest ? A.net.send(['eq', i]) : crank(i) } : null }));
+  function crank(i) { if (cur?.k !== 'dark' || !G[i]) return; cur.g[i] = win(); if (cur.g[0] > 0 && cur.g[1] > 0) return end(1); push(); hum(i); }
+  const hum = i => { A.Snd.play('ok', { x: G[i][0], z: G[i][1] }); A.toast('اشتغل مولّد! باقي الثاني'); };
 
   // ————— الصندوق
   function crate(x, z) {
@@ -6167,7 +6190,7 @@ const Events = A => {
     if (cur) stop(); cur = c; beep = 0; const k = c.k;
     if (k === 'imp') { const e = A.net.on && !A.net.host ? A.net.find(c.id) : c.e; c.e = e; if (e) wear(e, c.s); }
     if (k === 'hunt') { const m = c.s === me(); A.Snd.play('siren', null, .7); if (m) P.shake = Math.max(P.shake, .5); A.sub(m ? 'أنت المطلوب! كلهم وراك، اركض!' : `${who(c.s)} هو المطلوب! كلهم وراه، احموه!`, 5); }
-    if (k === 'dark') { A.Snd.play('locked', null, 1); A.Snd.play('sting'); A.sub(A.net.n > 1 ? 'انقطع الكهرب! تقاسموا: لازم يشتغلون المولّدين ورا بعض.' : 'انقطع الكهرب! شغّل مولّد، والحق على الثاني قبل ينطفي.', 6); for (const o of gens || build()) o.g.visible = true; }
+    if (k === 'dark') { if (C) { G = c.p; if (gens) for (const o of gens) free(o.g); gens = null; } A.Snd.play('locked', null, 1); A.Snd.play('sting'); A.sub(C ? A.net.n > 1 ? 'عاصفة سودا! تقاسموا: شغّلوا مولّدين الأنوار ورا بعض.' : 'عاصفة سودا! شغّل مولّد الأنوار، والحق على الثاني قبل ينطفي.' : A.net.n > 1 ? 'انقطع الكهرب! تقاسموا: لازم يشتغلون المولّدين ورا بعض.' : 'انقطع الكهرب! شغّل مولّد، والحق على الثاني قبل ينطفي.', 6); for (const o of gens || build()) o.g.visible = true; }
     if (k === 'box') { A.Snd.play('siren', null, .35); A.sub('طيّارة رمت صندوق إمداد! وقّف جنبه عشر ثواني ينفتح.', 5); box = crate(c.x, c.z); }
     A.goal();
   }
@@ -6175,31 +6198,33 @@ const Events = A => {
   // ok: ١ نجحتوا، ٠ فشل أو راح لحاله
   function over(ok) {
     if (!cur) return; const c = cur, k = c.k; if (k === 'imp' && ok) bare(true);
-    if (k === 'hunt') { if (ok) { const n = c.s === me() ? 500 : 250; pay(n); A.Snd.play('prize'); A.toast(`${c.s === me() ? 'نجوت' : 'نجا المطلوب'}! +${ar(n)} نقطة`); } else A.toast('راح أثر المطلوب'); }
-    if (k === 'dark') { if (ok) { pay(400); A.Snd.play('prize'); A.toast(`رجع الكهرب! +${ar(400)} نقطة`); } else A.toast('رجع الكهرب لحاله'); }
-    if (k === 'box') { if (ok) { v.set(c.x, A.W.ground(c.x, c.z) + 1, c.z); A.puff(v, 0xffb060, 34, 3); A.Snd.play('prize'); if (!P.dead) { A.L2.drops.fill(); A.give('medkit'); A.hud(); } pay(500); A.toast(`انفتح الصندوق! ذخيرة وعلاج و${ar(500)} نقطة`); } else A.toast('راح الصندوق!'); }
+    if (k === 'hunt') { if (ok) { const n = c.s === me() ? 500 : 250; pay(n); A.Snd.play('prize'); A.toast(`${c.s === me() ? 'نجوت' : 'نجا المطلوب'}!${C ? ' طاحت لكم جائزة جنبه' : pts(n)}`); const q = c.s ? A.net.mates.get(c.s) : P; if (q && !A.net.guest) gift(k, q.x, q.z); } else A.toast('راح أثر المطلوب'); }
+    if (k === 'dark') { if (ok) { pay(400); A.Snd.play('prize'); A.toast(C ? 'هدت العاصفة! فيه أغراض عند المولّدات' : 'رجع الكهرب!' + pts(400)); for (const [x, z] of G) gift(k, x, z); } else A.toast(C ? 'هدت العاصفة لحالها' : 'رجع الكهرب لحاله'); }
+    if (k === 'box') { if (ok) { v.set(c.x, A.W.ground(c.x, c.z) + 1, c.z); A.puff(v, 0xffb060, 34, 3); A.Snd.play('prize'); gift(k, c.x, c.z); if (!P.dead && !C) { A.L2.drops.fill(); A.give('medkit'); A.hud(); } pay(500); A.toast(C ? 'انفتح الصندوق! خذوا اللي فيه' : `انفتح الصندوق! ذخيرة وعلاج و${ar(500)} نقطة`); } else A.toast('راح الصندوق!'); }
     stop(); A.goal();
   }
 
   // ————— الهوست
-  const push = () => { if (!A.net.on || !A.net.host) return; sync = .5; const c = cur; A.net.send(['ev', c && c.k, c ? r2(c.t) : 0, ...(!c ? [] : c.k === 'imp' ? [c.e.nid, c.s] : c.k === 'hunt' ? [c.s] : c.k === 'dark' ? c.g.map(r2) : [c.x, c.z, r2(c.q)])]); };
+  const push = () => { if (!A.net.on || !A.net.host) return; sync = .5; const c = cur; A.net.send(['ev', c && c.k, c ? r2(c.t) : 0, ...(!c ? [] : c.k === 'imp' ? [c.e.nid, c.s] : c.k === 'hunt' ? [c.s] : c.k === 'dark' ? [...c.g.map(r2), C ? c.p : 0] : [c.x, c.z, r2(c.q)])]); };
   const end = ok => { A.net.send(['ex', cur.k, ok]); over(ok); };
   const live = () => [...(P.dead ? [] : [0]), ...[...A.net.mates.values()].filter(Q => A.net.on && !Q.dead && Q.t).map(Q => Q.s)];
   function start(k) {
     const L = live(); if (cur || !L.length) return false;
     if (k === 'imp') { const p = A.net.near(() => A.bosses.find(11, 26, true)); if (!p) return false; const e = A.newFoe('imp' + (performance.now() | 0), 'fast', 1, p[0], p[1]); e.hp *= 1.5; begin({ k, t: 0, e, s: L[Math.random() * L.length | 0], h: e.hp }); }
-    if (k === 'hunt') begin({ k, t: HUNT, s: L[Math.random() * L.length | 0] });
-    if (k === 'dark') begin({ k, t: 0, g: [0, 0] });
-    if (k === 'box') { const S = SPOT.filter(([x, z]) => Math.hypot(P.x - x, P.z - z) > 7), [x, z] = (S.length ? S : SPOT)[Math.random() * (S.length || SPOT.length) | 0]; begin({ k, t: 0, x, z, q: 0 }); }
+    if (k === 'hunt') { begin({ k, t: HUNT, s: L[Math.random() * L.length | 0] }); C?.hunted(); }
+    if (k === 'dark') { const p = C ? C.plot(2, 7, 30) : 0; if (C && !p) return false; begin({ k, t: 0, g: [0, 0], p }); }
+    if (k === 'box' && C) { const p = C.plot(1, 9, 28); if (!p) return false; begin({ k, t: 0, x: p[0][0], z: p[0][1], q: 0 }); } else if (k === 'box') { const S = SPOT.filter(([x, z]) => Math.hypot(P.x - x, P.z - z) > 7), [x, z] = (S.length ? S : SPOT)[Math.random() * (S.length || SPOT.length) | 0]; begin({ k, t: 0, x, z, q: 0 }); }
     last = k; push(); return true;
   }
   function wave(w) { if (A.net.guest) return; wv = w; plan = w >= next && w % 5 ? R(6, 14) : 0; }
   function done() { plan = 0; if (cur && !A.net.guest && cur.k !== 'box') end(cur.k === 'hunt' ? 1 : 0); }
   function host(dt) {
-    if (plan > 0 && !cur && !(A.L2.cr?.busy()) && (plan -= dt) <= 0) { const L = (live().length > 1 ? ['imp', 'hunt', 'dark', 'box'] : ['dark', 'box']).filter(k => k !== last), k = L[Math.random() * L.length | 0]; if (start(k)) next = wv + 2 + (Math.random() < .5 ? 1 : 0); else plan = 3; }
+    if (C) { if (!cur && (plan -= dt) <= 0) { const n = live().length, L = (n > 1 ? ['imp', 'hunt', 'dark', 'box'] : ['dark', 'box']).filter(k => k !== last && C.open(k)), k = L[Math.random() * L.length | 0]; plan = k && start(k) ? R(170, 260) : 4; } }
+    else if (plan > 0 && !cur && !(A.L2.cr?.busy()) && (plan -= dt) <= 0) { const L = (live().length > 1 ? ['imp', 'hunt', 'dark', 'box'] : ['dark', 'box']).filter(k => k !== last), k = L[Math.random() * L.length | 0]; if (start(k)) next = wv + 2 + (Math.random() < .5 ? 1 : 0); else plan = 3; }
     const c = cur; if (!c) return;
     if (c.k === 'imp') { const e = c.e, D = live().map(s => s ? A.net.mates.get(s) : P); if (!A.foes.includes(e)) return end(0); if (e.st === 'dead' || e.hp < c.h || e.st === 'attack' || c.t > 35 || D.some(q => Math.hypot(q.x - e.x, q.z - e.z) < 2.7)) return end(1); }
     if (c.k === 'hunt') { if (!live().includes(c.s)) return end(0); if (c.t <= 0) return end(1); }
+    if (C && c.k === 'dark' && c.t > GO) return end(0);
     if (c.k === 'box' && c.t > FALL) { const n = by(c.x, c.z, 2.5); c.q = Math.max(0, c.q + (n ? dt / OPEN * (1 + (n - 1) * .35) : -dt / 25)); if (c.q >= 1) return end(1); if (c.t > FALL + BOXT && !n) return end(0); }
     if ((sync -= dt) <= 0) push();
   }
@@ -6208,9 +6233,9 @@ const Events = A => {
     if (!A.net.guest) host(dt); const c = cur; if (c) {
       c.t += c.k === 'hunt' ? -dt : dt; if (c.k === 'imp' && fake) walk(dt);
       if (c.k === 'hunt') { const m = c.s === me(); bar(m ? 'أنت المطلوب' : `المطلوب: ${who(c.s)}`, c.t / HUNT, '#ff5a4a'); $('hunt').style.opacity = m && !P.dead ? .55 + Math.sin(c.t * 7) * .25 : 0; if ((beep -= dt) < 0) { beep = m ? .55 : 1.1; A.Snd.play('beep', null, m ? .6 : .25); } }
-      if (c.k === 'dark') { const r = Math.max(...c.g); c.g = c.g.map(x => Math.max(0, x - dt)); bar(r > 0 ? 'شغّل المولّد الثاني!' : 'الكهرب مقطوع', r > 0 ? r / win() : 1, '#ffd24a'); for (const [i, o] of (gens || []).entries()) { o.l.material.color.setHex(c.g[i] > 0 ? 0x4aff80 : 0xff3020); o.t.position.y = 1.7; fit(o.t, o.x, o.z); if (c.g[i] > 0) o.g.position.y = A.W.ground(o.x, o.z) + Math.random() * .012; } }
+      if (c.k === 'dark') { const r = Math.max(...c.g); c.g = c.g.map(x => Math.max(0, x - dt)); bar(r > 0 ? 'شغّل المولّد الثاني!' : C ? 'عاصفة سودا' : 'الكهرب مقطوع', r > 0 ? r / win() : C ? 1 - c.t / GO : 1, '#ffd24a'); for (const [i, o] of (gens || []).entries()) { o.l.material.color.setHex(c.g[i] > 0 ? 0x4aff80 : 0xff3020); o.t.position.y = 1.7; fit(o.t, o.x, o.z); o.t.visible = !C || Math.hypot(P.x - o.x, P.z - o.z) < 8; if (c.g[i] > 0) o.g.position.y = A.W.ground(o.x, o.z) + Math.random() * .012; } }
       if (c.k === 'box' && box) {
-        const k = Math.min(1, c.t / FALL), h = (1 - k) * 24; box.b.position.y = h; box.b.rotation.z = Math.sin(c.t * 2) * .07 * (1 - k); fit(box.t, c.x, c.z); if (k >= 1 && !box.down) { box.down = 1; box.ch.visible = false; A.Snd.play('thud', c, 1.6); A.puff(v.set(c.x, box.g.position.y + .2, c.z), 0x8a8578, 26, 2.4); if (!A.net.guest) A.noise(9); }
+        const k = Math.min(1, c.t / FALL), h = (1 - k) * 24; box.b.position.y = h; box.b.rotation.z = Math.sin(c.t * 2) * .07 * (1 - k); fit(box.t, c.x, c.z); box.t.visible = !C || Math.hypot(P.x - c.x, P.z - c.z) < 8; if (k >= 1 && !box.down) { box.down = 1; box.ch.visible = false; A.Snd.play('thud', c, 1.6); A.puff(v.set(c.x, box.g.position.y + .2, c.z), 0x8a8578, 26, 2.4); if (!A.net.guest) A.noise(9); }
         if (box.down) { const d = Math.hypot(P.x - c.x, P.z - c.z); if (d < .82 && Math.abs((P.gy || 0) - box.g.position.y) < .6) { const q = d || 1; P.x = c.x + (P.x - c.x) / q * .82; P.z = c.z + (P.z - c.z) / q * .82; } bar(c.q > .01 ? `الصندوق ${ar(Math.floor(c.q * 100))}٪` : 'صندوق الإمداد', c.q > .01 ? c.q : 1 - (c.t - FALL) / BOXT, '#ff9a3a'); box.lid.position.y = .78 + (c.q > .01 ? Math.abs(Math.sin(c.t * 9)) * .02 : 0); if (c.q > .01 && by(c.x, c.z, 2.5) && (beep -= dt) < 0) { beep = 1; A.Snd.play('beep', c, .5); } } else bar('الصندوق نازل', k, '#ff9a3a');
       }
     }
@@ -6221,12 +6246,12 @@ const Events = A => {
     if (m[0] === 'ex') { if (cur && cur.k === m[1]) over(m[2] ? 1 : 0); return; } const [, k, t0, a, b, c] = m, t = num(t0, -1, 999);
     if (!k) { if (cur) stop(); return; } if (!['imp', 'hunt', 'dark', 'box'].includes(k)) return;
     if (k === 'imp' && (cur?.k !== k || !cur.e)) { const e = A.net.find(a); if (!e || e.st === 'dead') return; begin({ k, t, id: a, s: num(b, 0, 3) | 0 }); return; }
-    if (cur?.k !== k) begin(k === 'hunt' ? { k, t, s: num(a, 0, 3) | 0 } : k === 'dark' ? { k, t, g: [num(a, 0, 30), num(b, 0, 30)] } : k === 'box' ? { k, t, x: num(a, 1, 41), z: num(b, 1, 34), q: num(c, 0, 1) } : { k, t, id: a, s: num(b, 0, 3) | 0 });
+    if (cur?.k !== k) begin(k === 'hunt' ? { k, t, s: num(a, 0, 3) | 0 } : k === 'dark' ? { k, t, g: [num(a, 0, 30), num(b, 0, 30)], p: C ? [0, 1].map(i => [num(c?.[i]?.[0], 1, TX), num(c?.[i]?.[1], 1, TZ)]) : 0 } : k === 'box' ? { k, t, x: num(a, 1, LIM[0]), z: num(b, 1, LIM[1]), q: num(c, 0, 1) } : { k, t, id: a, s: num(b, 0, 3) | 0 });
     if (!cur) return; if (Math.abs(cur.t - t) > .4) cur.t = t; if (k === 'dark') { const g = [num(a, 0, 30), num(b, 0, 30)]; g.forEach((x, i) => { if (x > 0 && !(cur.g[i] > 0) && !g[1 - i]) hum(i); }); cur.g = g; } if (k === 'box') cur.q = num(c, 0, 1);
   }
-  function setup() { stop(); if (gens) { for (const o of gens) free(o.g); gens = null; } plan = 0; next = Math.random() < .5 ? 3 : 4; last = ''; dim = 0; if (A.W) A.W.dim = 0; }
-  return { setup, tick, wave, done, msg, start, spots, req: m => crank(num(m[1], 0, 1) | 0), prey: () => cur?.k === 'hunt' ? cur.s : -1, killed: e => { if (e.was) { e.was = 0; pay(300); A.toast(`طيّحت المتخفّي! +${ar(300)} نقطة`); } }, get cur() { return cur; }, get fake() { return fake; }, get next() { return next; }, get plan() { return plan; },
-    goal: () => !cur ? null : cur.k === 'hunt' ? cur.s === me() ? 'اركض! أنت المطلوب' : 'احموا المطلوب' : cur.k === 'dark' ? 'شغّل المولّدين' : cur.k === 'box' ? 'افتح صندوق الإمداد' : null, marks: () => !cur ? [] : cur.k === 'dark' ? GEN.map(([x, z]) => [x, z, 'مولّد']) : cur.k === 'box' ? [[cur.x, cur.z, 'إمداد']] : [], SPOT, GEN };
+  function setup() { stop(); if (gens) { for (const o of gens) free(o.g); gens = null; } plan = C ? R(150, 215) : 0; next = Math.random() < .5 ? 3 : 4; last = ''; dim = 0; if (A.W) A.W.dim = 0; }
+  return { setup, tick, wave, done, msg, start, spots, req: m => crank(num(m[1], 0, 1) | 0), prey: () => cur?.k === 'hunt' ? cur.s : -1, killed: e => { if (e.was) { e.was = 0; pay(300); gift('imp', e.x, e.z); A.toast('طاح المتخفّي!' + (C ? ' كان معه سلاح' : pts(300))); } }, get cur() { return cur; }, get fake() { return fake; }, get next() { return next; }, get plan() { return plan; },
+    goal: () => !cur ? null : cur.k === 'hunt' ? cur.s === me() ? 'اركض! أنت المطلوب' : 'احموا المطلوب' : cur.k === 'dark' ? 'شغّل المولّدين' : cur.k === 'box' ? 'افتح صندوق الإمداد' : null, marks: () => !cur ? [] : cur.k === 'dark' ? G.map(([x, z]) => [x, z, 'مولّد']) : cur.k === 'box' ? [[cur.x, cur.z, 'إمداد']] : [], SPOT, GEN };
 };
 
 </script>
@@ -6703,7 +6728,7 @@ function aimOf(S, now, road) {
 }
 AIM[11] = ['ما فيه مخرج ولا قصة. اصمد في ساحة المستشفى أكثر عدد موجات تقدر عليه.', [['اركض!', 'كل المصابين وراك عشرين ثانية. لا تدخل غرفة لها باب واحد، ولفّ حول الحفرة والسيارات لين يخلص الوقت.'], ['احموا المطلوب', 'المصابين كلهم وراه وما يشوفونكم. اضربوهم من ورا قبل ما يوصلونه.'], ['شغّل المولّدين', 'واحد جنب العنبر وواحد جنب العيادات، ومكانهم في الخريطة. إذا اشتغل الأول الحق على الثاني قبل ما ينطفي. المهندس يشغّلها أسرع.'], ['افتح صندوق الإمداد', 'وقّف جنب الصندوق لين يوصل ١٠٠٪. كل ما زاد عددكم انفتح أسرع، والغنيمة للكل.'], ['اهزم ساكن الحفرة', 'لا توقف مكانك، البلور يطلع من تحت رجولك وين ما تصير الدايرة الحمرا. قلبه اللي يلمع هو نقطة ضعفه.'], ['اذبحهم جنب البلورات', 'ثلاث بلورات طلعت، ومكانها مكتوب في الخريطة. وقّف داخل الدايرة الزرقا وخل المصابين يجونك، وكل واحد يموت جنبها تاكل روحه. إذا شبعت الثلاث... جهّز نفسك.'], ['طيّح الموجة', 'كل مصاب تطيّحه يعطيك نقاط. لا تنحشر داخل المباني، ودُر حول السيارات وأكياس الرمل. البراميل الحمرا تنفجر من طلقة.'], ['جهّز نفسك', 'المتجر عند صناديق الجيش جنب الفانوس، وتشتري منه بين الموجات بس. والحفرة تاخذ نقاطك وتعطيك سلاح عشوائي في أي وقت. ويقولون إن فيه شي نايم تحتها، وقطع منه ضايعة: على السطح، وفي الباص، وفي مكان ثالث... ومن الموجة ١٢ انتبه لأكوام الرمل اللي تتحرك. وتقدر تبدأ الموجة قبل ينتهي الوقت.']]];
 
-AIM[12] = ['وصّلوا الموارد لثلاث محطات بالجيب. اللي ينفعكم تلقونه بالحظ، وخزّنوا الزايد في صندوق الجيب.', [['لقّ بطارية', 'الجيب ما يشتغل بدون بطارية. ادخل بيوت القرية وشف فوق الطاولات والصناديق. مكانها يتغير كل رحلة.'], ['حمّل اللي معك', 'روح ورا الجيب واضغط استخدام. تقدر تشيل غرضين مع بعض، وإذا طحت يطيحون مكانك.'], ['بنزين|كفر', 'البنزين والكفر في المحطة، والمضخات تعبّي الجيب إذا وقفته جنبها.'], ['عتاد|لاسلكي', 'العتاد واللاسلكي تحت في الخندق. له ثلاث نزلات، والجيب ما ينزله، فوقّفه قريب.'], ['أدوية', 'صناديق الأدوية في بيوت القرية.'], ['وصّل الجيب', 'الموقف عليه عمود نور أزرق. وقّف الجيب داخل الدايرة.'], ['اصمد في الموقف', 'خلك حول الجيب. الرشاش اللي فوقه ذخيرته ما تخلص، بس يحمى. وإذا بعدت عن الموقف يوقف العدّاد.'], ['انتظر خويك', 'خويك يقدر يقوّمك، وإذا طوّل ترجع لحالك بعد ٢٥ ثانية.'], ['خلصت', 'وصلتوا!']]];
+AIM[12] = ['وصّلوا الموارد لثلاث محطات بالجيب. اللي ينفعكم تلقونه بالحظ، وخزّنوا الزايد في صندوق الجيب.', [['لقّ بطارية', 'الجيب ما يشتغل بدون بطارية. ادخل بيوت القرية وشف فوق الطاولات والصناديق. مكانها يتغير كل رحلة.'], ['حمّل اللي معك', 'روح ورا الجيب واضغط استخدام. تقدر تشيل غرضين مع بعض، وإذا طحت يطيحون مكانك.'], ['بنزين|كفر', 'البنزين والكفر في المحطة، والمضخات تعبّي الجيب إذا وقفته جنبها.'], ['عتاد|لاسلكي', 'العتاد واللاسلكي تحت في الخندق. له ثلاث نزلات، والجيب ما ينزله، فوقّفه قريب.'], ['أدوية', 'صناديق الأدوية في بيوت القرية.'], ['وصّل الجيب', 'الموقف عليه عمود نور أزرق. وقّف الجيب داخل الدايرة.'], ['اصمد في الموقف', 'خلك حول الجيب. الرشاش اللي فوقه ذخيرته ما تخلص، بس يحمى. وإذا بعدت عن الموقف يوقف العدّاد.'], ['اركض! أنت المطلوب', 'كلهم وراك عشرين ثانية. اركض، أو اركب الجيب واهرب.'], ['احموا المطلوب', 'كل المصابين وراه عشرين ثانية. اذبحوهم قبل يوصلون له، وتطيح جائزة جنبه.'], ['شغّل المولّدين', 'مولّدين الأنوار قريبين منك وعليهم سهم. شغّل واحد، والحق على الثاني قبل ينطفي الأول. وعندهم أغراض إذا نجحت.'], ['افتح صندوق الإمداد', 'وقّف جنب الصندوق لين ينفتح. كل ما زدتوا انفتح أسرع، وفيه سلاح ممتاز أو أحسن.'], ['انتظر خويك', 'خويك يقدر يقوّمك، وإذا طوّل ترجع لحالك بعد ٢٥ ثانية.'], ['خلصت', 'وصلتوا!']]];
 
 </script><script>
 // سوالف البطل وفهد: تطلع وقت الهدوء بس، وتتغير حسب المكان واللي صار لك
@@ -6996,7 +7021,7 @@ const Roles = A => {
 </script>
 <script>
 // اللعب مع أخوياك (لين أربعة): جهاز الهوست (رقم ٠) يحرّك المصابين ويحسب الموجات ويوصّل رسايل الباقين لبعض. الاتصال مباشر بين الجهازين، وإذا انمنع يمر من relay.js
-const NETV = 5, MAXP = 4, NETID = 'shaqqa13-coop-';
+const NETV = 6, MAXP = 4, NETID = 'shaqqa13-coop-';
 const Net = (A, G) => {
   const $ = A.$, ar = A.ar, V = THREE.Vector3, P = A.P, KEYS = ['x', 'z', 'gy', 'eye', 'vx', 'vz', 'yaw'], ST = ['stand', 'chase', 'attack', 'dead', 'rise', 'lie', 'spit'], v = new V();
   const o = { on: false, host: false, guest: false, by: 0, sw: 0, me: 0, quiet: 0, live: false, cls: 'a' };
@@ -7131,7 +7156,7 @@ const Net = (A, G) => {
     if (t === 'e') { rx = 1; try { if (m[1] === 'ring' && !host && !who) A.bosses.ring(num(m[2], 0, LIM()), num(m[3], 0, LIM()), num(m[4], .2, 5, 1), num(m[5], .2, 3, 1)); if (m[1] === 'cry') A.bosses.erupt(num(m[2], 0, LIM()), num(m[3], 0, LIM()), num(m[4], .2, 2, 1), .4); } finally { rx = 0; } return; }
     if (t === 'dn') { Q.dead = 1; A.sub(`طاح ${nm(Q)}! ${P.dead ? '' : o.cls === 'm' ? 'وجّه عليه واستمر على «قوّم».' : [...mates.values()].some(q => q.c === 'm' && !q.dead) ? 'المعالج يقدر يقوّمه.' : [...mates.values()].some(q => q.c === 'm') ? trip() ? 'بيرجع بعد شوي.' : 'خلّصوا الموجة عشان يرجع.' : 'قرّب منه واستمر على «قوّم».'}`, 4); A.Snd.play('sting', null, .5); if (P.dead && host && !mateUp()) finish(); return; }
     if (['hl', 'rv', 'bf', 'dv', 'dz'].includes(t)) { A.roles.msg(m, Q); return; }
-    if (t === 'eq') { if (host && !trip()) A.L2.ev.req(m); return; } if (t === 'ev' || t === 'ex') { if (!host && !who && !trip()) A.L2.ev.msg(m); return; }
+    if (t === 'eq') { if (host) A.L2.ev?.req(m); return; } if (t === 'ev' || t === 'ex') { if (!host && !who) A.L2.ev?.msg(m); return; }
     if (t === 'go?') { rdy.add(who); if (host && rdy.has(0) && allRdy()) A.L2.start(1); else A.toast(`${nm(Q)} جاهز (${count()})`); return; }
     if (host) {
       if (t === 'rdy') { Q.dead = 0; to(who, ['tk', A.W.tanks.flatMap((c, i) => c.off ? [i] : [])]); for (const e of A.foes) if (e.nid && e.st !== 'dead') to(who, spawnMsg(e)); return; } const e = byId.get(m[1]);
@@ -7770,10 +7795,12 @@ function frame(ms) {
   // تغيير الدقة يمسح الكانفس، فلازم يصير قبل الرسم
   if (opt.fix && mode === 'play' && raw < .25 && frames > 90) { slow = slow * .97 + raw * .03; if (slow > .05 && Gfx.hi && !gfxTip) { gfxTip = 1; toast('الدقة مثبّتة والجهاز ثقيل عليه. تقدر تغيّرها من الإيقاف'); } }
   else if (mode === 'play' && raw < .25 && frames > 90) { slow = slow * .97 + raw * .03; if (touch && slow < .0178 && ratio < 1 && drops < 4) { if ((easy += raw) > 20) { easy = 0; ratio = Math.min(1, ratio + .12); size(); } } else if (slow > .02) easy = 0; if (slow > (touch ? .0225 : .027) && ratio > .55) { drops++; easy = 0; ratio = Math.max(.5, ratio - (slow > .04 ? .24 : .12)); slow = .016; size(); if (Gfx.hi && ratio < .7 && !gfxTip) { gfxTip = 1; toast('الجرافيكس ثقيل على الجهاز. تقدر تنزّله من الإيقاف'); } } }
-  padc?.tick(dt); if (mode === 'play' || busy()) play(dt); if (mode !== 'ui' || frames % 3 === 0 || fadeV !== fadeTo) draw(dt, now); fpsN++; frames++;
+  padc?.tick(dt); if (touch && frames % 15 === 0) hudFit(); if (mode === 'play' || busy()) play(dt); if (mode !== 'ui' || frames % 3 === 0 || fadeV !== fadeTo) draw(dt, now); fpsN++; frames++;
   if (opt.fps) { if (raw < 1) fpsL = Math.max(fpsL, raw); if (ms - fpsT > 500) { const v = Math.round(fpsN * 1000 / (ms - fpsT)); $('fps').textContent = `${v} FPS | ${Math.round(fpsL * 1000)} ms | ${Math.round(ratio * 100)}%`; $('fps').className = v < 28 ? 'bad' : v < 48 ? 'mid' : ''; fpsT = ms; fpsN = 0; fpsL = 0; } }
 }
 // عدّاد الفريمات: الإطارات اللي انرسمت فعلًا كل نص ثانية
+// الشاشة الطولية: المهمة تنزل تحت العدّاد بدل ما يغطيها
+function hudFit() { const g = $('goal'), t = $('timer'); let y = ''; if (innerWidth <= 560 && !t.hidden) { const a = t.getBoundingClientRect(), b = g.getBoundingClientRect(); if (a.height && a.top < 120 && a.left < b.right && b.left < a.right) y = Math.round(a.bottom + 6) + 'px'; } if (g.style.top !== y) g.style.top = y; }
 let fpsN = 0, fpsT = 0, fpsL = 0;
 function fpsShow() { $('fps').hidden = !+opt.fps; fpsN = 0; fpsL = 0; fpsT = performance.now(); for (const e of document.querySelectorAll('[name=fps1],[name=fps2]')) e.checked = +e.value === +opt.fps; }
 const movers = () => W.road ? [] : [...Object.values(W.men || {}).map(h => [h.g, h.g.position.x, h.g.position.z, 1]), ...foes.map(e => [e.m.g, e.x, e.z, e.big ? 2.2 : 1]), ...picks.map(p => [p.g, p.x, p.z, .2])];
