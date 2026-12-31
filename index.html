@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>شقة ١٣</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="شقة ١٣"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="شقة ١٣"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon.png"><meta name="viewport" content="viewport-fit=cover,width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Rakkas&display=swap">
 <style>
 :root{--z:1;color-scheme:dark;--ink:#e9dfc8;--dim:#cfc2a4;--blood:#a3161a;--panel:#17110d;--line:#4a3a29}
@@ -235,6 +235,15 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
 .grab #sub,.grab #prompt,.grab #touch>:not(#tPause),.grab #gun,.grab #needs,.grab #ways,.grab #abK{visibility:hidden}
 @media(max-height:460px){#choke .r{width:112px;height:112px}#choke .u{gap:5px}#choke p{font-size:calc(20px*var(--z))}}
 
+/* حواف الآيفون: الصورة تغطي الشاشة كلها، والأزرار بعيدة عن النوتش */
+:root{--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px)}
+#hud,#touch{inset:var(--st) var(--sr) calc(var(--sb)*.6) var(--sl)}#dot,#hitmark,#hunt,#nums,#ways,#look{position:fixed!important}
+.screen{border:0 solid transparent;border-width:var(--st) var(--sr) var(--sb) var(--sl)}
+#fsh .go{display:block;width:max-content;max-width:100%;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:3px;background:var(--blood);color:#fff2e2}
+.appd .full{display:none!important}
+@media(display-mode:standalone){html,body{height:100vh}}
+@media(max-width:560px){.istouch.trip #timer,.istouch .trip #timer{max-width:calc(100vw - 222px);padding:4px 8px}}
+
 </style>
 </head>
 <body>
@@ -338,13 +347,11 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
 <div id="wait" hidden>جاري تجهيز المرحلة…</div>
 
 <section id="fsh" class="screen" hidden><div class="in">
-  <header><h2>تكبير الشاشة على الآيفون</h2><button id="fshX" class="back quiet">رجوع</button></header>
-  <p>الآيفون ما يسمح لألعاب المتصفح بزر ملء الشاشة. هذي الطرق اللي تكبّرها:</p>
-  <h3>الأسرع: إخفاء الشريط في سفاري</h3>
-  <ol><li>لف الجوال بالعرض.</li><li>اضغط أيقونة الصفحة اللي في شريط العنوان، أو النقاط الثلاث.</li><li>اختر «إخفاء شريط الأدوات».</li></ol>
-  <h3>الأكبر: أيقونة على الشاشة الرئيسية</h3>
-  <ol><li>افتح رابط اللعبة في سفاري.</li><li>اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</li><li>إذا طلع لك خيار فتحها كتطبيق ويب، خلّه شغّال.</li><li>افتح اللعبة من الأيقونة الجديدة.</li></ol>
-  <p class="tip">انتبه: حفظك في سفاري ممكن ما يطلع في الأيقونة، فالأفضل تسويها قبل تبدأ اللعب.</p>
+  <header><h2>ملء الشاشة على الآيفون</h2><button id="fshX" class="back quiet">رجوع</button></header>
+  <p>الآيفون ما يسمح لزر الصفحة يكبّرها. سوّ للعبة أيقونة مرة وحدة، وتفتح بعدها على الشاشة كاملة بدون أي شريط:</p>
+  <a id="fshL" class="go" href="https://saadaboeid220-arch.github.io/shaqqa13/" target="_blank" rel="noopener">افتح اللعبة في سفاري</a>
+  <ol><li id="fshN">افتح الرابط اللي فوق في سفاري.</li><li>اضغط زر المشاركة، المربع اللي طالع منه سهم. إذا ما لقيته تلقاه داخل النقاط الثلاث.</li><li>اختر «إضافة إلى الشاشة الرئيسية». وإذا طلع لك خيار فتحها كتطبيق ويب، خلّه شغّال.</li><li>افتح اللعبة من الأيقونة الجديدة، ولف الجوال بالعرض.</li></ol>
+  <p class="tip">انتبه: الأيقونة لها حفظ لحالها، فالأفضل تسويها قبل تبدأ اللعب.</p>
 </div></section>
 
 <section id="log" class="screen" hidden><div class="in wide">
@@ -8498,7 +8505,7 @@ function frame(ms) {
 }
 // عدّاد الفريمات: الإطارات اللي انرسمت فعلًا كل نص ثانية
 // الشاشة الطولية: المهمة تنزل تحت العدّاد بدل ما يغطيها
-function hudFit() { const g = $('goal'), t = $('timer'); let y = ''; if (innerWidth <= 560 && !t.hidden) { const a = t.getBoundingClientRect(), b = g.getBoundingClientRect(); if (a.height && a.top < 120 && a.left < b.right && b.left < a.right) y = Math.round(a.bottom + 6) + 'px'; } if (g.style.top !== y) g.style.top = y; }
+function hudFit() { const g = $('goal'), t = $('timer'); let y = ''; if (innerWidth <= 560 && !t.hidden) { const a = t.getBoundingClientRect(), b = g.getBoundingClientRect(), o = $('hud').getBoundingClientRect().top; if (a.height && a.top - o < 120 && a.left < b.right && b.left < a.right) y = Math.round(a.bottom - o + 6) + 'px'; } if (g.style.top !== y) g.style.top = y; }
 let fpsN = 0, fpsT = 0, fpsL = 0;
 function fpsShow() { $('fps').hidden = !+opt.fps; fpsN = 0; fpsL = 0; fpsT = performance.now(); for (const e of document.querySelectorAll('[name=fps1],[name=fps2]')) e.checked = +e.value === +opt.fps; }
 const movers = () => W.road ? [] : [...Object.values(W.men || {}).map(h => [h.g, h.g.position.x, h.g.position.z, 1]), ...foes.map(e => [e.m.g, e.x, e.z, e.big ? 2.2 : 1]), ...picks.map(p => [p.g, p.x, p.z, .2])];
@@ -8567,7 +8574,7 @@ padc = Pad({
 // ملء الشاشة
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // الآيفون ما يسمح للصفحات بملء الشاشة، فنعرض الطرق اللي تشتغل عليه
-const noFs = touch && !document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen; let fsBack = 'title';
+const noFs = touch && !document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen; const appd = !!navigator.standalone || touch && matchMedia('(display-mode: standalone)').matches; let fsBack = 'title'; document.documentElement.classList.toggle('appd', noFs && appd); if (window.ONLINE) $('fshL').hidden = $('fshN').hidden = true;
 async function full() {
   if (noFs) { fsBack = panel === 'pause' ? 'pause' : 'title'; show('fsh'); $('fsh').scrollTop = 0; return; }
   const d = document.documentElement;
@@ -8577,7 +8584,7 @@ async function full() {
   } catch { if (mode === 'play') toast('ملء الشاشة غير متاح هنا'); for (const b of document.querySelectorAll('.full')) b.textContent = 'ملء الشاشة غير متاح هنا'; }
 }
 for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { for (const b of document.querySelectorAll('.full')) b.textContent = fsEl() ? 'الخروج من ملء الشاشة' : 'ملء الشاشة'; size(); });
-for (const b of document.querySelectorAll('.full')) { b.onclick = full; if (noFs) b.textContent = 'تكبير الشاشة على الآيفون'; } $('fshX').onclick = () => show(fsBack);
+for (const b of document.querySelectorAll('.full')) { b.onclick = full; if (noFs) b.textContent = 'ملء الشاشة على الآيفون'; } $('fshX').onclick = () => show(fsBack);
 // الجزء الرابع القديم (القمة) صار الخامس: ننقل الحفظ له
 const moved = s => { if (s?.part === 4 && !s.flags?.forest) s.part = 5; return s; }; { const s = store.get('save4'); if (s && moved(s).part === 5) { if (!store.get('save5')) store.set('save5', s); store.set('save4', null); } }
 const lastSave = part => [hotSave, store.get('save'), store.get('save2'), store.get('save3'), store.get('save4'), store.get('save5'), store.get('save6'), store.get('save7'), store.get('save8'), store.get('save9'), store.get('save10'), net?.on ? null : store.get('save12')].filter(s => s && (!part || (s.part || 1) === part)).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
