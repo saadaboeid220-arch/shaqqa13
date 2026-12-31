@@ -5796,13 +5796,14 @@ function buildTrip(scene, low) {
   up(Y(323.1, 44.8), () => { for (const [x, z] of [[321.4, 43.2], [324.9, 42.8]]) { B(canv, x - .72, .75, z, 2.1, .04, 2.8, 0, 0, .8); B(canv, x + .72, .75, z, 2.1, .04, 2.8, 0, 0, -.8); K.C(x, z, 2, 2.6, 1.4); } for (let i = 0; i < 8; i++) G(M.rock, new THREE.IcosahedronGeometry(.17, 0), 323.3 + Math.cos(i * .785) * .5, .06, 46 + Math.sin(i * .785) * .5); for (let i = 0; i < 3; i++) G(M.bark, cyl(.05, .8, .05, 6), 323.3, .12, 46, Math.PI / 2, i * 1.05); crate(325.8, 46, .7, 0, .4); }); K.flush();
 
   // ——— الشجر والصخور ———
-  const free = (x, z, r) => W.roadD(x, z) > r + 3.2 && TSTOPS.every(s => Math.abs(x - s[0]) > 10 || Math.abs(z - s[1]) > 9) && !W.colliders.some(c => x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r) && !TRIP.at(x, z) && !(x > 242.5 && x < 263 && z > 87 && z < 104) && !(x > 219 && x < 234 && z > 88 && z < 102) && Math.hypot(x - TM.x, z - TM.z) > 11.5 + r && Math.hypot(x - 323.1, z - 44.8) > 4.5 + r && !(x > 134 && x < 186 && z > 73 && z < 110);
-  const T = []; for (let i = 0; i < 900 && T.length < 78; i++) { const v = T.length < 34, x = v ? q(4, 74) : q(4, 196), z = v ? q(56, 132) : q(4, 132); if (!free(x, z, 1) || T.some(t => Math.hypot(t[0] - x, t[1] - z) < 4)) continue; T.push([x, z]); juniper(K, M, x, Y(x, z) - .1, z, q(1, 1.5)); K.C(x, z, .4, .4, Y(x, z) + 3); }
+  const outd = (x, z, m) => !W.indoor.some(q => x > q[0] - m && x < q[2] + m && z > q[1] - m && z < q[3] + m); // برا البيوت، والأغصان بعيدة عن جدرانها
+  const free = (x, z, r) => outd(x, z, r + .5) && W.roadD(x, z) > r + 3.2 && TSTOPS.every(s => Math.abs(x - s[0]) > 10 || Math.abs(z - s[1]) > 9) && !W.colliders.some(c => x > c.x0 - r && x < c.x1 + r && z > c.z0 - r && z < c.z1 + r) && !TRIP.at(x, z) && !(x > 242.5 && x < 263 && z > 87 && z < 104) && !(x > 219 && x < 234 && z > 88 && z < 102) && Math.hypot(x - TM.x, z - TM.z) > 11.5 + r && Math.hypot(x - 323.1, z - 44.8) > 4.5 + r && !(x > 134 && x < 186 && z > 73 && z < 110);
+  const T = []; for (let i = 0; i < 900 && T.length < 78; i++) { const v = T.length < 34, x = v ? q(4, 74) : q(4, 196), z = v ? q(56, 132) : q(4, 132); if (!free(x, z, 1) || !outd(x, z, 3) || T.some(t => Math.hypot(t[0] - x, t[1] - z) < 4)) continue; T.push([x, z]); juniper(K, M, x, Y(x, z) - .1, z, q(1, 1.5)); K.C(x, z, .4, .4, Y(x, z) + 3); }
   for (let i = 0, n = 0; i < 700 && n < 58; i++) { const x = q(3, 197), z = q(3, 133), r = n % 4 ? q(.35, .9) : q(1.2, 2.2); if (!free(x, z, r + .6)) continue; n++; const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1, q(.7, 1), q(.8, 1.1)); G(M.rock, g, x, Y(x, z) + r * .3, z, q(3), q(6)); K.C(x, z, r * 1.6, r * 1.6, Y(x, z) + r * 1.1); }
   const dry = mk('#7a6640', { roughness: 1 }); for (let i = 0, n = 0; i < 900 && n < (low ? 150 : 280); i++) { const x = q(3, 197), z = q(3, 133); if (!free(x, z, .4)) continue; n++; K.lod(x, z, () => shrub(K, dry, x, Y(x, z), z, q(.8, 1.7))); }
 
   // العشب وأشجار الجبل
-  { const TG = []; for (let i = 0; i < 1600 && TG.length < (low ? 74 : 104); i++) { const v = i % 3, x = v ? q(248, 333) : q(212, 262), z = v ? q(14, 116) : q(4, 132); if (!free(x, z, 1) || TG.some(t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; TG.push([x, z]); juniper(K, M, x, Y(x, z) - .15, z, q(1, 1.75)); K.C(x, z, .42, .42, Y(x, z) + 3); }
+  { const TG = []; for (let i = 0; i < 1600 && TG.length < (low ? 74 : 104); i++) { const v = i % 3, x = v ? q(248, 333) : q(212, 262), z = v ? q(14, 116) : q(4, 132); if (!free(x, z, 1) || !outd(x, z, 3) || TG.some(t => Math.hypot(t[0] - x, t[1] - z) < 3.6)) continue; TG.push([x, z]); juniper(K, M, x, Y(x, z) - .15, z, q(1, 1.75)); K.C(x, z, .42, .42, Y(x, z) + 3); }
     for (let i = 0, n = 0; i < 900 && n < 62; i++) { const x = q(208, 333), z = q(3, 133), m = Math.hypot(x - TM.x, z - TM.z) < 46, r = n % 3 ? q(.4, 1) : q(1.3, m ? 3 : 1.8); if (!m && n % 3 !== 1 || !free(x, z, r + .5)) continue; n++; const g = new THREE.IcosahedronGeometry(r, 1); g.scale(1, q(.7, 1.15), q(.8, 1.1)); G(M.rock, g, x, Y(x, z) + r * .3, z, q(3), q(6)); K.C(x, z, r * 1.6, r * 1.6, Y(x, z) + r * 1.1); }
     const gm = tuftM(mk); gm.color.setHex(0xe4eca8); gm.userData.grass = 1; for (let i = 0, n = 0; i < 6000 && n < (low ? 620 : 1500); i++) { const x = q(203, 334), z = q(2, 134); if (x < 226 && q() > (x - 203) / 23 || W.roadD(x, z) < 3.8 || !free(x, z, .15)) continue; n++; tuft(K, gm, x, Y(x, z) - .03, z, q(.8, 1.7)); } }
 
@@ -7264,7 +7265,7 @@ const Roles = A => {
 </script>
 <script>
 // اللعب مع أخوياك (لين أربعة): جهاز الهوست (رقم ٠) يحرّك المصابين ويحسب الموجات ويوصّل رسايل الباقين لبعض. الاتصال مباشر بين الجهازين، وإذا انمنع يمر من relay.js
-const NETV = 9, MAXP = 4, NETID = 'shaqqa13-coop-';
+const NETV = 10, MAXP = 4, NETID = 'shaqqa13-coop-';
 const Net = (A, G) => {
   const $ = A.$, ar = A.ar, V = THREE.Vector3, P = A.P, KEYS = ['x', 'z', 'gy', 'eye', 'vx', 'vz', 'yaw'], ST = ['stand', 'chase', 'attack', 'dead', 'rise', 'lie', 'spit'], v = new V();
   const o = { on: false, host: false, guest: false, by: 0, sw: 0, me: 0, quiet: 0, live: false, cls: 'a' };
