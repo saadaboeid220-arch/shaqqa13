@@ -246,6 +246,7 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
 .snd{border:1px solid var(--line);padding:6px 14px 12px;display:grid;gap:6px;width:min(460px,100%);justify-items:stretch}.snd .row{grid-template-columns:150px 1fr}.snd .vTest{justify-self:start}.snd .vMsg{margin:0;font-size:calc(15px*var(--z));color:var(--dim)}.snd .vMsg:empty{display:none}
 .snd input[type=range]{position:static;opacity:1}.snd .sil{display:flex;gap:6px;align-items:center}.snd .sil>span{background:none;padding:0;min-height:0;flex:1 0 100%;place-items:center start}
 html,body,.screen,button,a,label,fieldset{touch-action:manipulation}input[type=range]{touch-action:pan-y}#touch,#touch *,#mini,#mini *,#choke,#hud,#fx{touch-action:none}
+html:not(.istouch) .adsF{display:none}
 
 </style>
 </head>
@@ -343,6 +344,7 @@ html,body,.screen,button,a,label,fieldset{touch-action:manipulation}input[type=r
   <fieldset class="gfx"><legend>ألوان سينمائية</legend><label><input type="radio" name="look1" value="1"><span>شغّالة</span></label><label><input type="radio" name="look1" value="0"><span>مطفية</span></label></fieldset>
   <fieldset class="gfx"><legend>الشاشة تتأثر بحالتك</legend><label><input type="radio" name="sfx1" value="1"><span>شغّالة</span></label><label><input type="radio" name="sfx1" value="0"><span>مطفية</span></label></fieldset>
   <fieldset class="gfx"><legend>حركة العشب والشجر</legend><label><input type="radio" name="wind1" value="1"><span>شغّالة</span></label><label><input type="radio" name="wind1" value="0"><span>مطفية</span></label></fieldset>
+  <fieldset class="gfx adsF"><legend>التصويب مع الضغط المستمر على الإطلاق</legend><label><input type="radio" name="ads1" value="1"><span>شغّال</span></label><label><input type="radio" name="ads1" value="0"><span>مطفي</span></label></fieldset>
   <fieldset class="gfx"><legend>ميلان الكاميرا مع الحركة</legend><label><input type="radio" name="cam1" value="0"><span>كامل</span></label><label><input type="radio" name="cam1" value="1"><span>ثابتة</span></label></fieldset>
   <fieldset class="gfx"><legend>عدّاد الفريمات</legend><label><input type="radio" name="fps1" value="0"><span>مخفي</span></label><label><input type="radio" name="fps1" value="1"><span>ظاهر</span></label></fieldset>
         <button class="back quiet">رجوع</button>
@@ -379,6 +381,7 @@ html,body,.screen,button,a,label,fieldset{touch-action:manipulation}input[type=r
   <fieldset class="gfx"><legend>ألوان سينمائية</legend><label><input type="radio" name="look2" value="1"><span>شغّالة</span></label><label><input type="radio" name="look2" value="0"><span>مطفية</span></label></fieldset>
   <fieldset class="gfx"><legend>الشاشة تتأثر بحالتك</legend><label><input type="radio" name="sfx2" value="1"><span>شغّالة</span></label><label><input type="radio" name="sfx2" value="0"><span>مطفية</span></label></fieldset>
   <fieldset class="gfx"><legend>حركة العشب والشجر</legend><label><input type="radio" name="wind2" value="1"><span>شغّالة</span></label><label><input type="radio" name="wind2" value="0"><span>مطفية</span></label></fieldset>
+  <fieldset class="gfx adsF"><legend>التصويب مع الضغط المستمر على الإطلاق</legend><label><input type="radio" name="ads2" value="1"><span>شغّال</span></label><label><input type="radio" name="ads2" value="0"><span>مطفي</span></label></fieldset>
   <fieldset class="gfx"><legend>ميلان الكاميرا مع الحركة</legend><label><input type="radio" name="cam2" value="0"><span>كامل</span></label><label><input type="radio" name="cam2" value="1"><span>ثابتة</span></label></fieldset>
   <fieldset class="gfx"><legend>عدّاد الفريمات</legend><label><input type="radio" name="fps2" value="0"><span>مخفي</span></label><label><input type="radio" name="fps2" value="1"><span>ظاهر</span></label></fieldset>
   <label class="row">حساسية النظر<input id="sSens" type="range" min=".3" max="2.5" step=".1"></label>
@@ -7970,6 +7973,7 @@ let net = null, roles = null, flow1 = null, flows = [], renderer, scene, cam, W,
 let rays, sci, tel, gear, gore, bosses, L2 = null, lev = {}, lastNoise = -9, root = null, shots = [], holdId = null; const isBig = k => k === 'boss' || k === 'tank' || k === 'surgeon' || k === 'alpha' || k === 'source' || k === 'stalk' || k === 'digger' || k === 'pit', blade = w => w === 'knife' || w === 'axe';
 let foes = [], picks = [], spots = [], timers = [], T0 = 0, dirtySh = 2, menuGhost;
 const P = { x: 0, z: 0, yaw: 0, pitch: 0, eye: 1.62, bob: 0, stepAcc: 0, vx: 0, vz: 0, stam: 1, aim: 0, kick: 0, shake: 0, inv: 0, turn: 0, wake: 0, swayX: 0, swayY: 0 };
+const tf = { on: false, t: 0, keep: 0, late: false };
 const gun = { t: 0, reload: 0, swap: 1, flash: 0, swing: 0, slide: 0, light: true }, key = {}, mouse = { fire: false, aim: false, click: false }, stick = { x: 0, y: 0 };
 let flow = new Int16Array(1), flowT = 0, hold = 0, target = null, flicker = 1, lightning = 0, nextBolt = 8, ringT = 0, heartT = 0;
 
@@ -8032,7 +8036,7 @@ function show(p) {
   shownAt = performance.now();
   panel = p; mode = p ? 'ui' : 'play'; if (p === 'title') mode = 'title';
   screens.forEach(s => $(s).hidden = s !== p); if (p === 'pause') $('skipP').hidden = !S?.flags.pro; $('hud').hidden = !!p; $('touch').hidden = !touch || !!p || padc?.on;
-  for (const k in key) key[k] = false; mouse.fire = mouse.aim = mouse.click = false; stick.x = stick.y = 0; $('stick').firstChild.style.transform = '';
+  for (const k in key) key[k] = false; tf.on = tf.late = false; tf.keep = 0; mouse.fire = mouse.aim = mouse.click = false; stick.x = stick.y = 0; $('stick').firstChild.style.transform = '';
   if (p) { if (document.pointerLockElement) document.exitPointerLock(); if (!net?.live) Snd.pause(true); } else lock();
 }
 let lockFail = 0, wasLocked = false, ever = false, flashK = 1, dusk = 0; const free = () => !ever && lockFail > 1;
@@ -8440,13 +8444,15 @@ function play(dt) {
   let mx = (key.KeyD || key.ArrowRight ? 1 : 0) - (key.KeyA || key.ArrowLeft ? 1 : 0) + stick.x + (padc?.x || 0), mz = (key.KeyS || key.ArrowDown ? 1 : 0) - (key.KeyW || key.ArrowUp ? 1 : 0) + stick.y + (padc?.y || 0), L = Math.hypot(mx, mz); if (L > 1) { mx /= L; mz /= L; }
   if (P.wake > .1 || P.dead || S.flags.out || cine || mode !== 'play') mx = mz = 0;
   if (P.grab) { mx = P.grab.x; mz = P.grab.z; P.turn = 0; } if (P.ride) { L2.ride(dt, mx, mz); mx = mz = 0; }
-  const run = (key.ShiftLeft || key.ShiftRight || (touch && !padc?.on && L > .96) || padc?.run) && mz < -.3 && P.stam > 0 && !P.tired && P.aim < .3 && !P.grab; if (P.boost > 1) P.stam = 1; P.stam = clamp(P.stam + (run && L > .1 ? -dt / 6 : dt / 5), 0, 1); if (P.stam <= 0) P.tired = 1; if (P.stam > .35) P.tired = 0;
+  // الضغط المستمر على زر الإطلاق يرفع السلاح للتصويب، ويبقى مرفوع لحظة بعد ما تشيل إصبعك
+  if (tf.on && !melee(S.weapon) && !P.ride) { if ((tf.t += dt) > .15) tf.keep = .7; } else tf.keep = Math.max(0, tf.keep - dt); const ads = !!opt.ads && touch && tf.keep > 0;
+  const run = (key.ShiftLeft || key.ShiftRight || (touch && !padc?.on && L > .96) || padc?.run) && mz < -.3 && P.stam > 0 && !P.tired && P.aim < .3 && !P.grab && !ads; if (P.boost > 1) P.stam = 1; P.stam = clamp(P.stam + (run && L > .1 ? -dt / 6 : dt / 5), 0, 1); if (P.stam <= 0) P.tired = 1; if (P.stam > .35) P.tired = 0;
   const wade = !!W.wet?.(P.x, P.z), sp = (run ? 3.5 : 2.05) * (P.boost || 1) * (wade ? .62 : 1) * lerp(1, .55, P.aim) * (S.hp < 30 ? .82 : 1), sy = Math.sin(P.yaw), cy = Math.cos(P.yaw), k = 1 - Math.exp(-dt * 10); P.vx += ((mx * cy + mz * sy) * sp - P.vx) * k; P.vz += ((-mx * sy + mz * cy) * sp - P.vz) * k; P.x += P.vx * dt; P.z += P.vz * dt; if (!P.ride) { collide(P, .27); P.gy += (W.ground(P.x, P.z) - P.gy) * (1 - Math.exp(-dt * 14)); }
   const v = Math.hypot(P.vx, P.vz); P.bob += v * dt * 3.6; P.stepAcc += v * dt; if (P.stepAcc > (run ? 1.05 : .78)) { P.stepAcc = 0; Snd.play(wade ? 'splash' : 'step', null, run ? 1.1 : .55); if (run) noise(3); }
   feel.tick(dt, run && v > 1.5 ? 1 : 0);
   if (free() && !touch && !padc?.on && !P.grab) { if (mouse.cx < .07) P.yaw += dt * 2; else if (mouse.cx > .93) P.yaw -= dt * 2; }
   if (P.turn) { const s = Math.sign(P.turn) * Math.min(Math.abs(P.turn), dt * 11); P.yaw += s; P.turn -= s; }
-  const aimW = mouse.aim && !P.grab && P.ride !== 1 && P.ride !== 2 && !melee(S.weapon) && gun.reload <= 0 && !run ? 1 : 0; P.aim += (aimW - P.aim) * (1 - Math.exp(-dt * 12)); P.kick *= Math.exp(-dt * 7); P.shake *= Math.exp(-dt * 4); if (P.dead) P.dead = Math.min(1, P.dead + dt * .7);
+  const aimW = (mouse.aim || ads) && !P.grab && P.ride !== 1 && P.ride !== 2 && !melee(S.weapon) && gun.reload <= 0 && !run ? 1 : 0; P.aim += (aimW - P.aim) * (1 - Math.exp(-dt * 12)); P.kick *= Math.exp(-dt * 7); P.shake *= Math.exp(-dt * 4); if (P.dead) P.dead = Math.min(1, P.dead + dt * .7);
   const here = roomAt(P.x, P.z); if (here && !S.rooms[here]) S.rooms[here] = 1;
   // أحداث
   if (S.part === 1 && here === 'hall' && !S.flags.phone && !S.flags.pro) { S.flags.phone = 1; after(3, () => ringT = 26); } if (ringT > 0) { const o = ringT; ringT -= dt; if (Math.floor(o / 2.6) !== Math.floor(ringT / 2.6)) Snd.play('ring', { x: 6.4, z: 4.5 }, 1.3); }
@@ -8571,7 +8577,9 @@ function cycle(d) { if (cine || P.grab) return; const l = ['torch', 'knife', 'ax
   st.addEventListener('pointerdown', e => { sid = e.pointerId; st.setPointerCapture(sid); mv(e); }); st.addEventListener('pointermove', e => { if (e.pointerId === sid) mv(e); }); for (const t of ['pointerup', 'pointercancel']) st.addEventListener(t, () => { sid = null; stick.x = stick.y = 0; nub.style.transform = ''; });
   const tap = (i, f) => $(i).addEventListener('pointerdown', e => { e.preventDefault(); if (!P.dead && !S.flags.out) f(); });
   // زر الإطلاق يحرّك النظر أيضًا أثناء السحب
-  let fx, fy; $('tFire').addEventListener('pointermove', e => { if (fx !== undefined && e.buttons) { lookBy((e.clientX - fx) * 2.6, (e.clientY - fy) * 2.2); fx = e.clientX; fy = e.clientY; } }); $('tFire').addEventListener('pointerdown', e => { fx = e.clientX; fy = e.clientY; mouse.fire = mouse.click = true; }); for (const t of ['pointerup', 'pointercancel']) { $('tFire').addEventListener(t, () => { mouse.fire = false; fx = undefined; }); $('tUse').addEventListener(t, () => key.tUse = false); $('tAim').addEventListener(t, () => key.tBrake = false); }
+  let fx, fy; $('tFire').addEventListener('pointermove', e => { if (fx !== undefined && e.buttons) { lookBy((e.clientX - fx) * 2.6, (e.clientY - fy) * 2.2); fx = e.clientX; fy = e.clientY; } }); // القنّاصة طلقتها وحدة: تصوّب وأنت ضاغط وتطلق إذا شلت إصبعك
+  const wait = () => opt.ads && S?.weapon === 'hunter' && !W.road && !P.ride && !cine;
+  $('tFire').addEventListener('pointerdown', e => { fx = e.clientX; fy = e.clientY; tf.on = mouse.fire = true; tf.t = 0; tf.late = wait(); if (!tf.late) mouse.click = true; }); $('tFire').addEventListener('pointerup', () => { if (tf.late && tf.on && wait() && mode === 'play') mouse.click = true; }); for (const t of ['pointerup', 'pointercancel']) { $('tFire').addEventListener(t, () => { tf.on = tf.late = mouse.fire = false; fx = undefined; }); $('tUse').addEventListener(t, () => key.tUse = false); $('tAim').addEventListener(t, () => key.tBrake = false); }
   tap('tUse', () => { key.tUse = true; use(); }); tap('tReload', reload); tap('tSwap', () => cycle(1)); tap('tLight', torch); tap('tA1', () => key.KeyG = true); for (const t of ['pointerup', 'pointercancel']) $('tA1').addEventListener(t, () => key.KeyG = false); tap('tA2', () => roles.second()); tap('tBag', bag); tap('tPhone', () => tel.open()); icon('tPhone', 'phone', 'جوال'); $('tPhone').classList.add('off'); tap('tPause', () => show('pause')); tap('tAim', () => { if (W.road || P.ride === 1) { key.tBrake = true; return; } mouse.aim = !mouse.aim; $('tAim').classList.toggle('on', mouse.aim); });
 }
 // الجرافيكس: المرحلة تنبني من جديد أول ما تدخلها، والباقي يتغير فورًا
@@ -8583,7 +8591,7 @@ for (const e of document.querySelectorAll('[name=fixr]')) { e.checked = +e.value
 for (const e of document.querySelectorAll('[name=fps1],[name=fps2]')) e.onchange = () => { opt.fps = +e.value; store.set('opt', opt); fpsShow(); }; fpsShow();
 let gfxTip = 0; for (const e of document.querySelectorAll('[name=gfx],[name=gfx2]')) e.onchange = () => setGfx(+e.value); drawGfx();
 // الصوت: نفس الخيارات في الإعدادات والإيقاف
-opt.amb ??= 1; opt.solo ??= 1;
+opt.ads ??= 1; opt.amb ??= 1; opt.solo ??= 1;
 function sound() { Snd.volume = opt.vol; Snd.ambient = opt.amb; Snd.solo = !!opt.solo; for (const [c, k] of [['.vVol', 'vol'], ['.vAmb', 'amb']]) for (const e of document.querySelectorAll(c)) e.value = opt[k]; for (const e of document.querySelectorAll('[name^=solo]')) e.checked = +e.value === opt.solo; }
 for (const [c, k] of [['.vVol', 'vol'], ['.vAmb', 'amb']]) for (const e of document.querySelectorAll(c)) e.oninput = () => { opt[k] = +e.value; sound(); store.set('opt', opt); };
 for (const e of document.querySelectorAll('[name^=solo]')) e.onchange = () => { opt.solo = +e.value; sound(); store.set('opt', opt); }; for (const e of document.querySelectorAll('.sil')) e.hidden = !Snd.hasSession;
@@ -8596,7 +8604,7 @@ padc = Pad({
   role: () => roles.label(), act: { second: () => roles.second(), phone: () => tel.open(), use, reload, bag, torch, cycle, heal: quickHeal, turn: () => { if (!P.turn) P.turn = Math.PI; } }, mini: { press: s => pressMini(s), release: () => releaseMini(), skip: () => skipCine() },
   gone: was => { if (was && mode === 'play') { show('pause'); toast('انفصلت يد التحكم'); } },
   changed: () => { $('prompt').querySelector('kbd').textContent = padc.on ? padc.nm('a') : 'E'; $('touch').hidden = !touch || mode !== 'play' || padc.on; if (padc.on && document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } drawKeys(); }
-}); const feelSet = () => { padc.still = calm || !+opt.vib; for (const [n, k] of [['vib1', 'vib'], ['vib2', 'vib'], ['cam1', 'cam'], ['cam2', 'cam'], ['look1', 'look'], ['look2', 'look'], ['sfx1', 'sfx'], ['sfx2', 'sfx'], ['wind1', 'wind'], ['wind2', 'wind']]) for (const e of document.querySelectorAll(`[name=${n}]`)) { e.checked = +e.value === +opt[k]; e.onchange = () => { opt[k] = +e.value; store.set('opt', opt); feelSet(); if (k === 'vib' && opt.vib) try { navigator.vibrate?.(40); } catch { } }; } }; feelSet();
+}); const feelSet = () => { padc.still = calm || !+opt.vib; for (const [n, k] of [['vib1', 'vib'], ['vib2', 'vib'], ['cam1', 'cam'], ['cam2', 'cam'], ['look1', 'look'], ['look2', 'look'], ['sfx1', 'sfx'], ['sfx2', 'sfx'], ['wind1', 'wind'], ['wind2', 'wind'], ['ads1', 'ads'], ['ads2', 'ads']]) for (const e of document.querySelectorAll(`[name=${n}]`)) { e.checked = +e.value === +opt[k]; e.onchange = () => { opt[k] = +e.value; store.set('opt', opt); feelSet(); if (k === 'vib' && opt.vib) try { navigator.vibrate?.(40); } catch { } }; } }; feelSet();
 // ملء الشاشة
 // سفاري يكبّر الصفحة مع الضغطتين أو الأصبعين حتى لو منعناه في الإعداد: نوقفه بأيدينا
 {
