@@ -245,6 +245,7 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
 @media(max-width:560px){.istouch.trip #timer,.istouch .trip #timer{max-width:calc(100vw - 222px);padding:4px 8px}}
 .snd{border:1px solid var(--line);padding:6px 14px 12px;display:grid;gap:6px;width:min(460px,100%);justify-items:stretch}.snd .row{grid-template-columns:150px 1fr}.snd .vTest{justify-self:start}.snd .vMsg{margin:0;font-size:calc(15px*var(--z));color:var(--dim)}.snd .vMsg:empty{display:none}
 .snd input[type=range]{position:static;opacity:1}.snd .sil{display:flex;gap:6px;align-items:center}.snd .sil>span{background:none;padding:0;min-height:0;flex:1 0 100%;place-items:center start}
+html,body,.screen,button,a,label,fieldset{touch-action:manipulation}input[type=range]{touch-action:pan-y}#touch,#touch *,#mini,#mini *,#choke,#hud,#fx{touch-action:none}
 
 </style>
 </head>
@@ -8597,6 +8598,17 @@ padc = Pad({
   changed: () => { $('prompt').querySelector('kbd').textContent = padc.on ? padc.nm('a') : 'E'; $('touch').hidden = !touch || mode !== 'play' || padc.on; if (padc.on && document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } drawKeys(); }
 }); const feelSet = () => { padc.still = calm || !+opt.vib; for (const [n, k] of [['vib1', 'vib'], ['vib2', 'vib'], ['cam1', 'cam'], ['cam2', 'cam'], ['look1', 'look'], ['look2', 'look'], ['sfx1', 'sfx'], ['sfx2', 'sfx'], ['wind1', 'wind'], ['wind2', 'wind']]) for (const e of document.querySelectorAll(`[name=${n}]`)) { e.checked = +e.value === +opt[k]; e.onchange = () => { opt[k] = +e.value; store.set('opt', opt); feelSet(); if (k === 'vib' && opt.vib) try { navigator.vibrate?.(40); } catch { } }; } }; feelSet();
 // ملء الشاشة
+// سفاري يكبّر الصفحة مع الضغطتين أو الأصبعين حتى لو منعناه في الإعداد: نوقفه بأيدينا
+{
+  const np = { passive: false, capture: true }, stop = e => { if (e.cancelable) e.preventDefault(); }, form = t => t.closest?.('input,textarea,select'); let lt = 0, lx = 0, ly = 0;
+  for (const t of ['gesturestart', 'gesturechange', 'gestureend', 'dblclick']) document.addEventListener(t, stop, np);
+  document.addEventListener('touchstart', e => { if (e.target.closest?.('#touch,#view,#hud,#choke,#mini,#fx') || e.touches.length > 1 && !form(e.target)) stop(e); }, np);
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) stop(e); }, np);
+  document.addEventListener('touchend', e => {
+    const q = e.changedTouches[0], n = e.timeStamp, two = n - lt < 400 && Math.hypot(q.clientX - lx, q.clientY - ly) < 40; lt = n; lx = q.clientX; ly = q.clientY;
+    if (!two || !e.cancelable || form(e.target) || e.target.closest?.('#touch,#mini,#choke')) return; e.preventDefault(); const b = e.target.closest?.('button,a,label'); if (b && !b.disabled) b.click();
+  }, np);
+}
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // الآيفون ما يسمح للصفحات بملء الشاشة، فنعرض الطرق اللي تشتغل عليه
 const noFs = touch && !document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen; const appd = !!navigator.standalone || touch && matchMedia('(display-mode: standalone)').matches; let fsBack = 'title'; document.documentElement.classList.toggle('appd', noFs && appd); if (window.ONLINE) $('fshL').hidden = $('fshN').hidden = true;
