@@ -6059,38 +6059,44 @@ const Trip = A => {
 
 </script><script>
 // بلورات جوعانة: ثلاث أماكن تذبح جنبها المصابين لين تشبع، وبعدها يصحى ساكن الحفرة
-const Souls = (A, full) => {
+const Souls = (A, full, told = () => { }) => {
   const V = THREE.Vector3, v = new V(), F = () => A.S.flags, ar = A.ar, NEAR = 5.5, R = (a, b) => a + Math.random() * (b - a);
   const SITES = [[[13, 15.6, 'وسط الساحة'], [30.6, 20.2, 'جنب الإسعاف'], [24.4, 28.8, 'جنب البداية']], [[3.4, 12.6, 'العنبر'], [39.4, 11.2, 'العيادات'], [11.4, 5.8, 'الطوارئ']], [[3, 30, 'السطح'], [33.4, 32.2, 'زاوية السور']]];
   let st = [], bits = [], G = null, near = 0;
   function clear() { if (G) A.scene.remove(G); G = null; st = []; bits = []; const C = A.W?.colliders; if (C) for (let i = C.length; i--;) if (C[i].soul) C.splice(i, 1); }
   function setup() { clear(); F().al = null; }
-  const need = () => 7 + A.S.diff * 2 + (F().pk || 0) * 3;
-  function begin() {
+  const need = () => Math.round((7 + A.S.diff * 2 + (F().pk || 0) * 3) * [1, 1.35, 1.7, 2][A.net.n - 1]);
+  // حالة البلورات للأونلاين: [أي مكان، كم أكلت، كم تبي]
+  const pack = () => F().al ? F().al.map(a => [a.j, a.c, a.m]) : 0, okL = L => Array.isArray(L) && L.length === 3 && L.every((q, i) => Array.isArray(q) && SITES[i][q[0]] && q[1] >= 0 && q[2] > 0 && q[2] < 200);
+  function sync(L, loud) { if (!okL(L)) { if (F().al) setup(); return; } if (!F().al) begin(L, !loud); F().al.forEach((a, i) => { a.c = +L[i][1]; a.m = +L[i][2]; a.ok = a.c >= a.m ? 1 : 0; }); if (!loud) for (const o of st) if (o.a.ok && o.up >= 1 && !o.done && !bits.some(b => b.t > 0 && b.o === o)) o.done = 1; }
+  function begin(L, quiet) {
     clear(); const f = F(), c = pitCry(), dark = begin.d ??= new THREE.MeshStandardMaterial({ color: 0x2b3440, roughness: .8, flatShading: true }), gl = begin.t ??= Tex.tex(Tex.canvas(64, 64, g => { const k = g.createRadialGradient(32, 32, 0, 32, 32, 32); k.addColorStop(0, 'rgba(255,255,255,1)'); k.addColorStop(.25, 'rgba(255,255,255,.45)'); k.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = k; g.fillRect(0, 0, 64, 64); }), false), add = o => ({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, ...o });
-    G = new THREE.Group(); A.scene.add(G); f.al = SITES.map(L => L[Math.random() * L.length | 0]).map(([x, z, n]) => ({ x, z, n, c: 0, m: need() - (A.W.ground(x, z) > 1 ? 2 : 0), ok: 0 }));
+    G = new THREE.Group(); A.scene.add(G); f.al = SITES.map((S, i) => { const j = L ? L[i][0] : Math.random() * S.length | 0, [x, z, n] = S[j]; return { j, x, z, n, c: 0, m: need() - (A.W.ground(x, z) > 1 ? 2 : 0), ok: 0 }; });
     st = f.al.map((a, i) => {
       const y = A.W.ground(a.x, a.z), g = new THREE.Group(), cr = new THREE.Group(), base = new THREE.Mesh(new THREE.CylinderGeometry(.3, .46, .34, 7), dark); base.position.y = .15; g.add(base, cr); cr.position.y = .28; for (let k = 0; k < 7; k++) { const q = k * .9, h = k ? .35 + k % 3 * .16 : 1.05, m = new THREE.Mesh(new THREE.ConeGeometry(k ? .075 : .15, h, 5), c); m.position.set(k ? Math.cos(q) * .17 : 0, h * .42, k ? Math.sin(q) * .17 : 0); m.rotation.set(k ? Math.sin(q) * .4 : 0, k, k ? -Math.cos(q) * .4 : 0); cr.add(m); }
       const s = new THREE.Sprite(new THREE.SpriteMaterial(add({ map: gl, color: 0x3ac0ff, opacity: .6 }))); s.position.y = .85; const roof = y > 1, r = roof ? 2.9 : NEAR, ring = new THREE.Mesh(new THREE.RingGeometry(r - .09, r, 72), new THREE.MeshBasicMaterial(add({ color: 0x2a9cff, opacity: .5, side: 2 }))); ring.rotation.x = -Math.PI / 2; ring.position.y = .03;
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(.05, .16, 14, 10, 1, true), new THREE.MeshBasicMaterial(add({ color: 0x58c8ff, opacity: 0, fog: false }))); beam.position.y = 7.6; g.add(s, ring, beam); g.position.set(a.x, y, a.z); G.add(g); A.W.colliders.push({ x0: a.x - .24, x1: a.x + .24, z0: a.z - .24, z1: a.z + .24, y0: 0, h: y + .5, soft: 1, soul: 1 }); return { a, g, cr, s, ring, beam, k: 0, up: -i * .5, y, r };
     });
     for (let i = 0; i < 10; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial(add({ map: gl, color: 0x9be4ff, fog: false }))); s.scale.setScalar(.42); s.visible = false; G.add(s); bits.push({ s, t: 0 }); }
-    A.Snd.play('rumble', null, 1); A.Snd.play('holeOpen', null, .6); A.sub('بلعت الحفرة القطع... وطلعت ثلاث بلورات جوعانة! اذبح المصابين جنبها.', 5.5); A.goal();
+    if (quiet) { for (const o of st) o.up = 1; A.goal(); return; } A.Snd.play('rumble', null, 1); A.Snd.play('holeOpen', null, .6); A.sub('بلعت الحفرة القطع... وطلعت ثلاث بلورات جوعانة! اذبح المصابين جنبها.', 5.5); A.goal();
   }
   function killed(e) {
     if (!st.length) return; let b = null, d = 99; const y = A.W.ground(e.x, e.z); for (const o of st) if (!o.a.ok && o.up >= 1) { const q = Math.hypot(e.x - o.a.x, e.z - o.a.z); if (q < d && q < o.r && Math.abs(y - o.y) < 1.4) { d = q; b = o; } } if (!b) return;
-    const n = e.big ? 3 : 1, s = bits.find(x => x.t <= 0) || bits[0]; b.a.c = Math.min(b.a.m, b.a.c + n); s.t = 1; s.o = b; s.p = new V(e.x, A.W.ground(e.x, e.z) + 1, e.z); s.s.visible = true; if (b.a.c >= b.a.m) b.a.ok = 1;
+    b.a.c = Math.min(b.a.m, b.a.c + (e.big ? 3 : 1)); if (b.a.c >= b.a.m) b.a.ok = 1; fly(st.indexOf(b), e.x, e.z); told(st.indexOf(b), e.x, e.z);
+  }
+  function fly(i, x, z) {
+    const b = st[i]; if (!b) return; const e = { x, z }, s = bits.find(x => x.t <= 0) || bits[0]; s.t = 1; s.o = b; s.p = new V(e.x, A.W.ground(e.x, e.z) + 1, e.z); s.s.visible = true;
   }
   function land(o) {
     const a = o.a, L = F().al; A.Snd.play('shard', a, .8); A.puff(v.set(a.x, o.y + .9, a.z), 0x60d0ff, 10, 1.8); A.sci.pop(v.set(a.x, o.y + 1.75, a.z), `${ar(a.c)} من ${ar(a.m)}`, 'i', 1.3); if (!a.ok || o.done) return;
-    o.done = 1; A.Snd.play('holeOpen', a, .9); A.P.shake = Math.max(A.P.shake, .4); const n = L.filter(x => !x.ok).length; A.toast(`شبعت بلورة ${a.n}. باقي ${ar(n)}`); A.goal(); if (n) A.sub(n === 2 ? 'شبعت الأولى... والحفرة تتنفّس.' : 'باقي وحدة. وشي تحت الأرض يدق.', 3.5); else A.after(1.6, () => { if (!A.P.dead && F().al) { clear(); F().al = null; full(); } });
+    o.done = 1; A.Snd.play('holeOpen', a, .9); A.P.shake = Math.max(A.P.shake, .4); const n = L.filter(x => !x.ok).length; A.toast(`شبعت بلورة ${a.n}. باقي ${ar(n)}`); A.goal(); if (n) A.sub(n === 2 ? 'شبعت الأولى... والحفرة تتنفّس.' : 'باقي وحدة. وشي تحت الأرض يدق.', 3.5); else if (!A.net.guest) A.after(1.6, () => { if ((A.net.on || !A.P.dead) && F().al) { clear(); F().al = null; full(); } });
   }
   function tick(dt) {
     if (!st.length) return; const t = A.S.stats.t;
     for (const o of st) { o.up = Math.min(1, o.up + dt * .8); const u = Math.max(0, o.up), a = o.a, w = a.c / a.m; o.k += (w - o.k) * Math.min(1, dt * 3); o.g.visible = u > 0; o.g.position.y = o.y - (1 - u) * 1.5; o.cr.scale.setScalar(.6 + o.k * .75); o.cr.rotation.y = t * (.15 + o.k * .8); o.s.scale.setScalar(1.1 + o.k * 1.5 + Math.sin(t * 3) * .08); o.s.material.opacity = .4 + o.k * .45; const me = Math.hypot(A.P.x - a.x, A.P.z - a.z) < o.r; o.ring.material.opacity = o.done ? .12 : (me ? .75 : .35) + Math.sin(t * 2.4) * .1; o.beam.material.opacity += ((o.done ? .75 : .13) - o.beam.material.opacity) * Math.min(1, dt * 3); if (u < 1 && u > 0 && Math.random() < dt * 20) A.puff(v.set(a.x + R(-.4, .4), o.y + .1, a.z + R(-.4, .4)), 0x5a4a38, 3, 2); }
     for (const b of bits) if (b.t > 0) { b.t -= dt * 1.5; const q = 1 - Math.max(0, b.t), o = b.o; b.s.position.lerpVectors(b.p, v.set(o.a.x, o.y + 1, o.a.z), q * q); b.s.position.y += Math.sin(q * Math.PI) * 1.1; if (b.t <= 0) { b.s.visible = false; land(o); } }
   }
-  return { setup, begin, killed, tick, on: () => !!F().al, left: () => F().al?.filter(a => !a.ok).length || 0, marks: () => (F().al || []).filter(a => !a.ok).map(a => [a.x, a.z, `بلورة ${ar(a.c)}/${ar(a.m)}`]) };
+  return { setup, begin, killed, pack, sync, fly, tick, on: () => !!F().al, left: () => F().al?.filter(a => !a.ok).length || 0, marks: () => (F().al || []).filter(a => !a.ok).map(a => [a.x, a.z, `بلورة ${ar(a.c)}/${ar(a.m)}`]) };
 };
 
 </script>
@@ -6272,35 +6278,53 @@ const pitMan = () => {
 };
 const Crater = (A, arm) => {
   const F = () => A.S.flags, ar = A.ar, COST = 950, boss = () => A.foes.find(e => e.k === 'pit' && e.st !== 'dead'), at = PIT, v = new THREE.Vector3(), R = (a, b) => a + Math.random() * (b - a);
-  const LOOT = [['shotgun', 3], ['magnum', 3], ['rifle', 3], ['axe', 1], ['tesla', 2], ['frost', 2], ['plasma', 1.2], ['hole', .8], ['ray', .5]]; const souls = Souls(A, wakeUp); let mod = {}, G = null, beam = null, roll = null, em = 0, hum = 0, n = 0;
-  function setup() { G = A.W.pitG; G.clear(); mod = {}; roll = null; em = 0; A.W.pitK = 1; beam = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x48c0ff, map: Tex.tex(Tex.canvas(64, 128, g => { const d = g.createImageData(64, 128); for (let y = 0; y < 128; y++) for (let x = 0; x < 64; x++) { const k = Math.max(0, 1 - Math.abs(x - 31.5) / (17 + (128 - y) * .11)) ** 2 * (y / 128) ** 1.3 * 255, o = (y * 64 + x) * 4; d.data[o] = d.data[o + 1] = d.data[o + 2] = k; d.data[o + 3] = 255; } g.putImageData(d, 0, 0); }), false), transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); beam.center.set(.5, 0); beam.scale.set(5, 8, 1); beam.position.set(at.x, -at.d, at.z); beam.visible = false; G.add(beam); souls.setup(); hide(); }
+  const LOOT = [['shotgun', 3], ['magnum', 3], ['rifle', 3], ['axe', 1], ['tesla', 2], ['frost', 2], ['plasma', 1.2], ['hole', .8], ['ray', .5]]; const souls = Souls(A, wakeUp, (i, x, z) => push(['k', i, Math.round(x * 10) / 10, Math.round(z * 10) / 10])); let syn = 0, rz = 0, due = 0, gb = false, mod = {}, G = null, beam = null, roll = null, em = 0, hum = 0, n = 0;
+  function setup() { G = A.W.pitG; G.clear(); mod = {}; roll = null; em = syn = rz = due = 0; A.W.pitK = 1; beam = new THREE.Sprite(new THREE.SpriteMaterial({ color: 0x48c0ff, map: Tex.tex(Tex.canvas(64, 128, g => { const d = g.createImageData(64, 128); for (let y = 0; y < 128; y++) for (let x = 0; x < 64; x++) { const k = Math.max(0, 1 - Math.abs(x - 31.5) / (17 + (128 - y) * .11)) ** 2 * (y / 128) ** 1.3 * 255, o = (y * 64 + x) * 4; d.data[o] = d.data[o + 1] = d.data[o + 2] = k; d.data[o + 3] = 255; } g.putImageData(d, 0, 0); }), false), transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); beam.center.set(.5, 0); beam.scale.set(5, 8, 1); beam.position.set(at.x, -at.d, at.z); beam.visible = false; G.add(beam); souls.setup(); hide(); }
   // وحدة على السطح، وحدة في الباص، والثالثة تتغير
-  function hide() { const f = F(), S = A.W.shards, L = S.map((_, i) => i).sort(() => Math.random() - .5); f.sp = [L.find(i => S[i].tag === 'r'), L.find(i => S[i].tag === 'b')]; for (const i of L) if (f.sp.length < 3 && !S[i].tag && f.sp.every(j => Math.hypot(A.W.shards[i].x - A.W.shards[j].x, A.W.shards[i].z - A.W.shards[j].z) > 9)) f.sp.push(i); if (A.net.on) f.sp = []; f.sg = 0; f.sf = f.w; show(); }
+  function hide() { const f = F(); if (A.net.guest) { f.sp = []; f.sg = 0; f.sf = 0; show(); return; } const S = A.W.shards, L = S.map((_, i) => i).sort(() => Math.random() - .5); f.sp = [L.find(i => S[i].tag === 'r'), L.find(i => S[i].tag === 'b')]; for (const i of L) if (f.sp.length < 3 && !S[i].tag && f.sp.every(j => Math.hypot(A.W.shards[i].x - A.W.shards[j].x, A.W.shards[i].z - A.W.shards[j].z) > 9)) f.sp.push(i); f.sg = 0; f.sf = f.w; show(); }
   const live = i => F().w >= F().sf && F().sp.includes(i), show = () => A.W.shards.forEach((s, i) => { s.g.visible = live(i); });
-  function take(i) { const f = F(), s = A.W.shards[i]; f.sp.splice(f.sp.indexOf(i), 1); f.sg++; show(); A.Snd.play('shard', null, 1); A.Snd.play('sting', null, .35); A.puff(v.set(s.x, s.y + .4, s.z), 0x60d0ff, 24, 2); const left = f.sp.length; A.sub(left === 2 ? 'قطعة زرقا... تهمس. كأنها تدوّر أخواتها.' : left ? 'الثانية. الهمس صار كلام، بس مو بلغتنا.' : 'ثلاث قطع، وكلها تسحب يدي صوب الحفرة...', 4.5); A.toast(`قطعة من الحفرة: ${ar(f.sg)} من ٣`); }
-  function wakeUp() { em = 3.4; roll = null; A.Snd.play('rumble', { x: at.x, z: at.z }, 1.6); A.Snd.play('holeOpen', null, .7); A.sub('الأرض تهتز... ابعد عن الحفرة!', 3.2); A.goal(); }
-  function rise() { const f = F(), e = A.newFoe('pit' + n++, 'pit', 0, at.x, at.z); e.mh = e.hp *= Math.min(1.8, .55 + f.w * .05); e.em = 2.2; e.cd = 3; A.Snd.play('boom', e, 1.4); A.Snd.play('sting'); A.P.shake = 1.4; A.puff(v.set(at.x, .2, at.z), 0x50c8ff, 60, 6); A.puff(v, 0x5a4630, 50, 5); const dx = A.P.x - at.x, dz = A.P.z - at.z, d = Math.hypot(dx, dz); if (d < 3.4) { A.hurt(18, { yaw: Math.atan2(dx, dz) }); A.P.vx = (d > .1 ? dx / d : 0) * 9; A.P.vz = (d > .1 ? dz / d : 1) * 9; } A.goal(); }
+  // ————— الأونلاين: الهوست يقرر، والباقين يطلبون ويعرضون
+  const push = x => { if (!A.net.on || !A.net.host) return; const f = F(); syn = 1.5; A.net.send(['cr', f.sp, f.sg, f.sf, f.pk || 0, souls.pack(), x || 0]); };
+  function msg(m) {
+    const f = F(), n = (x, a, b) => typeof x === 'number' && isFinite(x) ? Math.max(a, Math.min(b, x)) : a, x = Array.isArray(m[6]) ? m[6] : []; if (!Array.isArray(m[1])) return;
+    f.sp = m[1].slice(0, 3).filter(i => Number.isInteger(i) && A.W.shards[i]); const g = f.sg; f.sg = n(m[2], 0, 3) | 0; f.sf = n(m[3], 0, 999); f.pk = n(m[4], 0, 99) | 0; show(); souls.sync(m[5], x[0] === 's'); if (g !== f.sg) A.goal();
+    if (x[0] === 't' && A.W.shards[x[1]]) took(x[1]); if (x[0] === 'k') souls.fly(n(x[1], 0, 2) | 0, n(x[2], 0, 42), n(x[3], 0, 35)); if (x[0] === 'w') quake(); if (x[0] === 'r') { rz = 3; em = 0; burst(); } if (x[0] === 'd') fallen(x[1] === A.net.me);
+  }
+  function req(m, Q) { if (m[0] === 'cb') return feed(); const s = A.W.shards[m[1]]; if (s && !Q.dead && Math.hypot(Q.x - s.x, Q.z - s.z) < 4) pickUp(m[1]); }
+  function pickUp(i) { const f = F(); if (!live(i)) return; f.sp.splice(f.sp.indexOf(i), 1); f.sg++; push(['t', i]); took(i); }
+  function feed() { const f = F(); if (f.sg < 3 || souls.on() || em > 0 || boss()) return; f.sg = 0; souls.begin(); push(['s']); }
+  const take = i => A.net.guest ? A.net.send(['ct', i]) : pickUp(i);
+  function took(i) { const f = F(), s = A.W.shards[i]; show(); A.Snd.play('shard', null, 1); A.Snd.play('sting', null, .35); A.puff(v.set(s.x, s.y + .4, s.z), 0x60d0ff, 24, 2); const left = f.sp.length; A.sub(left === 2 ? 'قطعة زرقا... تهمس. كأنها تدوّر أخواتها.' : left ? 'الثانية. الهمس صار كلام، بس مو بلغتنا.' : 'ثلاث قطع، وكلها تسحب يدي صوب الحفرة...', 4.5); A.toast(`قطعة من الحفرة: ${ar(f.sg)} من ٣`); }
+  function wakeUp() { push(['w']); quake(); }
+  function quake() { em = 3.4; if (roll && !roll.gift) { F().p += COST; A.toast('رجعت لك نقاط الحفرة'); } roll = null; A.Snd.play('rumble', { x: at.x, z: at.z }, 1.6); A.Snd.play('holeOpen', null, .7); A.sub('الأرض تهتز... ابعد عن الحفرة!', 3.2); A.goal(); }
+  function rise() { const f = F(), e = A.newFoe('pit' + n++, 'pit', 0, at.x, at.z); e.mh = e.hp *= Math.min(1.8, .55 + f.w * .05) * [1, 1.5, 2, 2.4][A.net.n - 1]; e.sv = 1; e.em = 2.2; e.cd = 3; push(['r']); burst(); }
+  // خروجه من الحفرة عند كل لاعب، واللي واقف قريب ينضرب
+  function burst() { A.Snd.play('boom', { x: at.x, z: at.z }, 1.4); A.Snd.play('sting'); A.P.shake = 1.4; A.puff(v.set(at.x, .2, at.z), 0x50c8ff, 60, 6); A.puff(v, 0x5a4630, 50, 5); const dx = A.P.x - at.x, dz = A.P.z - at.z, d = Math.hypot(dx, dz); if (d < 3.4 && !A.P.dead) { A.hurt(18, { yaw: Math.atan2(dx, dz) }); A.P.vx = (d > .1 ? dx / d : 0) * 9; A.P.vz = (d > .1 ? dz / d : 1) * 9; } A.goal(); }
   // ————— السلاح العشوائي
   const free = sci => LOOT.filter(([t]) => !A.has(t) && A.roles.can(t) && (t !== 'ray' || A.rays.open()) && (!sci || SCI.includes(t)));
   const draw = L => { let k = Math.random() * L.reduce((a, l) => a + l[1], 0); for (const l of L) if ((k -= l[1]) <= 0) return l[0]; return L[0][0]; };
-  function spin(gift) { const f = F(); if (!gift) { if (f.p < COST) { A.Snd.play('dry'); A.sub(`الحفرة تبي ${ar(COST)} نقطة، ومعك ${ar(f.p)}.`, 2.5); return; } f.p -= COST; } let L = gift ? free(1) : free(); if (!L.length) L = free(); const dud = !gift && Math.random() < .12; roll = { t: 0, w: gift && !A.has('fang') ? 'fang' : L.length && !dud ? draw(L) : null, dud, k: 0, nx: 0, gift }; A.Snd.play('holeOpen', { x: at.x, z: at.z }, 1); A.sub(gift ? A.has('fang') ? 'والحفرة ترد لك الجميل...' : 'نابه انكسر... وطالع لك من القاع!' : 'بلعت النقاط... وشي يطلع!', 2.5); }
+  // القسم اللي ما يشيل الناب ياخذ شي يفيده
+  function other() { const f = F(), m = A.roles.me() === 'm'; f.p += 1200; if (m) { A.give('medkit', 2); A.give('ammo', 30); A.roles.meter = 100; } else { A.give('rounds', 90); A.give('parts', 5); } A.hud(); A.Snd.play('prize'); A.puff(v.set(at.x, 1, at.z), 0x60d0ff, 30, 4); A.sub(m ? 'الناب مو لقسمك. الحفرة عبّت لك الدعم، وعطتك علاج ونقاط.' : 'الناب مو لقسمك. الحفرة عطتك ذخيرة وقطع ونقاط للتطوير.', 5); }
+  function spin(gift) { const f = F(); if (gift && !A.roles.can('fang')) return other(); if (!gift) { if (f.p < COST) { A.Snd.play('dry'); A.sub(`الحفرة تبي ${ar(COST)} نقطة، ومعك ${ar(f.p)}.`, 2.5); return; } f.p -= COST; } let L = gift ? free(1) : free(); if (!L.length) L = free(); const dud = !gift && Math.random() < .12; roll = { t: 0, w: gift && !A.has('fang') ? 'fang' : L.length && !dud ? draw(L) : null, dud, k: 0, nx: 0, gift }; A.Snd.play('holeOpen', { x: at.x, z: at.z }, 1); A.sub(gift ? A.has('fang') ? 'والحفرة ترد لك الجميل...' : 'نابه انكسر... وطالع لك من القاع!' : 'بلعت النقاط... وشي يطلع!', 2.5); }
   const model = t => { let g = mod[t]; if (!g) { g = mod[t] = new THREE.Group(); const o = Opt.fuse(Mod.item(t)), b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()); o.position.sub(c); g.add(o); g.scale.setScalar(1.7 / Math.max(.2, b.getSize(new THREE.Vector3()).length())); G.add(g); } return g; };
-  function land() { const f = F(); roll.done = 1; roll.t = 0; if (roll.dud) { roll = null; const e = A.newFoe('pd' + n++, 'fast', 1, at.x, at.z); e.em = 1; f.p += COST / 2; A.Snd.play('sting'); A.sub('مو سلاح! الحفرة ضحكت عليك... ورجّعت نص نقاطك.', 3.5); return; } if (!roll.w) { roll = null; f.oc = Math.min(6, (f.oc || 0) + 1); A.give('ammo', 40); if (A.has('shotgun')) A.give('shells', 10); if (A.has('rifle')) A.give('rounds', 60); A.Snd.play('prize'); A.sub('كل الأسلحة معك. الحفرة عطتك ذخيرة وشحنة زايدة.', 3.5); return; } A.Snd.play('prize'); A.sub(`${A.name(roll.w)}! خذه قبل ينزل.`, 3); }
+  function land() { const f = F(); roll.done = 1; roll.t = 0; if (roll.dud) { roll = null; const e = A.newFoe('pd' + n++, 'fast', 1, at.x, at.z); e.em = 1; f.p += COST / 2; A.Snd.play('sting'); A.sub('مو سلاح! الحفرة ضحكت عليك... ورجّعت نص نقاطك.', 3.5); return; } if (!roll.w) { roll = null; f.oc = Math.min(6, (f.oc || 0) + 1); A.give('ammo', 40); if (A.has('shotgun')) A.give('shells', 10); if (A.has('rifle')) A.give('rounds', 60); A.Snd.play('prize'); A.sub(A.roles.can('fang') ? 'كل الأسلحة معك. الحفرة عطتك ذخيرة وشحنة زايدة.' : 'ما عندها سلاح لقسمك، فعطتك ذخيرة.', 3.5); return; } A.Snd.play('prize'); A.sub(`${A.name(roll.w)}! خذه قبل ينزل.`, 3); }
   function grab() { const t = roll.w; roll = null; if (A.has(t)) { F().p += 400; A.toast('+' + ar(400) + ' نقطة'); return; } arm(t); A.Snd.play('shard'); A.toast(A.name(t)); }
   function tick(dt) {
     const f = F(), t = A.S.stats.t, e = boss(); souls.tick(dt);
     if ((hum -= dt) <= 0) { hum = 2.6; let b = null, d = 7; f.sp.forEach(i => { const s = A.W.shards[i], q = Math.hypot(s.x - A.P.x, s.z - A.P.z); if (live(i) && q < d) { d = q; b = s; } }); if (b) A.Snd.play('shard', b, .35); }
-    if (em > 0) { em -= dt; A.P.shake = Math.max(A.P.shake, .25 + (3.4 - em) * .1); if (Math.random() < dt * 14) A.puff(v.set(at.x + R(-1.6, 1.6), -.6, at.z + R(-1.6, 1.6)), Math.random() < .5 ? 0x50c8ff : 0x5a4630, 5, 3); if (em <= 0) rise(); }
+    if (em > 0) { em -= dt; A.P.shake = Math.max(A.P.shake, .25 + (3.4 - em) * .1); if (Math.random() < dt * 14) A.puff(v.set(at.x + R(-1.6, 1.6), -.6, at.z + R(-1.6, 1.6)), Math.random() < .5 ? 0x50c8ff : 0x5a4630, 5, 3); if (em <= 0) A.net.guest ? em = 0 : rise(); }
+    if (rz > 0 && A.net.guest) { rz -= dt; if (e) { e.em = 2.2; rz = 0; } } if (A.net.guest && gb !== !!e) { gb = !!e; A.goal(); } if (due > 0 && (due -= dt) <= 0) { if (A.P.dead || roll) due = 1; else spin(1); } if (A.net.host && (syn -= dt) <= 0) push();
     const hot = em > 0 || e?.em > 0 ? 1 : roll ? .55 : e ? .2 : 0; A.W.pitK += ((1 + hot * 2.4) - A.W.pitK) * Math.min(1, dt * 4); beam.material.opacity += (hot * .6 - beam.material.opacity) * Math.min(1, dt * 5); beam.visible = beam.material.opacity > .01;
     for (const k in mod) mod[k].visible = false;
     if (roll) { roll.t += dt; const L = LOOT.filter(l => l[0] !== 'ray' || A.rays.open()); if (!roll.done) { if (roll.t > roll.nx) { roll.nx = roll.t + .07 + roll.t * roll.t * .03; roll.k++; A.Snd.play('shard', { x: at.x, z: at.z }, .25); } if (roll.t > 3) land(); }
       if (roll) { const g = model(roll.done ? roll.w : L[roll.k % L.length][0]), y = roll.done ? 1.3 - Math.max(0, roll.t - 9) * .5 : -.9 + Math.min(1, roll.t / 2.6) * 2.2; g.visible = true; g.position.set(at.x, y + Math.sin(t * 2.4) * .05, at.z); g.rotation.set(0, t * 1.6, 0); if (roll.done && roll.t > 13) { if (roll.gift) roll.t = 0; else { roll = null; g.visible = false; A.sub('نزل السلاح... راحت عليك.', 2.5); } } } }
   }
   function step(e, dt) { if (!(e.em > 0) || e.st === 'dead') return false; e.em -= dt; A.pose(e, 0); const k = Math.max(0, e.em) / (e.big ? 2.2 : 1); e.m.g.position.y -= k * (e.big ? 2.6 : 1.7); e.m.aR.rotation.x = -2.7 * k; e.m.aL.rotation.x = -2.5 * k; if (e.big && Math.random() < dt * 20) A.puff(v.set(e.x + R(-.8, .8), -.8, e.z + R(-.8, .8)), 0x50c8ff, 4, 3); return true; }
-  function killed(e) { if (e.k !== 'pit') { souls.killed(e); return; } const f = F(); f.pk = (f.pk || 0) + 1; A.P.shake = 1; A.Snd.play('shatter', e); A.puff(v.set(e.x, 1.4, e.z), 0x60d0ff, 70, 6); A.after(1.4, () => A.sub('تكسّر... والقاع لسا يلمع.', 3)); A.after(4, () => { if (!A.P.dead && A.S.part === 11) spin(1); }); hide(); f.sf = f.w + 3; show(); A.goal(); }
-  const act = () => { const f = F(); if (roll?.done) grab(); else if (f.sg >= 3) { f.sg = 0; souls.begin(); } else spin(); }, name = () => roll?.done ? 'خذ ' + A.name(roll.w) : F().sg >= 3 ? 'ارمِ القطع الثلاث' : `ارمِ ${ar(COST)} نقطة: سلاح عشوائي`, on = () => em <= 0 && !boss() && (!roll || !!roll.done);
+  function killed(e) { if (A.net.guest) return; if (e.k !== 'pit') { souls.killed(e); return; } const f = F(); f.pk = (f.pk || 0) + 1; hide(); f.sf = f.w + 3; show(); push(['d', A.net.by || 0]); fallen(!A.net.by, e); }
+  function fallen(mine, e = A.foes.find(q => q.k === 'pit') || at) { const f = F(); A.P.shake = 1; A.Snd.play('shatter', { x: e.x, z: e.z }); A.puff(v.set(e.x, 1.4, e.z), 0x60d0ff, 70, 6); if (!mine) { f.p += 1000; f.tot += 1000; A.toast(`طاح ساكن الحفرة! +${ar(1000)} نقطة`); } if (A.net.on && A.P.dead && f.br) A.net.back(20.5, 30.5); due = 4; A.after(1.4, () => A.sub('تكسّر... والقاع لسا يلمع.', 3)); A.goal(); }
+  const act = () => { const f = F(); if (roll?.done) grab(); else if (f.sg >= 3 && !souls.on()) A.net.guest ? A.net.send(['cb']) : feed(); else spin(); }, name = () => roll?.done ? 'خذ ' + A.name(roll.w) : F().sg >= 3 && !souls.on() ? 'ارمِ القطع الثلاث' : `ارمِ ${ar(COST)} نقطة: سلاح عشوائي`, on = () => em <= 0 && !boss() && (!roll || !!roll.done);
   const spots = () => [...Array.from({ length: 10 }, (_, i) => ({ x: at.x + Math.cos(i * .6283) * 2.9, y: 0, z: at.z + Math.sin(i * .6283) * 2.9, n: name, f: act, on })), ...A.W.shards.map((s, i) => ({ x: s.x, y: s.y + .3, z: s.z, n: 'خذ القطعة الزرقا', f: () => take(i), on: () => live(i), low: 1 }))];
-  return { setup, tick, step, killed, spots, wave: show, boss, busy: () => em > 0 || !!boss(), get roll() { return roll; }, spin, wakeUp, souls };
+  return { setup, msg, req, tick, step, killed, spots, wave: show, boss, busy: () => em > 0 || !!boss(), get roll() { return roll; }, spin, wakeUp, souls };
 };
 
 </script>
@@ -6348,7 +6372,7 @@ const Survive = A => {
   function tanks() { for (const t of A.W.tanks) { t.off = false; t.g.visible = true; } A.dirty(); }
   const pool = w => ['normal', 'normal', 'normal', ...(w > 1 ? ['fast'] : []), ...(w > 2 ? ['crawl', 'fast'] : []), ...(w > 3 ? ['spit'] : []), ...(w > 5 ? ['blind', 'fast'] : []), ...(w >= SANDW ? ['bury', 'bury', 'bury'] : [])], bossOf = w => w % 5 ? null : ['tank', 'alpha', 'boss'][(w / 5 - 1) % 3];
   function start(both) {
-    const f = F(); if (!f.br) return; if (A.net.on && both !== 1) { if (A.net.push()) return; if (A.net.guest) return; } if (cr.busy()) { A.sub('خلّص من ساكن الحفرة أول!', 2.5); return; } f.br = 0; f.w++; f.left = Math.min(34, 4 + f.w * 2 + A.S.diff); if (A.net.on) f.left = Math.min([34, 46, 56, 64][A.net.n - 1], Math.round(f.left * [1, 1.55, 2, 2.4][A.net.n - 1])); f.boss = bossOf(f.w); idle = 0; next = 1; A.net.wave(f.w, f.boss); if (A.panel() === 'shop') A.show(null); fxStart(f.w, f.boss); record();
+    const f = F(); if (!f.br) return; if (cr.busy() && both !== 1) { A.sub('خلّص من ساكن الحفرة أول!', 2.5); return; } if (A.net.on && both !== 1) { if (A.net.push()) return; if (A.net.guest) return; } if (cr.busy()) { A.sub('خلّص من ساكن الحفرة أول!', 2.5); return; } f.br = 0; f.w++; f.left = Math.min(34, 4 + f.w * 2 + A.S.diff); if (A.net.on) f.left = Math.min([34, 46, 56, 64][A.net.n - 1], Math.round(f.left * [1, 1.55, 2, 2.4][A.net.n - 1])); f.boss = bossOf(f.w); idle = 0; next = 1; A.net.wave(f.w, f.boss); if (A.panel() === 'shop') A.show(null); fxStart(f.w, f.boss); record();
   }
   // بداية الموجة ونهايتها عند كل لاعب
   function fxStart(w, big) { F().br = 0; cr.wave(); drops.wave(); ev.wave(w); A.roles.wave(w); if (w === SANDW) A.after(2.5, () => A.sub('ريح ورمل... وفيه شي يمشي تحت الأرض! يسمعون خطواتك.', 5)); if (w % 3 === 1 && w > 1) tanks(); A.Snd.play('siren', null, .5); A.Snd.play('sting'); A.toast('الموجة ' + ar(w)); if (big) A.sub('معهم واحد كبير!', 3); A.goal(); }
@@ -6370,7 +6394,7 @@ const Survive = A => {
     }
     t.hidden = false; t.textContent = f.br && cr.busy() ? `ساكن الحفرة · ${ar(f.p)} نقطة` : f.br ? `الموجة ${ar(f.w + 1)} بعد ${ar(Math.ceil(f.br))} ث · ${ar(f.p)} نقطة` : `موجة ${ar(f.w)} · باقي ${ar(f.left + n)} · ${ar(f.p)} نقطة`; t.className = f.br && f.br < 6 ? 'hot' : '';
   }
-  function killed(e, mine = true) { e.rev = undefined; idle = 0; if (!mine) return; const f = F(), q = A.sci.kill(e, (PTS[e.k] || (e.big ? 700 : 70)) * drops.mult()); e.rev = undefined; f.p += q; f.tot += q; idle = 0; cr.killed(e); drops.killed(e); ev.killed(e); }
+  function killed(e, mine = true) { e.rev = undefined; idle = 0; if (!mine) { cr.killed(e); return; } const f = F(), q = A.sci.kill(e, (PTS[e.k] || (e.big ? 700 : 70)) * drops.mult()); e.rev = undefined; f.p += q; f.tot += q; idle = 0; cr.killed(e); drops.killed(e); ev.killed(e); }
   function open() { A.Snd.play('paper'); A.show('shop'); draw(); }
   function draw() {
     const f = F(), S = A.S; lab(); $('shopP').textContent = ar(f.p) + ' نقطة'; $('shopW').textContent = f.w ? `خلصت الموجة ${ar(f.w)}. الجاية: ${ar(f.w + 1)}${bossOf(f.w + 1) ? '، ومعها زعيم' : ''}.` : 'جهّز نفسك للموجة الأولى.';
@@ -6383,14 +6407,14 @@ const Survive = A => {
     const f = F(), add = (img, n, d, txt, off, go) => { const b = document.createElement('button'), i = document.createElement('i'), a = document.createElement('b'), p = document.createElement('small'), s = document.createElement('span'); i.style.backgroundImage = `url(${img})`; a.textContent = n; p.textContent = d; s.textContent = txt; b.append(i, a, p, s); b.disabled = off; b.onclick = go; return b; };
     $('shopUp').hidden = !bench(); const L = LAB.filter(([t]) => A.roles.can(t)).map(([t, c, w]) => { const own = A.has(t), lock = f.w < w; return add(A.thumb(t), A.name(t), ITEMS[t].d, own ? 'معك' : lock ? 'بعد الموجة ' + ar(w) : ar(c) + ' نقطة', own || lock || f.p < c, () => { if (f.p < c || A.has(t)) return; f.p -= c; get(t); A.Snd.play('prize'); draw(); }); });
     if (A.roles.on()) { const R = A.roles, l = f.tu || 0, c = R.upCost(), mx = l >= 6; if (R.me() === 'e') L.unshift(add(A.thumb('rifle'), 'تطوير أسلحة الفريق', `ضربة كل أخوياك أقوى ١٢٪. المستوى ${ar(l)} من ${ar(6)}.`, mx ? 'وصلت الحد' : ar(c) + ' نقطة', mx || f.p < c, () => { if (R.upgrade()) draw(); })); else if (l || R.eng()) L.unshift(add(A.thumb('rifle'), 'أسلحة الفريق', 'المهندس هو اللي يطوّرها لكم.', 'المستوى ' + ar(l), true, null)); }
-    if (!A.roles.on()) L.push(add(A.thumb('fang'), A.name('fang'), A.has('fang') ? ITEMS.fang.d : 'ما ينباع. سرّه نايم في الحفرة.', A.has('fang') ? 'معك' : '؟؟؟', true, null));
+    if (A.roles.can('fang')) L.push(add(A.thumb('fang'), A.name('fang'), A.has('fang') ? ITEMS.fang.d : 'ما ينباع. سرّه نايم في الحفرة.', A.has('fang') ? 'معك' : '؟؟؟', true, null));
     if (anySci()) { const c = ocCost(), max = (f.oc || 0) >= 6; L.push(add(A.thumb(SCI.findLast(A.has)), 'شحنة زايدة', `كل أسلحة هالعالم أقوى ٢٥٪. المستوى ${ar(f.oc || 0)} من ${ar(6)}.`, max ? 'وصلت الحد' : ar(c) + ' نقطة', max || f.p < c, () => { if (f.p < c) return; f.p -= c; f.oc = (f.oc || 0) + 1; A.Snd.play('prize'); draw(); })); }
     $('shopF').replaceChildren(...L);
   }
   $('shopGo').onclick = () => { A.show(null); start(); }; $('shopX').onclick = () => A.show(null); $('shopUp').onclick = () => A.gear.open();
   const say = () => A.sub('مسكّر من برا. ما فيه إلا الصمود.', 2.5);
   return { fxStart, fxDone, PICK: [], fresh, setup, tick, killed, cr, sand, drops, ev, step: (e, dt, dist) => cr.step(e, dt) || sand.step(e, dt, dist) || A.sci.step(e, dt), open, start, picked() { }, solved() { }, code: () => 0, unsafe: () => !F().br, locked: d => { A.Snd.play('locked', d); say(); }, front: () => null, frontName: () => 'باب الساحة', frontSay: () => 'مسكّر من برا. ما فيه إلا الصمود.', boom: c => base().boom(c), map: () => ({ t: 'ساحة المستشفى', x: 0, q: 18, ox: 102, oy: 66, blocks: [[6, 2, 26, 8], [0, 8, 6, 24], [36, 2, 42, 24], [0, 24.1, 5.7, 34.5], [5.7, 27.7, 10.1, 29.2], [7.8, 29.5, 17.4, 31.9], [8.6, 11.4, 9.2, 17.7], [26.6, 22.6, 32.9, 23.2]], marks: [[15.2, 21.2, 'المتجر'], [11, 5, 'الطوارئ'], [21, 5, 'الاستقبال'], [3, 16, 'العنبر'], [39, 14, 'العيادات'], [27.6, 13.2, 'جيب الجيش'], [20.6, 16.6, 'الحفرة'], [2.8, 29.3, 'السطح'], [12.6, 30.7, 'الباص'], ...A.net.map(), ...ev.marks(), ...cr.souls.marks()] }),
-    goal: () => A.net.on && A.P.dead ? 'خويك يخلّص الموجة وترجع' : cr.busy() ? 'اهزم ساكن الحفرة' : ev.goal() ? ev.goal() : cr.souls.on() ? `اذبحهم جنب البلورات الزرقا. باقي ${ar(cr.souls.left())}` : F().br ? 'جهّز نفسك للموجة ' + ar(F().w + 1) : 'طيّح الموجة ' + ar(F().w),
+    goal: () => A.net.on && A.P.dead ? cr.busy() ? 'خويك يهزم ساكن الحفرة وترجع' : 'خويك يخلّص الموجة وترجع' : cr.busy() ? 'اهزم ساكن الحفرة' : ev.goal() ? ev.goal() : cr.souls.on() ? `اذبحهم جنب البلورات الزرقا. باقي ${ar(cr.souls.left())}` : F().br ? 'جهّز نفسك للموجة ' + ar(F().w + 1) : 'طيّح الموجة ' + ar(F().w),
     spots: () => [...cr.spots(), ...ev.spots(), { x: 15.2, y: .95, z: 21.2, n: () => F().br ? 'المتجر' : 'المتجر (بين الموجات بس)', f: () => F().br && !cr.busy() ? open() : A.sub('مو وقت التسوّق!', 2) }],
     get dead() { const f = F(), b = best(); if (A.net.on) return `وصلتوا الموجة ${ar(f.w)}. نقاطك: ${ar(f.tot)}.`; return `وصلت الموجة ${ar(f.w)} بـ ${ar(f.tot)} نقطة. ${f.pk ? 'وهزمت ساكن الحفرة! ' : ''}${f.new ? 'رقم جديد!' : `أعلى موجة لك: ${ar(b.w)}.`}`; }, best };
 };
@@ -7021,7 +7045,7 @@ const Roles = A => {
 </script>
 <script>
 // اللعب مع أخوياك (لين أربعة): جهاز الهوست (رقم ٠) يحرّك المصابين ويحسب الموجات ويوصّل رسايل الباقين لبعض. الاتصال مباشر بين الجهازين، وإذا انمنع يمر من relay.js
-const NETV = 6, MAXP = 4, NETID = 'shaqqa13-coop-';
+const NETV = 7, MAXP = 4, NETID = 'shaqqa13-coop-';
 const Net = (A, G) => {
   const $ = A.$, ar = A.ar, V = THREE.Vector3, P = A.P, KEYS = ['x', 'z', 'gy', 'eye', 'vx', 'vz', 'yaw'], ST = ['stand', 'chase', 'attack', 'dead', 'rise', 'lie', 'spit'], v = new V();
   const o = { on: false, host: false, guest: false, by: 0, sw: 0, me: 0, quiet: 0, live: false, cls: 'a' };
@@ -7157,6 +7181,7 @@ const Net = (A, G) => {
     if (t === 'dn') { Q.dead = 1; A.sub(`طاح ${nm(Q)}! ${P.dead ? '' : o.cls === 'm' ? 'وجّه عليه واستمر على «قوّم».' : [...mates.values()].some(q => q.c === 'm' && !q.dead) ? 'المعالج يقدر يقوّمه.' : [...mates.values()].some(q => q.c === 'm') ? trip() ? 'بيرجع بعد شوي.' : 'خلّصوا الموجة عشان يرجع.' : 'قرّب منه واستمر على «قوّم».'}`, 4); A.Snd.play('sting', null, .5); if (P.dead && host && !mateUp()) finish(); return; }
     if (['hl', 'rv', 'bf', 'dv', 'dz'].includes(t)) { A.roles.msg(m, Q); return; }
     if (t === 'eq') { if (host) A.L2.ev?.req(m); return; } if (t === 'ev' || t === 'ex') { if (!host && !who) A.L2.ev?.msg(m); return; }
+    if (t === 'cr') { if (!host && !who && !trip()) A.L2.cr.msg(m); return; } if (t === 'ct' || t === 'cb') { if (host && !trip()) A.L2.cr.req(m, Q); return; }
     if (t === 'go?') { rdy.add(who); if (host && rdy.has(0) && allRdy()) A.L2.start(1); else A.toast(`${nm(Q)} جاهز (${count()})`); return; }
     if (host) {
       if (t === 'rdy') { Q.dead = 0; to(who, ['tk', A.W.tanks.flatMap((c, i) => c.off ? [i] : [])]); for (const e of A.foes) if (e.nid && e.st !== 'dead') to(who, spawnMsg(e)); return; } const e = byId.get(m[1]);
@@ -7180,7 +7205,7 @@ const Net = (A, G) => {
   function foe(e, dt) {
     e.t += dt; e.hurt = Math.max(0, e.hurt - dt * 3); if (e.fall < 1) e.fall = Math.min(1, e.fall + dt * 2.6); e.kv = null; A.feel.foe(e, dt); if (e.st === 'dead') { e.rise = Math.max(0, e.rise - dt * 1.7); A.pose(e, 0); return; }
     const x = e.x, z = e.z, k = 1 - Math.exp(-dt * 11); if (Math.hypot(e.nx - x, e.nz - z) > 3) { e.x = e.nx; e.z = e.nz; } else { e.x += (e.nx - x) * k; e.z += (e.nz - z) * k; } let dy = (e.ny - e.yaw + Math.PI * 3) % (Math.PI * 2) - Math.PI; if (dy < -Math.PI) dy += Math.PI * 2; e.yaw += dy * k;
-    if (e.under) { e.m.g.visible = false; return; } e.m.g.visible = true; if (e.frz > 0) return; if (e.st === 'rise') e.rise = Math.min(1, e.rise + dt * .5); else e.rise = 1; if (e.st === 'attack' || e.st === 'spit') e.at += dt; const mv = Math.min(3, Math.hypot(e.x - x, e.z - z) / Math.max(dt, .004)); e.mvS = (e.mvS || 0) + (mv - (e.mvS || 0)) * Math.min(1, dt * 8);
+    if (e.under) { e.m.g.visible = false; return; } e.m.g.visible = true; if (e.em > 0 && A.L2.cr?.step(e, dt)) return; if (e.frz > 0) return; if (e.st === 'rise') e.rise = Math.min(1, e.rise + dt * .5); else e.rise = 1; if (e.st === 'attack' || e.st === 'spit') e.at += dt; const mv = Math.min(3, Math.hypot(e.x - x, e.z - z) / Math.max(dt, .004)); e.mvS = (e.mvS || 0) + (mv - (e.mvS || 0)) * Math.min(1, dt * 8);
     e.ph += e.mvS * dt * (e.k === 'crawl' ? 5 : 4.1); if ((e.shBob += e.mvS * dt) > .55) { e.shBob = 0; A.Snd.play(e.big ? 'step' : 'shuffle', e, e.big ? 1.6 : .6); } if ((e.groan -= dt) < 0) { e.groan = 2.5 + Math.random() * 4; A.Snd.groan(e, e.big, false); } A.pose(e, e.mvS); if (e.mv) { e.mv.t += dt; if (e.mv.k === 'leap') e.mv.y = Math.sin(Math.max(0, Math.min(1, (e.mv.t - .45) / .55)) * Math.PI) * 1.1; A.bosses.MOVES[e.mv.k].pose?.(e, e.mv); }
   }
   function tick(dt) {
