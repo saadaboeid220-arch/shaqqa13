@@ -323,6 +323,9 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
         <fieldset class="gfx"><legend>الجرافيكس</legend><label><input type="radio" name="gfx" value="0"><span>عادي</span></label><label><input type="radio" name="gfx" value="1"><span>عالي</span></label><label><input type="radio" name="gfx" value="2"><span>خارق PC</span></label></fieldset>
       <fieldset class="gfx"><legend>حجم الخط</legend><label><input type="radio" name="txt" value="0"><span>عادي</span></label><label><input type="radio" name="txt" value="1"><span>كبير</span></label><label><input type="radio" name="txt" value="2"><span>أكبر</span></label></fieldset>
         <fieldset class="gfx"><legend>الاهتزاز (الجوال ويد التحكم)</legend><label><input type="radio" name="vib1" value="1"><span>شغّال</span></label><label><input type="radio" name="vib1" value="0"><span>مطفي</span></label></fieldset>
+  <fieldset class="gfx"><legend>ألوان سينمائية</legend><label><input type="radio" name="look1" value="1"><span>شغّالة</span></label><label><input type="radio" name="look1" value="0"><span>مطفية</span></label></fieldset>
+  <fieldset class="gfx"><legend>الشاشة تتأثر بحالتك</legend><label><input type="radio" name="sfx1" value="1"><span>شغّالة</span></label><label><input type="radio" name="sfx1" value="0"><span>مطفية</span></label></fieldset>
+  <fieldset class="gfx"><legend>حركة العشب والشجر</legend><label><input type="radio" name="wind1" value="1"><span>شغّالة</span></label><label><input type="radio" name="wind1" value="0"><span>مطفية</span></label></fieldset>
   <fieldset class="gfx"><legend>ميلان الكاميرا مع الحركة</legend><label><input type="radio" name="cam1" value="0"><span>كامل</span></label><label><input type="radio" name="cam1" value="1"><span>ثابتة</span></label></fieldset>
   <fieldset class="gfx"><legend>عدّاد الفريمات</legend><label><input type="radio" name="fps1" value="0"><span>مخفي</span></label><label><input type="radio" name="fps1" value="1"><span>ظاهر</span></label></fieldset>
         <button class="back quiet">رجوع</button>
@@ -358,6 +361,9 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
   <fieldset class="gfx"><legend>الدقة إذا ثقلت اللعبة</legend><label><input type="radio" name="fixr" value="0"><span>تلقائية (تنزل عشان السلاسة)</span></label><label><input type="radio" name="fixr" value="1"><span>ثبّت الدقة</span></label></fieldset>
   <fieldset class="gfx"><legend>حجم الخط</legend><label><input type="radio" name="txt2" value="0"><span>عادي</span></label><label><input type="radio" name="txt2" value="1"><span>كبير</span></label><label><input type="radio" name="txt2" value="2"><span>أكبر</span></label></fieldset>
   <fieldset class="gfx"><legend>الاهتزاز (الجوال ويد التحكم)</legend><label><input type="radio" name="vib2" value="1"><span>شغّال</span></label><label><input type="radio" name="vib2" value="0"><span>مطفي</span></label></fieldset>
+  <fieldset class="gfx"><legend>ألوان سينمائية</legend><label><input type="radio" name="look2" value="1"><span>شغّالة</span></label><label><input type="radio" name="look2" value="0"><span>مطفية</span></label></fieldset>
+  <fieldset class="gfx"><legend>الشاشة تتأثر بحالتك</legend><label><input type="radio" name="sfx2" value="1"><span>شغّالة</span></label><label><input type="radio" name="sfx2" value="0"><span>مطفية</span></label></fieldset>
+  <fieldset class="gfx"><legend>حركة العشب والشجر</legend><label><input type="radio" name="wind2" value="1"><span>شغّالة</span></label><label><input type="radio" name="wind2" value="0"><span>مطفية</span></label></fieldset>
   <fieldset class="gfx"><legend>ميلان الكاميرا مع الحركة</legend><label><input type="radio" name="cam2" value="0"><span>كامل</span></label><label><input type="radio" name="cam2" value="1"><span>ثابتة</span></label></fieldset>
   <fieldset class="gfx"><legend>عدّاد الفريمات</legend><label><input type="radio" name="fps2" value="0"><span>مخفي</span></label><label><input type="radio" name="fps2" value="1"><span>ظاهر</span></label></fieldset>
   <label class="row">حساسية النظر<input id="sSens" type="range" min=".3" max="2.5" step=".1"></label>
@@ -817,6 +823,65 @@ const Snd = (() => {
 })();
 
 </script><script>
+// الألوان السينمائية، والشاشة اللي تتأثر بحالتك، وهوا العشب والشجر.
+// في الوضع العادي تنحسب مع رسم الأشياء نفسها بدون مرور إضافي على الشاشة، وفي العالي مع آخر خطوة.
+// كل القيم صفر = الصورة مثل ما كانت بالضبط.
+const Look = (() => {
+  const F = () => new Float32Array(4), a = F(), b = F(), c = F(), wind = F(), A = F(), B = F(), C = F(), fx = F(), SC = THREE.ShaderChunk;
+  // a: صبغة الظلال وقوة الألوان، b: صبغة النور والتباين، c: بهتان الألوان والعتمة
+  const fn = `vec3 lookC(vec3 c,vec4 a,vec4 b,vec4 k){c=max(c,0.);float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,(1.+a.w)*(1.-k.x)),0.);c*=1.+mix(a.rgb,b.rgb,smoothstep(.04,.62,l));vec3 s=min(c,1.);c=mix(c,s*s*(3.-2.*s),b.w);return c*(1.-k.y);}\n`;
+  SC.fog_pars_fragment += '\nuniform vec4 lkA,lkB,lkC;\n' + fn;
+  SC.fog_fragment += '\ngl_FragColor.rgb=lookC(gl_FragColor.rgb,lkA,lkB,lkC);\n';
+  SC.fog_pars_vertex += '\n#ifdef SWAY\nuniform vec4 lkW;\n#endif\n';
+  // ١ عشب: الجذر ثابت والطرف يميل. ٢ أوراق الشجر: حركة خفيفة
+  SC.begin_vertex += `
+#ifdef SWAY
+{vec3 q=(modelMatrix*vec4(position,1.)).xyz;float t=lkW.x,g=.55+.45*sin(t*.55+q.x*.07+q.z*.05),w=g*(.35+.65*sin(t*1.9+q.x*.45+q.z*.3))+.22*sin(t*4.7+q.x*2.1+q.z*1.7);
+#if SWAY == 1
+w*=.13*uv.y*uv.y*lkW.y;transformed+=vec3(w,-abs(w)*.25,w*.55);
+#else
+w*=.055*lkW.y;transformed+=vec3(w,.35*w*sin(q.x*3.+t),w*.6);
+#endif
+}
+#endif
+`;
+  const U = { lkA: { value: a }, lkB: { value: b }, lkC: { value: c }, lkW: { value: wind } };
+  for (const k in THREE.ShaderLib) Object.assign(THREE.ShaderLib[k].uniforms, U);
+  // [صبغة الظلال، صبغة النور، قوة الألوان، التباين]
+  const M = {
+    home: [-.1, .07, .0, .07, .05, -.1, -.1, .1], stairs: [-.14, .12, -.05, .07, .08, -.14, -.18, .1], ward: [-.2, .05, .12, -.03, .06, .05, -.2, .1],
+    wood: [-.2, .05, .12, .03, .06, -.05, -.08, .12], peak: [-.2, -.02, .2, -.02, .03, .09, -.14, .14], sand: [-.12, .01, .13, .09, .02, -.12, .03, .18], warm: [.06, -.02, -.07, .09, .04, -.11, .08, .08],
+    war: [-.2, -.02, .2, .09, .01, -.08, -.08, .14], night: [-.28, -.04, .26, -.1, .02, .16, -.22, .04], grass: [-.14, .05, .08, .09, .06, -.1, .2, .2]
+  }, cur = new Float32Array(8), to = new Float32Array(8);
+  let key = null, was = null, hurt = 0, hp0 = 100, rip = 0, sk = 0, bend = false, col = null, hi = false;
+  const mix = (p, q, k) => { for (let i = 0; i < 8; i++) to[i] = p[i] + (q[i] - p[i]) * k; };
+  function mood(W, x) {
+    const p = W.part, k = W.key; if (p === 12) { const g = Math.min(1, Math.max(0, (x - 196) / 36)); mix(M.sand, M.grass, g); mix(to, M.night, W.nt || 0); return; }
+    const m = k === 'pro' || p === 7 || p === 10 ? M.warm : k === 'd1' || p === 6 || p === 9 ? M.sand : p === 8 ? (W.cur || x > 20 ? M.ward : M.warm) : p === 11 ? M.war : p === 5 ? M.peak : p === 4 ? M.wood : p === 3 ? (W.road ? M.home : M.ward) : p === 2 ? M.stairs : M.home; mix(m, m, 0);
+  }
+  // o: opt والمرحلة والصحة ومين ماسكني
+  function tick(dt, now, o) {
+    const { opt, W, S, x, play, choke, calm } = o; if (key !== W || was !== opt.look) { key = W; was = opt.look; sk = 1; } else sk = 0; if (+opt.look) mood(W, x); else to.fill(0); const s = sk || !+opt.look ? 1 : Math.min(1, dt * 1.6); for (let i = 0; i < 8; i++) cur[i] += (to[i] - cur[i]) * s;
+    const on = +opt.sfx && S && play; if (on) { if (S.hp < hp0 - 2) hurt = Math.min(1, .45 + (hp0 - S.hp) / 45); hp0 = S.hp; } else { hurt = 0; hp0 = S ? S.hp : 100; } hurt = Math.max(0, hurt - dt * 2.2);
+    const low = on ? Math.min(1, Math.max(0, (46 - S.hp) / 40)) : 0, beat = low ? Math.pow(Math.max(0, Math.sin(now * (4 + low * 2.6))), 6) : 0, dz = on ? Math.min(1, (W.dizzy || 0) * 1.4) : 0; rip += ((on && !calm ? Math.max(choke ? 1 : 0, dz * .8, low > .7 ? (low - .7) * .8 : 0) : 0) - rip) * Math.min(1, dt * 4); if (!on) rip = 0;
+    A.set([cur[0], cur[1], cur[2], cur[6]]); B.set([cur[3], cur[4], cur[5], cur[7]]); C[0] = Math.min(.85, low * .62 + (choke && on ? .35 : 0)); C[1] = calm ? low * .05 : low * .06 + beat * low * .12; fx[0] = rip; fx[1] = calm ? 0 : hurt; fx[2] = now % 1000; fx[3] = low;
+    wind[0] = now % 1000; wind[1] = +opt.wind ? (W.gust || 1) : 0;
+  }
+  // الوضع العالي يلوّن في آخر خطوة، فنصفّر ألوان الأشياء نفسها
+  function mode(h) { hi = h; if (h) { a.fill(0); b.fill(0); c.fill(0); } else { a.set(A); b.set(B); c.set(C); } }
+  // نفس معادلة الألوان للخلفية السادة، عشان تطابق الضباب
+  const st = (e, f, v) => { const t = Math.min(1, Math.max(0, (v - e) / (f - e))); return t * t * (3 - 2 * t); };
+  function back(src) {
+    if (hi) return src; col ??= new THREE.Color(); const q = src.getRGB({}, THREE.SRGBColorSpace), v = [q.r, q.g, q.b], l = v[0] * .3 + v[1] * .59 + v[2] * .11, s = (1 + a[3]) * (1 - c[0]), k = st(.04, .62, l);
+    for (let i = 0; i < 3; i++) { let n = Math.max(0, l + (v[i] - l) * s); n *= 1 + a[i] + (b[i] - a[i]) * k; const m = Math.min(1, n); n += (m * m * (3 - 2 * m) - n) * b[3]; v[i] = Math.min(1, Math.max(0, n * (1 - c[1]))); } return col.setRGB(...v, THREE.SRGBColorSpace);
+  }
+  // تموّج الصورة في الوضع العادي: نميّل العدسة نفسها
+  function lens(cam) { if (hi || rip < .02) { if (bend) { bend = false; cam.updateProjectionMatrix(); } return; } bend = true; cam.updateProjectionMatrix(); const e = cam.projectionMatrix.elements, t = fx[2], k = rip; e[0] *= 1 + Math.sin(t * 2.3) * .035 * k; e[5] *= 1 + Math.sin(t * 1.9 + 1) * .035 * k; e[4] += Math.sin(t * 1.5) * .05 * k; e[1] += Math.sin(t * 1.2 + 2) * .05 * k; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
+  const sway = (m, k) => { m.defines = { ...m.defines, SWAY: k }; return m; };
+  return { fn, U, A, B, C, fx, tick, mode, back, lens, sway };
+})();
+
+</script><script>
 // الجرافيكس العالي: انعكاسات على الأرض المبلولة والمعادن، ظلال تلامس، توهج، وحواف أنعم
 // بكسل خربان (NaN) واحد ينتشر مع التوهج والانعكاس ويسوّد الشاشة كلها، فنوقفه من مصدره
 if (window.THREE) THREE.ShaderChunk.opaque_fragment += '\nif ( any( isnan( gl_FragColor ) ) || any( isinf( gl_FragColor ) ) ) gl_FragColor = vec4( 0., 0., 0., 1. );\n';
@@ -879,18 +944,22 @@ D=max(D,1.3);a+=c*pow(D,-1.45)*(.25+1.5*n3(p*1.6+vec3(n*.12,n*.05,0.)))*dt;}
 gl_FragColor=vec4(lc*a*sg,1.);}`, { d: T(), sm: T(), nf: N(new THREE.Vector2()), pr: N(new THREE.Vector2()), cm: N(null), lm: N(null), lp: N(new V3()), ld: N(new V3()), lc: N(new V3()), cn: N(new THREE.Vector2()), sg: N(0), n: N(0), sh: N(0) }),
       down: fs('uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 c=texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+vec2(px.x,-px.y)).rgb+texture2D(t,v+vec2(-px.x,px.y)).rgb;c=min(c*.25,vec3(12.));float m=max(c.r,max(c.g,c.b));if(th>0.)c*=max(0.,m-th)/max(m,1e-3);gl_FragColor=vec4(c,1.);}', { t: T(), px: N(new THREE.Vector2()), th: N(0) }),
       up: fs('uniform sampler2D t;uniform vec2 px;void main(){vec3 c=texture2D(t,v).rgb*4.;for(int i=0;i<8;i++){float a=float(i)*.7854;c+=texture2D(t,v+vec2(cos(a),sin(a))*px*1.6).rgb;}gl_FragColor=vec4(c/12.*.8,1.);}', { t: T(), px: N(new THREE.Vector2()) }, { blending: THREE.AdditiveBlending, transparent: true }),
-      out: fs(`uniform sampler2D t,h,a,b,vl;uniform highp sampler2D d;uniform vec2 px,nf,vp;uniform float hv,n,af,vk;
+      out: fs(`vec2 V;
+uniform sampler2D t,h,a,b,vl;uniform highp sampler2D d;uniform vec2 px,nf,vp;uniform float hv,n,af,vk;
 float Z(vec2 u){float q=texture2D(d,u).x*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-q*(nf.y-nf.x));}
 float K(float z,float f){return clamp(abs(z-f)/max(z,f)*1.5-.3,0.,1.);}
-void main(){vec3 c=texture2D(t,v).rgb;
-if(af>.02){float z=Z(v),f=(Z(vec2(.5))*2.+Z(vec2(.49,.5))+Z(vec2(.51,.5))+Z(vec2(.5,.48)))/5.,k=K(z,f)*af,w=1.;if(k>.01){for(int i=0;i<22;i++){float g=float(i)*2.4,l=sqrt((float(i)+.5)/22.)*k*.007;vec2 u=v+vec2(cos(g)*px.x/px.y,sin(g))*l;float q=Z(u)<z-.4?K(Z(u),f):1.;c+=min(texture2D(t,u).rgb,vec3(8.))*q;w+=q;}c/=w;}}
-float o=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)o+=texture2D(a,v+vec2(i,j)*px).r;c*=o/9.;
-if(vk>.5){vec3 q=vec3(0);for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)q+=texture2D(vl,v+vec2(i,j)*vp).rgb;c+=q/9.;}
-float ha=0.;if(hv>.5){vec4 q=texture2D(h,v);ha=clamp(q.a,0.,1.);c=c*(1.-clamp(q.a,0.,1.))+q.rgb;}
-c+=texture2D(b,v).rgb*(.5-.42*ha);vec2 e=v-.5;c*=(1.-dot(e,e)*.4)*1.2;gl_FragColor=vec4(c,1.);
+${Look.fn}uniform vec4 lkA,lkB,lkC,lkX;
+void main(){V=v;if(lkX.x>.01)V=(V-.5)*(1.-.03*lkX.x)+.5+vec2(sin(V.y*9.+lkX.z*2.3)+.5*sin(V.y*21.-lkX.z*3.1),sin(V.x*8.+lkX.z*1.9)+.5*sin(V.x*19.+lkX.z*2.7))*.0085*lkX.x;
+vec3 c=texture2D(t,V).rgb;if(lkX.y>.01){vec2 q=(V-.5)*.022*lkX.y;c.r=texture2D(t,V+q).r;c.b=texture2D(t,V-q).b;}
+if(af>.02){float z=Z(V),f=(Z(vec2(.5))*2.+Z(vec2(.49,.5))+Z(vec2(.51,.5))+Z(vec2(.5,.48)))/5.,k=K(z,f)*af,w=1.;if(k>.01){for(int i=0;i<22;i++){float g=float(i)*2.4,l=sqrt((float(i)+.5)/22.)*k*.007;vec2 u=V+vec2(cos(g)*px.x/px.y,sin(g))*l;float q=Z(u)<z-.4?K(Z(u),f):1.;c+=min(texture2D(t,u).rgb,vec3(8.))*q;w+=q;}c/=w;}}
+float o=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)o+=texture2D(a,V+vec2(i,j)*px).r;c*=o/9.;
+if(vk>.5){vec3 q=vec3(0);for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)q+=texture2D(vl,V+vec2(i,j)*vp).rgb;c+=q/9.;}
+float ha=0.;if(hv>.5){vec4 q=texture2D(h,V);ha=clamp(q.a,0.,1.);c=c*(1.-clamp(q.a,0.,1.))+q.rgb;}
+c+=texture2D(b,V).rgb*(.5-.42*ha);vec2 e=V-.5;c*=(1.-dot(e,e)*.4)*1.2;gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+n,vec2(12.9898,78.233)))*43758.5)-.5)*.022;}`, { t: T(), h: T(), a: T(), b: T(), vl: T(), d: T(), nf: N(new THREE.Vector2()), vp: N(new THREE.Vector2()), af: N(0), vk: N(0), px: N(new THREE.Vector2()), hv: N(0), n: N(0) }, { toneMapped: true })
+gl_FragColor.rgb=lookC(gl_FragColor.rgb,lkA,lkB,lkC);
+gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+n,vec2(12.9898,78.233)))*43758.5)-.5)*.022;}`, { t: T(), h: T(), a: T(), b: T(), vl: T(), d: T(), nf: N(new THREE.Vector2()), vp: N(new THREE.Vector2()), af: N(0), vk: N(0), px: N(new THREE.Vector2()), hv: N(0), n: N(0), lkA: N(Look.A), lkB: N(Look.B), lkC: N(Look.C), lkX: N(Look.fx) }, { toneMapped: true })
     };
   }
   function targets(w, h) {
@@ -919,7 +988,8 @@ gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+n,vec2(12.9898,78.233)))*43758.
     pl.setFromNormalAndCoplanarPoint(nn, rp).applyMatrix4(vc.matrixWorldInverse); cq.set(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant); const p = vc.projectionMatrix, m = p.elements; q.set((Math.sign(cq.x) + m[8]) / m[0], (Math.sign(cq.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14]); cq.multiplyScalar(2 / cq.dot(q)); m[2] = cq.x; m[6] = cq.y; m[10] = cq.z + 1 - .003; m[14] = cq.w; vc.projectionMatrixInverse.copy(p).invert(); return true;
   }
   function render(cam, vs, vcam, o) {
-    if (!on.hi) { o.pre?.(); R.clear(); R.render(scene, cam); if (vs) { R.clearDepth(); R.render(vs, vcam); } return; }
+    Look.mode(on.hi); Look.lens(cam);
+    if (!on.hi) { o.pre?.(); const bg = scene.background; scene.background = Look.back(bg); R.clear(); R.render(scene, cam); scene.background = bg; if (vs) { R.clearDepth(); R.render(vs, vcam); } return; }
     const s = R.getDrawingBufferSize(new THREE.Vector2()); targets(s.x, s.y); frame++; const sh = R.shadowMap, au = sh.autoUpdate; U.gRef.value = black; U.gOn.value = 0; U.gT.value = o.now % 1000; U.gWet.value += ((o.out ? 1 : 0) - U.gWet.value) * (o.dt > .04 ? 1 : .1);
     // الانعكاسات تستخدم ظلال الإطار السابق
     if (frame > 2) {
@@ -2845,7 +2915,8 @@ const TOD = [
 ].map(o => ({ ...o, top: new THREE.Color(o.top), mid: new THREE.Color(o.mid), hor: new THREE.Color(o.hor), sun: new THREE.Color(o.sun) }));
 function duskSky(scene, r, W) {
   const U = { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sun: { value: new THREE.Color() }, dir: { value: new THREE.Vector3() }, star: { value: 0 }, dust: { value: 0 } }; W.skyU = U;
-  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `uniform vec3 top, mid, hor, sun, dir; uniform float star, dust; varying vec3 vD;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 24), new THREE.ShaderMaterial({ uniforms: Object.assign(U, Look.U), side: THREE.BackSide, depthWrite: false, fog: false, vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `uniform vec4 lkA,lkB,lkC;
+${Look.fn}uniform vec3 top, mid, hor, sun, dir; uniform float star, dust; varying vec3 vD;
     float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
     void main(){ vec3 d = normalize(vD); float y = max(d.y, 0.), a = dot(d, dir); vec3 c = mix(hor, mid, smoothstep(.0, .22, y)); c = mix(c, top, smoothstep(.16, .75, y));
       float side = smoothstep(-.6, 1., a); c = mix(c, hor, (1. - smoothstep(0., .4, y)) * side * .5); c += sun * (pow(max(a, 0.), 9.) * .28 + pow(max(a, 0.), 90.) * .55);
@@ -2856,6 +2927,7 @@ function duskSky(scene, r, W) {
       gl_FragColor = vec4(mix(c, hor * (.92 - .27 * dust), dust), 1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
+      gl_FragColor.rgb = lookC(gl_FragColor.rgb, lkA, lkB, lkC);
     }` })); m.renderOrder = -9; m.frustumCulled = false; scene.add(m); W.dome = m;
   const A = new THREE.Color(), dir = U.dir.value, SKY = new THREE.Color();
   // يضبط السما والشمس والضباب، ويرجّع خليط الوقت
@@ -4412,11 +4484,11 @@ function ftree(K, M, x, y, z, k, lo) {
   if (lo) K.lod(x, z, () => draw(true), () => draw(true)); else K.lod(x, z, () => draw(false), () => draw(true));
 }
 // خامة أوراق العرعر وأطرافها المتدلية
-function leafy(mk, M) { const dabs = (g, w, h, n, f) => { for (let i = 0; i < n; i++) { const [x, y] = f(); g.strokeStyle = ['#2c3a22', '#3d4d2b', '#51613a', '#1f2a18', '#677448'][i % 5]; g.lineWidth = Tex.rnd(1.5, 3.5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Tex.rnd(-9, 9), y + Tex.rnd(2, 13)); g.stroke(); } }, t = Tex.canvas(256, 256, g => { g.fillStyle = '#2a3620'; g.fillRect(0, 0, 256, 256); dabs(g, 256, 256, 2600, () => [Tex.rnd(256), Tex.rnd(-10, 256)]); }); M.leaf = rep(mk(t, { roughness: 1, bump: 1.4, color: 0xb4c0a4 }), 3); M.leaf2 = rep(mk(t, { roughness: 1, bump: 1.4, color: 0xdcdcb4 }), 3); M.card = mk(Tex.canvas(256, 192, g => { g.clearRect(0, 0, 256, 192); dabs(g, 256, 192, 1500, () => { const a = Tex.rnd(6.283), q = Math.sqrt(Math.random()) * (.72 + .28 * Math.sin(a * 5) ** 2); return [128 + Math.cos(a) * q * 112, 84 + Math.sin(a) * q * 74]; }); }), { alphaTest: .4, side: 2, roughness: 1, color: 0xc8d0b4 }); return M; }
-const tuftM = mk => mk(Tex.canvas(128, 64, g => { g.clearRect(0, 0, 128, 64); for (let i = 0; i < 46; i++) { const x = Tex.rnd(8, 120), h = Tex.rnd(18, 60); g.strokeStyle = ['#5d6636', '#454f2a', '#79724a', '#39432a'][i % 4]; g.lineWidth = Tex.rnd(1.5, 4); g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + Tex.rnd(-5, 5), 64 - h * .6, x + Tex.rnd(-15, 15), 64 - h); g.stroke(); } }), { alphaTest: .45, side: 2, roughness: 1 });
+function leafy(mk, M) { const dabs = (g, w, h, n, f) => { for (let i = 0; i < n; i++) { const [x, y] = f(); g.strokeStyle = ['#2c3a22', '#3d4d2b', '#51613a', '#1f2a18', '#677448'][i % 5]; g.lineWidth = Tex.rnd(1.5, 3.5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Tex.rnd(-9, 9), y + Tex.rnd(2, 13)); g.stroke(); } }, t = Tex.canvas(256, 256, g => { g.fillStyle = '#2a3620'; g.fillRect(0, 0, 256, 256); dabs(g, 256, 256, 2600, () => [Tex.rnd(256), Tex.rnd(-10, 256)]); }); M.leaf = rep(mk(t, { roughness: 1, bump: 1.4, color: 0xb4c0a4 }), 3); M.leaf2 = rep(mk(t, { roughness: 1, bump: 1.4, color: 0xdcdcb4 }), 3); M.card = mk(Tex.canvas(256, 192, g => { g.clearRect(0, 0, 256, 192); dabs(g, 256, 192, 1500, () => { const a = Tex.rnd(6.283), q = Math.sqrt(Math.random()) * (.72 + .28 * Math.sin(a * 5) ** 2); return [128 + Math.cos(a) * q * 112, 84 + Math.sin(a) * q * 74]; }); }), { alphaTest: .4, side: 2, roughness: 1, color: 0xc8d0b4 }); for (const k of ['leaf', 'leaf2', 'card']) Look.sway(M[k], 2); return M; }
+const tuftM = mk => Look.sway(mk(Tex.canvas(128, 64, g => { g.clearRect(0, 0, 128, 64); for (let i = 0; i < 46; i++) { const x = Tex.rnd(8, 120), h = Tex.rnd(18, 60); g.strokeStyle = ['#5d6636', '#454f2a', '#79724a', '#39432a'][i % 4]; g.lineWidth = Tex.rnd(1.5, 4); g.beginPath(); g.moveTo(x, 64); g.quadraticCurveTo(x + Tex.rnd(-5, 5), 64 - h * .6, x + Tex.rnd(-15, 15), 64 - h); g.stroke(); } }), { alphaTest: .45, side: 2, roughness: 1 }), 1);
 const tuft = (K, m, x, y, z, k = 1) => { const a = Tex.rnd(3), q = n => () => { for (const o of [0, 1.57, .78].slice(0, n)) K.G(m, new THREE.PlaneGeometry(1 * k, .5 * k), x, y + .22 * k, z, 0, a + o); }; K.lod(x, z, q(K.low ? 2 : 3), q(1)); };
 // سرخس وأغصان طايحة وورق، ما تنرسم إلا قريب منك
-const fernM = mk => mk(Tex.canvas(64, 128, g => { g.clearRect(0, 0, 64, 128); g.strokeStyle = '#4a5a2c'; g.lineWidth = 3; g.beginPath(); g.moveTo(32, 128); g.lineTo(32, 6); g.stroke(); for (let y = 10; y < 120; y += 7) { const l = 5 + 25 * Math.sin(y / 128 * 2.7); for (const s of [-1, 1]) { g.strokeStyle = ['#5d7036', '#48592a', '#6c7a40'][y % 3]; g.lineWidth = 4.2; g.beginPath(); g.moveTo(32, y + 5); g.lineTo(32 + s * l, y - 4); g.stroke(); } } }), { alphaTest: .45, side: 2, roughness: 1 });
+const fernM = mk => Look.sway(mk(Tex.canvas(64, 128, g => { g.clearRect(0, 0, 64, 128); g.strokeStyle = '#4a5a2c'; g.lineWidth = 3; g.beginPath(); g.moveTo(32, 128); g.lineTo(32, 6); g.stroke(); for (let y = 10; y < 120; y += 7) { const l = 5 + 25 * Math.sin(y / 128 * 2.7); for (const s of [-1, 1]) { g.strokeStyle = ['#5d7036', '#48592a', '#6c7a40'][y % 3]; g.lineWidth = 4.2; g.beginPath(); g.moveTo(32, y + 5); g.lineTo(32 + s * l, y - 4); g.stroke(); } } }), { alphaTest: .45, side: 2, roughness: 1 }), 1);
 const fern = (K, m, x, y, z, k) => K.lod(x, z, () => { const a = Tex.rnd(6), n = K.low ? 5 : 8; for (let i = 0; i < n; i++) { const b = a + i / n * 6.283, g = new THREE.PlaneGeometry(.22 * k, .7 * k, 1, 3), p = g.attributes.position; for (let j = 0; j < p.count; j++) { const h = p.getY(j) / (.7 * k) + .5; p.setY(j, Math.sin(h * 1.5) * .42 * k); p.setZ(j, h * h * .5 * k); } K.G(m, g, x, y, z, 0, b); } });
 const twig = (K, M, x, y, z) => K.lod(x, z, () => { const a = Tex.rnd(6), l = Tex.rnd(.6, 1.7); K.G(M.bark, Mod.cyl(.018, l, .035, 5), x, y + .04, z, Math.PI / 2, a); for (let i = 0; i < 3; i++) K.G(M.bark, Mod.cyl(.006, .4, .014, 4), x + Math.sin(a) * l * (i - 1) * .3 + .1, y + .1, z + Math.cos(a) * l * (i - 1) * .3, 1.2, a + 1 + i * 2); });
 
@@ -6368,7 +6440,7 @@ const Trip = A => {
   function todOf() { const s = sun(), sm = TRIP.sm; return s < 32 && T().clock > TDAY ? 1 - .66 * sm(0, 32, s) : .34 + .26 * sm(40, 185, s) + .4 * sm(185, TNIGHT + 12, s); }
   // اليوم والليل: كل صباح المصابين أقوى، وترجع شوية أغراض
   function clock(dt) {
-    const t = T(), d0 = dayS, n0 = nightS; t.clock += dt; const d = day(), n = night(); if (d !== d0) { dayS = d; A.Snd.play('sting', null, .5); A.toast('اليوم ' + ar(d)); A.sub('طلع النهار، والمصابين صاروا أقوى.', 4); if (boss()) { st.fill(5 + A.net.n, t.leg + d * .3); t.pump = Math.min(100, t.pump + 40); } A.roles.done(); if (!A.net.on && !P.dead && t.ph < 2) A.saveGame(1); }
+    const t = T(), d0 = dayS, n0 = nightS; t.clock += dt; A.W.nt = Math.max(TRIP.sm(TNIGHT - 22, TNIGHT + 14, sun()), t.clock > TDAY ? 1 - TRIP.sm(0, 32, sun()) : 0); const d = day(), n = night(); if (d !== d0) { dayS = d; A.Snd.play('sting', null, .5); A.toast('اليوم ' + ar(d)); A.sub('طلع النهار، والمصابين صاروا أقوى.', 4); if (boss()) { st.fill(5 + A.net.n, t.leg + d * .3); t.pump = Math.min(100, t.pump + 40); } A.roles.done(); if (!A.net.on && !P.dead && t.ph < 2) A.saveGame(1); }
     if (n !== n0) { nightS = n; if (n) A.sub(day() % 2 ? 'غابت الشمس. بالليل يزيدون، خلكم جنب الجيب.' : 'غابت الشمس، وفيه شي كبير يتحرك بعيد. جهّزوا نفسكم!', 5); }
   }
   // أسهم على الشاشة: وين الجيب، ووين المكان الجاي
@@ -7601,7 +7673,7 @@ const $ = i => document.getElementById(i), V3 = THREE.Vector3, ar = n => Math.ro
 // القلم وغطاء الكيبورد ينحسبون «مؤشر دقيق»، فما نعتمد عليهم. وإذا تغيّر الجهاز المستخدم نبدّل على طول (setTouch)
 let touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform); const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem('apt13.' + k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem('apt13.' + k, JSON.stringify(v)); } catch { } } };
-const opt = Object.assign({ sens: 1, bright: 1.2, vol: .8, gfx: 0, fix: 0, txt: 0, fps: 0, vib: 1, cam: 0 }, store.get('opt'));
+const opt = Object.assign({ sens: 1, bright: 1.2, vol: .8, gfx: 0, fix: 0, txt: 0, fps: 0, vib: 1, cam: 0, look: 1, sfx: 1, wind: 1 }, store.get('opt'));
 if (touch) document.documentElement.classList.add('istouch');
 
 let net = null, roles = null, flow1 = null, flows = [], renderer, scene, cam, W, vmScene, vm = {}, flash, muzzle, vmLight, thumbs = {}, S = null, mode = 'title', panel = 'title', hotSave = null;
@@ -8174,7 +8246,7 @@ function bakeShadows() {
   castFoes(false); W.refreshShadows(); flash.shadow.autoUpdate = flash.shadow.needsUpdate = false; renderer.render(scene, shCam); flash.shadow.autoUpdate = a; flash.shadow.needsUpdate = n; castFoes(true); back();
 }
 function draw(dt, now) {
-  visuals(dt, now); renderer.toneMappingExposure = opt.bright * 1.05; const gun = S && mode !== 'title' && !W.road; if (gun) { vm.cam.aspect = cam.aspect; vm.cam.fov = innerWidth < innerHeight ? 74 : 55; vm.cam.updateProjectionMatrix(); }
+  visuals(dt, now); Look.tick(dt, now, { opt, W, S, x: cam.position.x, play: mode !== 'title', choke: !!P.grab, calm }); renderer.toneMappingExposure = opt.bright * 1.05; const gun = S && mode !== 'title' && !W.road; if (gun) { vm.cam.aspect = cam.aspect; vm.cam.fov = innerWidth < innerHeight ? 74 : 55; vm.cam.updateProjectionMatrix(); }
   if (touch && Gfx.lv < 2) { flash.shadow.autoUpdate = false; if (frames % 2 === 0) flash.shadow.needsUpdate = true; } else flash.shadow.autoUpdate = true;
   { const r = Occ.r ? 1e9 : touch && !Gfx.hi ? 10 : Gfx.lv > 1 ? 22 : 15; Occ.crowd(foes, cam, r); if (W.part === 9) Occ.crowd(Object.values(W.men).filter(h => h.g.visible && !h.way), cam, r + 4); }
   Occ.before(cam, movers(), W.road ? (Gfx.hi && !touch ? 60 : 32) : touch && !Gfx.hi ? 11 : Gfx.lv > 1 ? 24 : 16, cine); if (W.part === 4 && !W.road && !cine) Occ.specks(cam, [...foes.map(e => e.m.g), ...picks.map(p => p.g)], W.fog || .045, touch ? .005 : .0025);
@@ -8228,7 +8300,7 @@ padc = Pad({
   role: () => roles.label(), act: { second: () => roles.second(), phone: () => tel.open(), use, reload, bag, torch, cycle, heal: quickHeal, turn: () => { if (!P.turn) P.turn = Math.PI; } }, mini: { press: s => pressMini(s), release: () => releaseMini(), skip: () => skipCine() },
   gone: was => { if (was && mode === 'play') { show('pause'); toast('انفصلت يد التحكم'); } },
   changed: () => { $('prompt').querySelector('kbd').textContent = padc.on ? padc.nm('a') : 'E'; $('touch').hidden = !touch || mode !== 'play' || padc.on; if (padc.on && document.pointerLockElement) { wasLocked = false; document.exitPointerLock(); } drawKeys(); }
-}); const feelSet = () => { padc.still = calm || !+opt.vib; for (const [n, k] of [['vib1', 'vib'], ['vib2', 'vib'], ['cam1', 'cam'], ['cam2', 'cam']]) for (const e of document.querySelectorAll(`[name=${n}]`)) { e.checked = +e.value === +opt[k]; e.onchange = () => { opt[k] = +e.value; store.set('opt', opt); feelSet(); if (k === 'vib' && opt.vib) try { navigator.vibrate?.(40); } catch { } }; } }; feelSet();
+}); const feelSet = () => { padc.still = calm || !+opt.vib; for (const [n, k] of [['vib1', 'vib'], ['vib2', 'vib'], ['cam1', 'cam'], ['cam2', 'cam'], ['look1', 'look'], ['look2', 'look'], ['sfx1', 'sfx'], ['sfx2', 'sfx'], ['wind1', 'wind'], ['wind2', 'wind']]) for (const e of document.querySelectorAll(`[name=${n}]`)) { e.checked = +e.value === +opt[k]; e.onchange = () => { opt[k] = +e.value; store.set('opt', opt); feelSet(); if (k === 'vib' && opt.vib) try { navigator.vibrate?.(40); } catch { } }; } }; feelSet();
 // ملء الشاشة
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
 // الآيفون ما يسمح للصفحات بملء الشاشة، فنعرض الطرق اللي تشتغل عليه
