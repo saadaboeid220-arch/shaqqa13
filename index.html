@@ -249,6 +249,8 @@ html,body,.screen,button,a,label,fieldset{touch-action:manipulation}input[type=r
 html:not(.istouch) .adsF{display:none}
 #nA i{background:#8fa0ae}#nH i{background:#a3a86a}#nM i{background:#8fc84a}#needs p[hidden]{display:none}
 #gas{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .8s;background:radial-gradient(ellipse at center,rgba(120,170,30,.1) 30%,rgba(70,110,10,.55))}#gas.on{opacity:1}
+#nums .v{color:#c77bff;font-size:calc(58px*var(--z));direction:ltr;unicode-bidi:isolate;text-shadow:0 0 14px #8a2be2,0 0 3px #1a0030,0 3px 6px #000}#nums .v.s{font-size:calc(26px*var(--z));direction:rtl;color:#e2bcff}
+#detail button:disabled{opacity:.55}
 
 </style>
 </head>
@@ -787,6 +789,8 @@ const Snd = (() => {
     // حجر يحتك وهو يلف
     stone: o => { burst(o, 'bandpass', 420, 260, .42, .9, 0, 2); burst(o, 'lowpass', 300, 120, .4, .6); clack(o, .4, 700, .4, .05); },
     gib: o => { burst(o, 'lowpass', 900, 90, .22, 1.3); burst(o, 'bandpass', R(500, 700), 180, .3, .8); for (let i = 0; i < 4; i++) burst(o, 'bandpass', R(250, 900), R(120, 300), .07, .5, .08 + i * R(.05, .09)); tone(o, 'sine', 95, 38, .2, .5); },
+    skull: o => { burst(o, 'highpass', 2600, 1500, .035, 1.5); burst(o, 'bandpass', 1900, 700, .06, 1.6, .008, 2); burst(o, 'lowpass', 1500, 70, .3, 2.1, .012); tone(o, 'sine', 170, 34, .24, 1.1); for (const [t, f] of [[.03, 2300], [.055, 1700], [.09, 2700]]) burst(o, 'bandpass', f, f * .6, .022, .7, t, 6); for (let i = 0; i < 7; i++) burst(o, 'bandpass', R(300, 1200), R(110, 260), R(.05, .11), R(.45, .8), .1 + i * R(.04, .075), 1.6); },
+    streak: o => { burst(o, 'lowpass', 900, 60, .3, .9); tone(o, 'sawtooth', 110, 55, .3, .16); [392, 587, 784, 1175].forEach((f, i) => { tone(o, 'triangle', f, f, .34, .2, .04 + i * .055); tone(o, 'sine', f * 2, f * 2.01, .3, .07, .04 + i * .055); }); burst(o, 'highpass', 5200, 8200, .5, .12, .2); },
     slide: o => { burst(o, 'bandpass', 1500, 900, .34, .5, 0, .7); burst(o, 'highpass', 3200, 2400, .3, .22); },
     skid: o => { tone(o, 'sawtooth', 980, 860, .26, .05); burst(o, 'bandpass', 1100, 900, .26, .35, 0, 4); },
     thud: o => { burst(o, 'lowpass', 420, 90, .1, .9); burst(o, 'bandpass', 380, 160, .08, .35, .03); },
@@ -4814,7 +4818,7 @@ const Gore = A => {
     }
     o.visible = false; (e.cut ??= []).push(j); stump(e, j); return at;
   }
-  function popHead(e, dir) { const p = sever(e, 'head', dir, 0, false); if (p) { chunks(p, 26, 2.3, dir, 1.05); A.Snd.play('gib', e, .8); } }
+  function popHead(e, dir) { const p = sever(e, 'head', dir, 0, false); if (p) { chunks(p, 32, 2.6, dir, 1.1); A.Snd.play('skull', e, .8); } }
   function explode(e, dir) { Occ.near(e, 1);
     e.m.g.updateMatrixWorld(true); const c = e.m.spine.localToWorld(new V(0, .2, 0)); for (const j of ['head', 'aR', 'aL', 'lR', 'lL']) { const d = new V(R(-1, 1), .3, R(-1, 1)).normalize(); if (dir) d.addScaledVector(dir, .6); sever(e, j, d, R(1.6, 3.4)); }
     chunks(c, 62, 3.3, dir && dir.clone().multiplyScalar(.6), 1.7); e.m.body.visible = false; e.gone = 1; A.pool(e.x, e.z, 2.3); A.Snd.play('gib', e, 1.5); const d = Math.hypot(e.x - A.P.x, e.z - A.P.z); if (d < 4) A.P.shake = Math.max(A.P.shake, .5);
@@ -5397,7 +5401,7 @@ const Sci = A => {
   const H = { g: new THREE.Group(), st: 0, t: 0, d: new V(), c: 0 }; { H.core = new THREE.Mesh(new THREE.SphereGeometry(.24, 28, 20), new THREE.MeshBasicMaterial({ color: 0, fog: false })); H.rim = new THREE.Mesh(new THREE.SphereGeometry(.3, 24, 18), add(0x7a2cff, { opacity: .4, side: 1 })); H.disc = new THREE.Group(); for (const [r, w, c, o] of [[.42, .05, 0xff7a20, .8], [.56, .06, 0xff4a90, .5], [.74, .07, 0x7a3cff, .38]]) { const q = new THREE.Mesh(new THREE.TorusGeometry(r, w, 8, 48), add(c, { opacity: o })); q.scale.z = .3; H.disc.add(q); for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(ballG, add(0xffe0c0, { opacity: o })); s.scale.setScalar(.035); s.position.set(Math.cos(i * 2.1 + r * 9) * r, Math.sin(i * 2.1 + r * 9) * r, 0); H.disc.add(s); } } H.disc.rotation.x = 1.3; H.wave = new THREE.Mesh(ballG, add(0xb070ff)); H.wave.visible = false; H.g.add(H.core, H.rim, H.disc); H.g.visible = false; A.scene.add(H.g, H.wave); H.wt = 0; }
   // ————— الأرقام
   const pool = Array.from({ length: 26 }, () => { const b = document.createElement('b'); b.hidden = true; box.append(b); return { b, p: new V(), t: 0 }; }), combo = document.getElementById('combo'); let ni = 0, cn = 0, ct = 0;
-  function pop(p, txt, c, l) { const o = pool[ni++ % pool.length]; if (o.e) { o.e.nm = null; o.e = null; } o.p.copy(p); o.p.x += R(-.14, .14); o.l = l; o.t = l; o.b.className = c; o.b.textContent = txt; o.b.hidden = false; return o; }
+  function pop(p, txt, c, l) { const o = pool[ni++ % pool.length]; if (o.e) { o.e.nm = null; o.e = null; } o.p.copy(p); o.p.x += R(-.14, .14); o.l = l; o.t = l; o.b.className = c; o.dy = 0; o.top = c[0] === 'v' ? combo.offsetTop + 66 : 46; o.b.textContent = txt; o.b.hidden = false; return o; }
   function num(e, dmg, part, pt) {
     e.hd = part === 'head' ? 1 : 0; if (dmg < 1) return; let o = e.nm; if (o && o.l - o.t < .16) { o.v += dmg; if (e.hd) o.b.className = 'h'; } else { o = pop(pt || a3.set(e.x, 1.4, e.z), '', e.hd ? 'h' : e.frz > 0 ? 'i' : '', .75); o.v = dmg; o.e = e; e.nm = o; } o.b.textContent = A.ar(Math.round(o.v));
   }
@@ -5405,8 +5409,10 @@ const Sci = A => {
   // ترجع النقاط بعد السلسلة، وتطلّعها فوق راسه
   function kill(e, q) {
     cn++; ct = 4.5; q = Math.round(q * mult() * (e.hd ? 1.5 : 1) / 5) * 5; const y = e.k === 'crawl' ? .8 : e.big ? 2.3 : 1.85; pop(a3.set(e.x, y, e.z), '+' + A.ar(q), e.big ? 'k g' : 'k', 1.5); if (e.frz > 0) pop(a3.set(e.x, y + .3, e.z), 'تكسّر!', 'i', 1.1); else if (e.hd) pop(a3.set(e.x, y + .3, e.z), 'راس!', 'h', 1.1);
-    if (e.frz > 0) { e.frz = 0; A.puff(new V(e.x, 1.2, e.z), 0xd8f6ff, 40, 4.5); A.puff(new V(e.x, .6, e.z), 0x80c8ff, 24, 3.5); A.Snd.play('shatter', e); } if (RANK[cn]) { combo.dataset.r = RANK[cn]; A.Snd.play('ok', null, .7); } return q;
+    if (e.frz > 0) { e.frz = 0; A.puff(new V(e.x, 1.2, e.z), 0xd8f6ff, 40, 4.5); A.puff(new V(e.x, .6, e.z), 0x80c8ff, 24, 3.5); A.Snd.play('shatter', e); } if (RANK[cn]) { combo.dataset.r = RANK[cn]; A.Snd.play('ok', null, .7); } if (cn % 4 === 0) { const g = 200 + 200 * Math.min(4, cn / 4); streak(e, '+' + A.ar(g)); q += g; } return q;
   }
+  // كل أربع ورا بعض: رقم بنفسجي كبير
+  function streak(e, txt, sub) { const y = e.k === 'crawl' ? 1.3 : e.big ? 2.9 : 2.35; pop(a3.set(e.x, A.W.ground(e.x, e.z) + y, e.z), txt, 'v', 2.1); if (sub) pop(a3.set(e.x, A.W.ground(e.x, e.z) + y - .02, e.z), sub, 'v s', 2.1).dy = 48; A.Snd.play('streak'); A.puff(new V(e.x, A.W.ground(e.x, e.z) + 1.3, e.z), 0xb060ff, 30, 3.6); }
   // ————— الإطلاق
   function targets(p, r, not) { return A.foes.filter(e => e.st !== 'dead' && !not?.has(e) && e.m.g.visible && Math.hypot(e.x - p.x, e.z - p.z) < r); }
   const chest = (e, o) => o.set(e.x, e.k === 'crawl' || e.st === 'lie' ? .4 : e.big ? 1.5 : 1.2, e.z);
@@ -5449,7 +5455,7 @@ const Sci = A => {
     }
     if (H.wt > 0) { H.wt -= dt * 2.6; H.wave.visible = H.wt > 0; H.wave.scale.setScalar(.3 + (1 - H.wt) * 3.4); H.wave.material.opacity = Math.max(0, H.wt) * .5; }
     // إسقاط الأرقام على الشاشة
-    const c = A.cam, v = A.$('view'), W = v.clientWidth, Hh = v.clientHeight; for (const o of pool) if (o.t > 0) { o.t -= dt; if (o.t <= 0) { o.b.hidden = true; if (o.e) { if (o.e.nm === o) o.e.nm = null; o.e = null; } continue; } const k = 1 - o.t / o.l; a1.copy(o.p); a1.y += .1 + k * .45; a1.project(c); const on = a1.z < 1 && Math.abs(a1.x) < 1.05; o.b.style.opacity = on ? Math.min(1, o.t / o.l * 2.6) : 0; if (on) o.b.style.transform = `translate(${((a1.x + 1) / 2 * W).toFixed(1)}px,${Math.max(46, (1 - a1.y) / 2 * Hh).toFixed(1)}px) translate(-50%,-50%) scale(${(1 + Math.max(0, .12 - k) * 5).toFixed(2)})`; }
+    const c = A.cam, v = A.$('view'), W = v.clientWidth, Hh = v.clientHeight; for (const o of pool) if (o.t > 0) { o.t -= dt; if (o.t <= 0) { o.b.hidden = true; if (o.e) { if (o.e.nm === o) o.e.nm = null; o.e = null; } continue; } const k = 1 - o.t / o.l; a1.copy(o.p); a1.y += .1 + k * .45; a1.project(c); const on = a1.z < 1 && Math.abs(a1.x) < 1.05; o.b.style.opacity = on ? Math.min(1, o.t / o.l * 2.6) : 0; if (on) o.b.style.transform = `translate(${((a1.x + 1) / 2 * W).toFixed(1)}px,${(Math.max(o.top, (1 - a1.y) / 2 * Hh) + o.dy).toFixed(1)}px) translate(-50%,-50%) scale(${(1 + Math.max(0, .12 - k) * 5).toFixed(2)})`; }
     if (ct > 0) { ct -= dt; if (ct <= 0) { cn = 0; combo.dataset.r = ''; } } const on = cn > 1; if (combo.hidden === on) combo.hidden = !on; if (on) { const t = `${combo.dataset.r || ''} ${mult() > 1 ? `×${A.ar(mult())} · ` : ''}سلسلة ${A.ar(cn)}`; if (combo.firstChild.textContent !== t) combo.firstChild.textContent = t; combo.lastChild.style.transform = `scaleX(${Math.max(0, ct / 4.5).toFixed(3)})`; }
   }
   function clear() { for (const o of pool) { o.t = 0; o.b.hidden = true; o.e = null; } for (const o of bolts) { o.t = 0; o.m.visible = false; } for (const b of balls) { b.l = 0; b.g.visible = false; } for (const o of ices) { o.e = null; o.g.visible = false; } jet.visible = false; jt = 0; H.st = H.wt = 0; H.g.visible = H.wave.visible = false; cn = ct = 0; combo.hidden = true; combo.dataset.r = ''; ch = {}; document.documentElement.classList.remove('sci'); }
@@ -5461,7 +5467,7 @@ const Sci = A => {
     if (w === 'ray') A.rays.beam(tip, end); else if (w === 'tesla') { bolt(tip, end, 1.2); A.puff(end, SCOL.tesla, 8, 2); } else if (w === 'plasma') { const b = balls[pi++ % balls.length]; b.g.position.copy(tip); b.o = o.clone().addScaledVector(d, .3); b.d.copy(d); b.off = tip.clone().sub(b.o); b.l = 1.6; b.m = 1; b.g.lookAt(a1.copy(tip).add(d)); b.g.visible = true; }
     else if (w === 'frost') { for (let i = 1; i < 5; i++) A.puff(a1.copy(tip).addScaledVector(d, i * Math.min(1.4, t / 4)), 0xc8f0ff, 2, .9); } else if (w === 'hole' && !H.st) { H.m = 1; H.o = o.clone(); H.g.position.copy(tip); H.d.copy(d); H.st = 1; H.t = .95; H.g.visible = true; H.g.scale.setScalar(.35); }
   }
-  return { fire, ghost, freeze, tick, clear, num, pop, kill, step, hold: () => hold = .45 };
+  return { fire, ghost, freeze, tick, clear, num, pop, kill, streak, step, hold: () => hold = .45 };
 };
 
 </script><script>
@@ -6282,7 +6288,7 @@ const Stash = (A, X) => {
   function tick(dt) { hunger(dt); full += dt; if (full > .3) { full = 0; const R = A.touch ? 15 : 34; for (const m of mesh) if (m) m.visible = Math.abs(m.position.x - P.x) + Math.abs(m.position.z - P.z) < R * 1.3; } for (const o of tr) { o.t -= dt; o.m.visible = o.t > 0; if (o.t > 0) o.m.material.opacity = o.t / .13; } }
   const state = () => ['tl', T().loot, box()];
   function msg(m) { const t = T(); if (m[0] === 'tg') { const q = okQ(m[2]); if (m[1] === X.me() && q) { grant(q); draw(); } return; } if (!Array.isArray(m[1]) || !Array.isArray(m[2])) return; t.loot = m[1].slice(0, 64).map(o => { const q = Array.isArray(o) && okQ(o.slice(1, 5)); return q ? [num(o[0], -1, 199), ...q, num(o[5], 0, TX), o[6] === null ? null : num(o[6], -5, 40), num(o[7], 0, TZ)] : null; }).filter(Boolean); t.box = m[2].slice(0, CAP).map(okQ).filter(Boolean); see(); }
-  return { mend, fill, crate, drop, take, put, get, burn, open, draw, wear, trace, color, info, eat, need, setup, tick, state, msg, see, spots: POOL, armor, bars, pick: pickW, weapon, thing, wants, lean, grant, get ver() { return ver; }, quality };
+  return { mend, fill, crate, okQ, pack, drop, take, put, get, burn, open, draw, wear, trace, color, info, eat, need, setup, tick, state, msg, see, spots: POOL, armor, bars, pick: pickW, weapon, thing, wants, lean, grant, get ver() { return ver; }, quality };
 };
 // أشكال الأكل والموية والعدة
 Mod.special((build, { M, add, box, cyl, m }) => {
@@ -6666,11 +6672,13 @@ const Trip = A => {
   // ————— الهوست هو اللي يقرر، والباقين يطلبون
   function ask(k, i) { if (boss()) act(k, i, me()); else A.net.send(['tq', k, i]); }
   function pos(s) { if (s === me()) return P; return A.net.mates.get(s); }
-  let lack = 0; // وش ناقص اللي فتح الصندوق
+  const prizeT = {}; let lack = 0; // وش ناقص اللي فتح الصندوق
   function act(k, i, s) {
     if (k === 'find' || k === 'trunk') { lack = Array.isArray(i) ? num(i[1], 0, 7) | 0 : 0; i = num(Array.isArray(i) ? i[0] : i, 0, 999) | 0; }
     const t = T(), p = pos(s); if (!p) return; if (k === 'put') return st.put(i, s); if (t.ph > 2) return; const near = (x, z, r) => Math.hypot(p.x - x, p.z - z) < r;
     if (k === 'door' || k === 'find') { hm.act(k, i, p, s); return; }
+    if (k === 'toss') { const q = Array.isArray(i) && st.okQ(i.slice(0, 4)), x = num(i?.[4], 0, TX), z = num(i?.[5], 0, TZ); if (q && !p.dead && Math.hypot(p.x - x, p.z - z) < 18) A.after(A.toss.FLY, () => st.drop(q, x, z)); return; }
+    if (k === 'chain') { const n = A.S.stats.t; if (p.dead || n - (prizeT[s] ?? -9) < 1.5 || !Array.isArray(i)) return; prizeT[s] = n; const x = num(i[0], 0, TX), z = num(i[1], 0, TZ); if (Math.hypot(p.x - x, p.z - z) > 60) return; const g = st.pick({ ammo: 40, shells: 20, rounds: 18, mags: 12, slugs: 5 }); st.drop([g, { ammo: 12, shells: 5, rounds: 22, mags: 4, slugs: 3 }[g], 0, 0], x, z); if (Math.random() < .35) st.drop([st.pick({ bandage: 5, medkit: 1, scrap: 2 }), 1, 0, 0], x, z); return; }
     if (k === 'dng') { dg.act(i, p); return; }
     if (k === 'supply' || k === 'vault') { cl.act(k, p); return; }
     if (k === 'take') { const o = t.it[i]; if (!o || o[4] || p.dead || mine(s).length > 1 || !near(o[1], o[3], 4)) return; o[4] = 1; o[5] = s; }
@@ -6776,7 +6784,7 @@ const Trip = A => {
   function nextLeg() { const t = T(), l = t.leg + 1; for (const o of t.it) o[4] = 3; Object.assign(t, items(l, t.stop), { ph: 0, hold: HOLD, pk: [0, 0, 0, 0, 0, 0] }); st.crate(l, c.x, c.z); st.fill(4, l); grace = 12; was.leg = -1; was.n = 0; was.ph = 0; was.it = t.it.map(() => ''); kit(); sendT = 0; A.net.send(state()); see(); hail(); if (!A.net.on) A.after(1, () => A.saveGame(1)); }
   const hail = () => { A.goal(); A.Snd.play('honk'); A.Snd.play('prize'); A.sub(`وصلت الموارد! تركوا لكم أسلحة حول الجيب. باقي ${ar(3 - T().leg)} ${T().leg > 1 ? 'محطة' : 'محطات'}.`, 6); };
   function setup() {
-    A.net.reset(); const W = A.W, t = T(), J = W.jeep; c = { x: t.j[0], z: t.j[1], yaw: t.j[2], md: t.j[2], v: 0, st: 0, y: 0, p: 0, r: 0, gas: 0 }; was = null; sendT = jpT = 0; spawnT = 3; grace = 14; crash = heat = gt = fl = deadT = tipT = wonT = uiT = 0; hot = bigged = false; P.ride = 0; lastYaw = c.yaw; t.seat = [-1, -1, -1, -1]; for (const o of t.it) if (o[4] === 1) { o[4] = 0; o[1] = r2(P.x); o[3] = r2(P.z); o[2] = r2(W.ground(P.x, P.z)); }
+    A.net.reset(); A.toss.clear(); for (const k in prizeT) delete prizeT[k]; const W = A.W, t = T(), J = W.jeep; c = { x: t.j[0], z: t.j[1], yaw: t.j[2], md: t.j[2], v: 0, st: 0, y: 0, p: 0, r: 0, gas: 0 }; was = null; sendT = jpT = 0; spawnT = 3; grace = 14; crash = heat = gt = fl = deadT = tipT = wonT = uiT = 0; hot = bigged = false; P.ride = 0; lastYaw = c.yaw; t.seat = [-1, -1, -1, -1]; for (const o of t.it) if (o[4] === 1) { o[4] = 0; o[1] = r2(P.x); o[3] = r2(P.z); o[2] = r2(W.ground(P.x, P.z)); }
     if (!(t.mv >= 4)) { // الخندق انتقل: العتاد واللوت اللي كان فيه ينتقل معه
       for (const o of t.it) if (o[0] === 'ammo' && !o[4]) [o[1], o[2], o[3]] = TSPOT[2].at.find(p => !t.it.some(i => i !== o && i[1] === p[0] && i[3] === p[2])); for (const o of t.loot) if (LPOS[o[0]]?.[3] === 2) { const p = LPOS[o[0]]; o[5] = p[0]; o[6] = p[1] ?? null; o[7] = p[2]; }
       if (c.x > 110 && c.x < 192 && c.z > 118) { c.x = 104; c.z = 108; } if (P.x > 110 && P.x < 192 && P.z > 118) { P.x = 104; P.z = 111; } }
@@ -6789,7 +6797,7 @@ const Trip = A => {
   let arms = null; function hands(J) { arms = new THREE.Group(); const sk = new THREE.MeshStandardMaterial({ color: 0xb08060, roughness: .8 }), sl = new THREE.MeshStandardMaterial({ color: 0x2c3a44, roughness: .9 }); for (const q of [-1, 1]) { const a = q < 0 ? .25 : -.25, h = new THREE.Group(); h.position.set(q * .165 * Math.cos(a), .165 * Math.sin(Math.abs(a)), .012); const p = new THREE.Mesh(new THREE.SphereGeometry(.036, 12, 10), sk); p.scale.set(.95, 1.15, .85); h.add(p); for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.CapsuleGeometry(.0095, .03, 4, 8), sk); f.position.set(-q * .012, -.03 + i * .02, -.024); f.rotation.z = Math.PI / 2; h.add(f); } const th = new THREE.Mesh(new THREE.CapsuleGeometry(.01, .035, 4, 8), sk); th.position.set(-q * .02, .03, .018); th.rotation.z = q * .9; h.add(th); const d = new V(q * .1, -.42, .33), L = d.length(), s = new THREE.Mesh(new THREE.CylinderGeometry(.032, .05, L, 12), sl); s.position.copy(d).multiplyScalar(.56).add(v.set(0, -.01, .02)); s.quaternion.setFromUnitVectors(new V(0, -1, 0), d.clone().normalize()); h.add(s); arms.add(h); } J.st.add(arms); arms.visible = false; }
   const IT = Array.from({ length: 10 }, () => ({ x: 0, y: 0, z: 0, i: 0, k: 'fuel', n() { return mine().length > 1 ? 'يدينك مليانة' : 'شيل: ' + TRES[this.k]; }, on() { return T().it[this.i]?.[4] === 0 && !P.ride; }, f() { if (mine().length > 1) A.sub('يدينك مليانة. حمّل اللي معك في الجيب أول.', 2.5); else ask('take', this.i); } }));
   function tick(dt) {
-    const t = T(), W = A.W, me0 = me(); A.sci.tick(dt); A.roles.tick(dt); if (W.sh) { W.sh = 0; A.dirty(); } crash -= dt; tipT -= dt;
+    const t = T(), W = A.W, me0 = me(); A.sci.tick(dt); A.toss.tick(dt); A.roles.tick(dt); if (W.sh) { W.sh = 0; A.dirty(); } crash -= dt; tipT -= dt;
     if (P.ride !== 1) coast(dt); const by = seatOf(me0) >= 0; if (P.ride !== 1 || !by) lastYaw0 = c.yaw; if (P.dead && by && boss()) lose(me0, P); place(dt); if (by) sit(); lastYaw = c.yaw;
     clock(dt); st.tick(dt);
     if (boss()) {
@@ -6830,7 +6838,7 @@ const Trip = A => {
   const PICK = [];
   const goal = () => { const t = T(); if (A.net.on && P.dead) return 'انتظر خويك يقوّمك'; if (t.ph === 3) return 'خلصت الرحلة'; const q = ck.goal() || th.goal() || ev.goal() || cl.goal(); if (q) return q; if (t.ph === 2) return 'اصمد في الموقف لين يوصلون'; if (t.ph === 1) return `وصّل الجيب لموقف ${ar(t.stop + 1)} في ${TSTOPS[t.stop][2]}`; if (mine().length) return 'حمّل اللي معك في الجيب'; if (any('bat')) return 'لقّ بطارية الجيب في بيوت القرية'; return 'اجمع: ' + Object.keys(TRES).map(k => [k, t.it.filter(o => o[0] === k && o[4] !== 2).length]).filter(q => q[1]).map(([k, n]) => TRES[k] + (n > 1 ? ' ×' + ar(n) : '')).join('، '); };
   return {
-    PICK, fresh, setup, tick, ride, sit, gun, hop, rideTarget, msg, carry, legs, beam, ui, goal, start() { }, fxStart() { }, fxDone() { }, picked() { }, solved() { }, code: () => 0, unsafe: () => true, locked: d => A.Snd.play('locked', d), front: () => null, frontName: () => '', frontSay: () => '', boom() { }, killed(e) { e.rev = undefined; ev.killed(e); ck.killed(e); th.killed(e); if (!boss()) return; const up = T().leg + day() * .3; if (e.big) { st.drop(st.weapon(['shotgun', 'rifle', 'magnum', 'hunter'][Math.random() * 4 | 0], up + 2, 2), e.x, e.z); for (let i = 0; i < 3; i++) st.drop(st.thing(2, up), e.x, e.z); } else if (Math.random() < .13) { let q = st.thing(0, 0); if (q[0] === 'tool' || q[0] === 'torch' || ITEMS[q[0]].eq) q = ['ammo', 3 + Math.random() * 4 | 0, 0, 0]; st.drop(q, e.x, e.z); } },
+    PICK, fresh, setup, tick, ride, sit, gun, hop, rideTarget, msg, carry, legs, beam, ui, goal, start() { }, fxStart() { }, fxDone() { }, picked() { }, solved() { }, code: () => 0, unsafe: () => true, locked: d => A.Snd.play('locked', d), front: () => null, frontName: () => '', frontSay: () => '', boom() { }, killed(e, mine = true) { e.rev = undefined; const n = A.feel.chain; if (mine && n && n % 4 === 0 && e.k !== 'thief') { A.sci.streak(e, '×' + ar(n), 'غنيمة!'); ask('chain', [r2(e.x), r2(e.z)]); } ev.killed(e); ck.killed(e); th.killed(e); if (!boss()) return; const up = T().leg + day() * .3; if (e.big) { st.drop(st.weapon(['shotgun', 'rifle', 'magnum', 'hunter'][Math.random() * 4 | 0], up + 2, 2), e.x, e.z); for (let i = 0; i < 3; i++) st.drop(st.thing(2, up), e.x, e.z); } else if (Math.random() < .13) { let q = st.thing(0, 0); if (q[0] === 'tool' || q[0] === 'torch' || ITEMS[q[0]].eq) q = ['ammo', 3 + Math.random() * 4 | 0, 0, 0]; st.drop(q, e.x, e.z); } },
     wear: w => st.wear(w), trace: (...a) => st.trace(...a), eat: t => st.eat(t), mend: () => st.mend(), cars, color: w => st.color(w), info: w => st.info(w), stash: st, ev,
     ck, th, cl, hm, dg, step: (e, dt, dist) => A.sci.step(e, dt) || th.step(e, dt, dist) || ck.step(e, dt, dist), sand: { dig() { }, born() { }, out() { } }, bitten: d => ask('dmg', r2(d * .25)), home: () => [c.x, c.z], spots: () => [...IT, ...st.spots, S1, S2, ...S0, ...PUMPS, WELL, { ...WELL, x: 228, z: 65.6 }, ...ev.spots(), ...ck.spots(), ...cars.spots, ...cl.spots, ...hm.spots, ...dg.spots], mkind: () => T()?.ph,
     map: () => { const t = T(), I = (k, x) => [k[0], k[1], k[2], k[3]]; return { t: 'خريطة الرحلة', x: 0, q: 2.62, ox: 40, oy: 150, blocks: [...[[16, 84, 24, 92], [28, 80, 36, 87], [44, 82, 54, 91], [14, 102, 22, 110], [28, 112, 38, 120], [48, 104, 57, 113], [146, 76, 162, 84], [166, 78, 179, 88], ...TVIL.map(h => h.slice(0, 4)), [222, 108, 232, 117], [242, 109, 255, 120], [290.5, 56.6, 298.5, 62.4]], ...TROOMS.map(I), ...TRAMPS.map(o => o.r)], roads: TROADS, paved: TPAVED, zones: [[204, 0, TX, TZ, '#2a3218']], peak: TM, marks: [[36, 98, 'القرية'], [156, 97, 'المحطة'], [152, 128, 'الخندق'], [212, 60, 'القرية الكبيرة'], [242, 104, 'المزرعة'], [296, 64, 'الجبل'], [c.x, c.z, 'الجيب'], ...TSTOPS.map((s, i) => [s[0], s[1], t.ph && i === t.stop ? '★ موقف ' + ar(i + 1) : 'موقف ' + ar(i + 1)]), ...cl.dots(), ...dg.dots(), ...ev.marks(), ...A.net.map()] }; },
@@ -6878,6 +6886,39 @@ const Souls = (A, full, told = () => { }) => {
     for (const b of bits) if (b.t > 0) { b.t -= dt * 1.5; const q = 1 - Math.max(0, b.t), o = b.o; b.s.position.lerpVectors(b.p, v.set(o.a.x, o.y + 1, o.a.z), q * q); b.s.position.y += Math.sin(q * Math.PI) * 1.1; if (b.t <= 0) { b.s.visible = false; land(o); } }
   }
   return { setup, begin, killed, pack, sync, fly, tick, on: () => !!F().al, left: () => F().al?.filter(a => !a.ok).length || 0, marks: () => (F().al || []).filter(a => !a.ok).map(a => [a.x, a.z, `بلورة ${ar(a.c)}/${ar(a.m)}`]) };
+};
+
+</script><script>
+// ارم غرض لخويك: يطير قدام الكل ويطيح عند رجوله. في الرحلة يصير لوت على الأرض، وفي البقاء ياخذه اللي انرمى له
+const Toss = A => {
+  const P = A.P, V = THREE.Vector3, AM = ['ammo', 'shells', 'mags', 'rounds', 'slugs'], WP = ['pistol', 'axe', 'shotgun', 'magnum', 'rifle', 'hunter', 'tesla', 'frost', 'plasma', 'hole'], HEAL = ['bandage', 'antiseptic', 'medkit'], FAR = 14, FLY = .6;
+  const trip = () => A.S?.part === 12, num = (x, a, b) => typeof x === 'number' && isFinite(x) ? Math.max(a, Math.min(b, x)) : a, r2 = x => Math.round(x * 100) / 100, me = () => A.net.on ? A.net.me : 0;
+  let L = [], id = 0, wait = 0; const shape = {};
+  const okT = t => typeof t === 'string' && Object.hasOwn(ITEMS, t) && (AM.includes(t) || WP.includes(t) || HEAL.includes(t) || trip() && (GOODS.includes(t) || t in ARMOR));
+  // أقرب خوي قدامك، والقريب مرة ينفع حتى لو وراك
+  function mate() { let b = null, bd = 99; if (!A.net.on) return null; for (const Q of A.net.mates.values()) { if (!Q.t || Q.dead) continue; const dx = Q.x - P.x, dz = Q.z - P.z, d = Math.hypot(dx, dz), f = (-dx * Math.sin(P.yaw) - dz * Math.cos(P.yaw)) / (d || 1); if (d > FAR || d > 4 && f < .3) continue; const k = d - f * 6; if (k < bd) { bd = k; b = Q; } } return b; }
+  function land(x, z) { const c = A.freeCell(x, z); return [r2((c % NX + .5) * CELL), r2(((c / NX | 0) + .5) * CELL)]; }
+  function fly(t, x0, y0, z0, x1, z1, done) { const m = (shape[t] ??= Opt.fuse(Mod.item(t))).clone(); m.position.set(x0, y0, z0); A.scene.add(m); L.push({ m, x0, y0, z0, x1, z1, y1: A.W.ground(x1, z1) + .06, t: 0, done }); A.Snd.play('shuffle', { x: x0, z: z0 }, 1.2); }
+  function drop(id, t, n, x, z) { A.addPick([id, t, n, x, A.W.ground(x, z) + .04, z]); }
+  function go(t, n, Q) {
+    if (P.dead || P.ride || wait > 0 || !A.has(t) || !okT(t)) return; wait = .25; const S = A.S, w = WP.includes(t); let x, z; n = AM.includes(t) ? Math.min(n, A.count(t)) : 1;
+    if (Q) { const d = Math.hypot(P.x - Q.x, P.z - Q.z) || 1, k = Math.min(.8, d * .5) / d; [x, z] = land(Q.x + (P.x - Q.x) * k, Q.z + (P.z - Q.z) * k); } else { let k = 2.6; while (k > .4 && !A.sees(P.x, P.z, P.x - Math.sin(P.yaw) * k, P.z - Math.cos(P.yaw) * k)) k -= .4; [x, z] = land(P.x - Math.sin(P.yaw) * k, P.z - Math.cos(P.yaw) * k); }
+    const q = w ? trip() ? A.L2.stash.pack(t) : [t, S.mag[t] || 0, 0, 0] : [t, n, 0, 0]; A.take(t, n); if (w) { S.mag[t] = 0; if (trip()) { delete S.wq[t]; S.up = { ...S.up, [t]: undefined }; } if (S.weapon === t) A.equip(['pistol', 'axe', 'knife', 'torch'].find(A.has)); } A.hud(); A.touchUI();
+    const y = r2((P.eye || 1.6) - .35), s = Q ? Q.s : -1; fly(t, P.x, y, P.z, x, z); A.net.send(['gv', s, t, q[1], r2(P.x), y, r2(P.z), x, z, trip() ? 1 : 0]); if (trip()) A.L2.ask('toss', [...q, x, z]); if (Q) A.toast(`رميت لـ${A.net.nm(Q)}: ${A.name(t)}${n > 1 ? ' ×' + A.ar(n) : ''}`);
+  }
+  // عند اللي يشوف الرمية، واللي انرمت له يلقاها عند رجوله
+  function msg(m, who) {
+    const [, s, t, n, x0, y0, z0, x1, z1] = m, Q = A.net.mates.get(who); if (!Q || !okT(t) || L.length > 12) return; const X = trip() ? TX : 60, Z = trip() ? TZ : 60, a = [num(x0, 0, X), num(y0, -5, 40), num(z0, 0, Z), num(x1, 0, X), num(z1, 0, Z)], mine = s === me(), c = num(n, 0, 400) | 0, k = 'gv' + who + '_' + id++;
+    fly(t, ...a, mine && !trip() ? () => drop(k, t, WP.includes(t) ? c : Math.max(1, c), a[3], a[4]) : null); if (mine) { A.Snd.play('ok', null, .6); A.toast(`${A.net.nm(Q)} رمى لك: ${A.name(t)}${AM.includes(t) && c > 1 ? ' ×' + A.ar(c) : ''}`); }
+  }
+  function tick(dt) { wait -= dt; for (const o of L.slice()) { o.t += dt / FLY; const k = Math.min(1, o.t); o.m.position.set(o.x0 + (o.x1 - o.x0) * k, o.y0 + (o.y1 - o.y0) * k + Math.sin(k * Math.PI) * 1.1, o.z0 + (o.z1 - o.z0) * k); o.m.rotation.set(k * 7, k * 3, 0); if (k < 1) continue; A.scene.remove(o.m); L.splice(L.indexOf(o), 1); A.Snd.play('thud', { x: o.x1, z: o.z1 }, .7); o.done?.(); } }
+  function clear() { for (const o of L) o.m.removeFromParent(); L = []; wait = 0; for (const k in shape) delete shape[k]; }
+  // أزرار الشنطة
+  function btns(t) {
+    if (!(A.S.part > 10) || !okT(t) || P.dead) return []; if (!trip() && !A.net.on) return []; if (P.ride) return [['انزل من الجيب عشان ترمي', null]]; const Q = mate(); if (!Q && !trip()) return [['قرّب من خويك عشان ترمي له', null]]; if (Q && !A.roles.canFor(t, Q.c)) return [['قسم ' + A.net.nm(Q) + ' ما يستخدمه', null]];
+    const n = A.count(t), to = Q ? 'لـ' + A.net.nm(Q) : 'قدامك'; return AM.includes(t) && n > 1 ? [[`ارم نصها ${to} (${A.ar(Math.ceil(n / 2))})`, () => go(t, Math.ceil(n / 2), Q)], [`ارمها كلها ${to}`, () => go(t, n, Q)]] : [['ارمه ' + to, () => go(t, 1, Q)]];
+  }
+  return { btns, msg, tick, clear, go, mate, FLY };
 };
 
 </script>
@@ -7162,7 +7203,7 @@ const Survive = A => {
   const get = t => { A.give(t); A.S.mag[t] = A.stat(t).mag; A.equip(t); look(); };
   const arm = t => { A.give(t); A.S.mag[t] = A.stat(t).mag || 0; if (t === 'magnum') A.give('mags', 6); if (t === 'rifle') A.give('rounds', 30); if (t === 'shotgun') A.give('shells', 6); A.equip(t); look(); A.hud(); }, cr = Crater(A, arm), sand = Sand(A), drops = Drops(A), ev = Events(A);
   let next = 0, idle = 0, id = 0, seen = 0;
-  function setup() { A.net.reset(); const W = A.W; next = 0; idle = 0; seen = 0; A.sci.clear(); look(); W.place(0); tanks(); cr.setup(); sand.setup(); drops.setup(); ev.setup(); A.roles.setup(); A.after(1, () => A.sub('أول موجة بعد شوي. المتجر عند صناديق الجيش، جنب الفانوس.', 4)); }
+  function setup() { A.net.reset(); A.toss.clear(); const W = A.W; next = 0; idle = 0; seen = 0; A.sci.clear(); look(); W.place(0); tanks(); cr.setup(); sand.setup(); drops.setup(); ev.setup(); A.roles.setup(); A.after(1, () => A.sub('أول موجة بعد شوي. المتجر عند صناديق الجيش، جنب الفانوس.', 4)); }
   function tanks() { for (const t of A.W.tanks) { t.off = false; t.g.visible = true; } A.dirty(); }
   const pool = w => ['normal', 'normal', 'normal', ...(w > 1 ? ['fast'] : []), ...(w > 2 ? ['crawl', 'fast'] : []), ...(w > 3 ? ['spit'] : []), ...(w > 5 ? ['blind', 'fast'] : []), ...(w >= SANDW ? ['bury', 'bury', 'bury'] : [])], bossOf = w => w % 5 ? null : ['tank', 'alpha', 'boss'][(w / 5 - 1) % 3];
   function start(both) {
@@ -7177,7 +7218,7 @@ const Survive = A => {
   const bench = () => !A.roles.on() || A.roles.me() === 'e' || !A.roles.eng();
   function record() { if (A.net.on) return; const f = F(), b = best(); f.new = f.new || f.w > b.w && b.w > 0 ? 1 : 0; A.store.set('best11', { w: Math.max(b.w, f.w), p: Math.max(b.p, f.tot) }); }
   function tick(dt) {
-    const f = F(), t = $('timer'), n = A.net.guest ? 0 : alive().length; A.sci.tick(dt); cr.tick(dt); sand.tick(dt); drops.tick(dt); A.roles.tick(dt); ev.tick(dt); if (A.W.sh) { A.W.sh = 0; A.dirty(); }
+    const f = F(), t = $('timer'), n = A.net.guest ? 0 : alive().length; A.sci.tick(dt); A.toss.tick(dt); cr.tick(dt); sand.tick(dt); drops.tick(dt); A.roles.tick(dt); ev.tick(dt); if (A.W.sh) { A.W.sh = 0; A.dirty(); }
     if (A.net.guest) f.left = A.net.leftN || 0; else if (f.br && cr.busy()) { } else if (f.br) { f.br = Math.max(.01, f.br - dt); if (f.br <= .02) start(1); }
     else {
       const cap = Math.min(A.touch ? 6 : 9, 3 + Math.ceil(f.w / 2)) + [0, 3, 4, 5][A.net.n - 1]; idle += dt;
@@ -7730,6 +7771,7 @@ const Roles = A => {
   const box = $('buffs'), chip = (c, cls) => { const d = document.createElement('div'), s = document.createElement('span'), i = document.createElement('i'); d.append(s, i); d.style.setProperty('--c', c); d.hidden = true; if (cls) d.id = cls; box.append(d); return d; }, cM = chip('#7dffb0', 'cM'), cB = chip('#ffd24a', 'cB');
   const bar = (d, t, k) => { d.hidden = !t; if (!t) return; if (d.firstChild.textContent !== t) d.firstChild.textContent = t; d.lastChild.style.transform = `scaleX(${Math.max(0, Math.min(1, k)).toFixed(3)})`; };
   const can = t => { const k = A.S?.part === 12 ? null : KIT[me()]; return !k || !GUNS.includes(t) || k.includes(t) && (t !== 'magnum' || F().w >= 16); };
+  const canFor = (t, c) => { const k = A.S?.part === 12 ? null : KIT[c]; return !k || !GUNS.includes(t) || k.includes(t) && (t !== 'magnum' || F().w >= 16); };
   const hasCls = c => me() === c || [...A.net.mates.values()].some(Q => Q.c === c);
 
   // ————— العدة والقوة
@@ -7833,13 +7875,13 @@ const Roles = A => {
   // ————— المتجر
   const upCost = () => 700 + (F().tu || 0) * 500, eng = () => hasCls('e');
   function upgrade() { const f = F(), c = upCost(); if (me() !== 'e' || (f.tu || 0) >= 6 || f.p < c) return false; f.p -= c; f.tu = (f.tu || 0) + 1; syncT = 0; A.Snd.play('prize'); A.toast('تطوّرت أسلحة الفريق كله'); return true; }
-  return { busy: () => on() && me() === 'e' && [...devs.values()].some(d => d.mine && d.hp <= 0), label, setup, tick, wave, done, mult, can, msg, second, upgrade, upCost, on, me, eng, get tur() { return tur; }, get meter() { return meter; }, set meter(x) { meter = x; }, get buff() { return buff; }, devs, get tgt() { return tgt; } };
+  return { busy: () => on() && me() === 'e' && [...devs.values()].some(d => d.mine && d.hp <= 0), label, setup, tick, wave, done, mult, can, canFor, msg, second, upgrade, upCost, on, me, eng, get tur() { return tur; }, get meter() { return meter; }, set meter(x) { meter = x; }, get buff() { return buff; }, devs, get tgt() { return tgt; } };
 };
 
 </script>
 <script>
 // اللعب مع أخوياك (لين أربعة): جهاز الهوست (رقم ٠) يحرّك المصابين ويحسب الموجات ويوصّل رسايل الباقين لبعض. الاتصال مباشر بين الجهازين، وإذا انمنع يمر من relay.js
-const NETV = 15, MAXP = 4, NETID = 'shaqqa13-coop-';
+const NETV = 16, MAXP = 4, NETID = 'shaqqa13-coop-';
 const Net = (A, G) => {
   const $ = A.$, ar = A.ar, V = THREE.Vector3, P = A.P, KEYS = ['x', 'z', 'gy', 'eye', 'vx', 'vz', 'yaw'], ST = ['stand', 'chase', 'attack', 'dead', 'rise', 'lie', 'spit'], v = new V();
   const o = { on: false, host: false, guest: false, by: 0, sw: 0, me: 0, quiet: 0, live: false, cls: 'a' };
@@ -7956,7 +7998,7 @@ const Net = (A, G) => {
   function push() { if (!o.on) return false; if (!mates.size) return false; if (rdy.has(o.me)) { A.sub(`ننتظر الباقين يجهزون. جاهز ${count()}.`, 2); return true; } rdy.add(o.me); send(['go?']); if (o.host && allRdy()) return false; A.sub(`جاهز! ${count()}.`, 2.5); return true; }
 
   // ————— الرسايل. كل شي يجي من برا ينفحص قبل نستخدمه
-  const PASS = ['jp', 'p', 'f', 'b', 'e', 'dn', 'go?', 'hl', 'rv', 'bf', 'dv', 'dz'];
+  const PASS = ['jp', 'p', 'f', 'b', 'e', 'dn', 'go?', 'hl', 'rv', 'bf', 'dv', 'dz', 'gv'];
   function on(m, who) {
     if (!Array.isArray(m)) return; let t = m[0]; const host = o.host;
     if (!host && t === '@') { who = m[1]; m = m[2]; if (!mates.has(who) || who === 0 || !Array.isArray(m) || !PASS.includes(t = m[0])) return; }
@@ -7967,6 +8009,7 @@ const Net = (A, G) => {
       if (t === 'go') { late = num(m[2], 0, 999) | 0; G.begin(A.fresh(num(m[1], 0, 3, 1) | 0, MODES.includes(m[3]) ? m[3] : 11)); return; }
     }
     if (!o.on || !inGame()) return; const S = A.S, f = S.flags, Q = mates.get(who); if (!Q) return; if (host && PASS.includes(t)) for (const l of links) if (l.s && l.s !== who) put(l.c, ['@', who, m]);
+    if (t === 'gv') { A.toss.msg(m, who); return; }
     if (['jp', 'tq', 'ts', 'tl', 'tg', 'tb'].includes(t)) { if (trip()) A.L2.msg(m, who); return; }
     if (t === 'p') { const n = m[1]; if (!Array.isArray(n)) return; const nx = num(n[0], 0, LIM(), Q.x), nz = num(n[1], 0, LIM(), Q.z); if (!Q.t) { Q.x = nx; Q.z = nz; } Object.assign(Q, { t: performance.now(), tx: nx, tz: nz, tyaw: num(n[2], -1e4, 1e4), pitch: num(n[3], -1.5, 1.5), vx: num(n[4], -9, 9), vz: num(n[5], -9, 9), hp: num(n[6], 0, 100), dead: n[7] ? 1 : 0, w: Object.hasOwn(ITEMS, n[8]) ? n[8] : 'torch', aim: num(n[9], 0, 1), re: n[10] ? 1 : 0 }); return; }
     if (t === 'f') { const a = vec(m[2]), d = vec(m[3], 1); if (a && d && Object.hasOwn(ITEMS, m[1])) { fire(Q, m[1], a, d, num(m[4], 0, LIM(), 10)); if (o.host) G.noise(m[1] === 'ray' || SCI.includes(m[1]) ? 6 : 9); } return; }
@@ -8063,7 +8106,7 @@ const store = { get(k) { try { return JSON.parse(localStorage.getItem('apt13.' +
 const opt = Object.assign({ sens: 1, bright: 1.2, vol: .8, gfx: 0, fix: 0, txt: 0, fps: 0, vib: 1, cam: 0, look: 1, sfx: 1, wind: 1 }, store.get('opt'));
 if (touch) document.documentElement.classList.add('istouch');
 
-let net = null, roles = null, flow1 = null, flows = [], renderer, scene, cam, W, vmScene, vm = {}, flash, muzzle, vmLight, thumbs = {}, S = null, mode = 'title', panel = 'title', hotSave = null;
+let net = null, toss = null, roles = null, flow1 = null, flows = [], renderer, scene, cam, W, vmScene, vm = {}, flash, muzzle, vmLight, thumbs = {}, S = null, mode = 'title', panel = 'title', hotSave = null;
 let rays, sci, tel, gear, gore, bosses, L2 = null, lev = {}, lastNoise = -9, root = null, shots = [], holdId = null; const isBig = k => k === 'boss' || k === 'tank' || k === 'surgeon' || k === 'alpha' || k === 'source' || k === 'stalk' || k === 'digger' || k === 'pit', blade = w => w === 'knife' || w === 'axe';
 let foes = [], picks = [], spots = [], timers = [], T0 = 0, dirtySh = 2, menuGhost;
 const P = { x: 0, z: 0, yaw: 0, pitch: 0, eye: 1.62, bob: 0, stepAcc: 0, vx: 0, vz: 0, stam: 1, aim: 0, kick: 0, shake: 0, inv: 0, turn: 0, wake: 0, swayX: 0, swayY: 0 };
@@ -8183,6 +8226,7 @@ function drawBag() {
   if (!it) p('p', S.inv.length ? 'اختر غرض عشان تستخدمه أو تدمجه.' : ''); else {
     { const q = L2?.info?.(sel); const e = p('strong', nameOf(sel) + (q ? ' · ' + q : '')); e.style.color = L2?.color?.(sel) || ''; } p('p', comb ? 'اختر الغرض الثاني للدمج.' : descOf(sel)); const r = p('div', ''), btn = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; r.append(b); };
     if (it.eq && S.weapon !== sel) btn('تجهيز', () => { equip(sel); drawBag(); }); if (it.mend) btn('صلّح السلاح', () => { L2.mend(); if (!has(sel)) sel = null; drawBag(); }); if (it.eat) btn(it.eat[0] ? 'كُل' : 'اشرب', () => { L2.eat(sel); if (!has(sel)) sel = null; drawBag(); }); if (it.use) { btn('استخدام', () => { heal(sel); if (!has(sel)) sel = null; drawBag(); }); if (sel !== 'medkit') btn('دمج', () => { comb = true; drawBag(); }); }
+    for (const [t, f] of toss.btns(sel)) { btn(t, () => { f(); if (!has(sel)) sel = null; drawBag(); }); if (!f) r.lastChild.disabled = true; }
   }
   const f = $('files'); f.replaceChildren(); S.files.forEach(id => { const b = document.createElement('button'); b.textContent = NOTES[id].t; b.onclick = () => openNote(id); f.append(b); });
   const m = aimOf(S, goalText() || '', W.road); $('aimWhy').textContent = m.why; $('aimNow').textContent = m.now; $('aimHow').replaceChildren(...m.how.map(t => { const e = document.createElement('p'); e.textContent = t; return e; }));
@@ -8438,8 +8482,8 @@ function pick(p) {
   if (S.part > 1) L2.picked(p);
   scene.remove(p.g); picks.splice(picks.indexOf(p), 1); S.taken[p.id] = 1; const t = p.t;
   if (t === 'note') { S.files.push(p.id); openNote(p.id); if (p.id === 'noteC') after(.8, () => { S.flags.closet = 1; Snd.play('sting'); Snd.play('burst', { x: 4.3, z: 8.1 }); newFoe('e8', 'fast', 2, 3.85, 8.1); P.shake = .7; sub('الدولاب!', 2); }); goal(); return; }
-  Snd.play('pick'); if (GUN[t] && t !== 'flare') { if (has(t)) S.mag[t] = stat(t).mag || p.n; else { give(t); S.mag[t] = p.n; } equip(t); } else give(t, GUNAMMO.includes(t) ? Math.max(1, Math.round(p.n * DIFF[S.diff].a)) : p.n);
-  const n = GUNAMMO.includes(t) ? Math.max(1, Math.round(p.n * DIFF[S.diff].a)) : 0; toast(`حصلت على: ${nameOf(t)}${n || t === 'parts' ? ' ×' + ar(n || p.n) : ''}`); gear.picked(t); goal(); hud();
+  Snd.play('pick'); if (GUN[t] && t !== 'flare') { if (has(t)) S.mag[t] = stat(t).mag || p.n; else { give(t); S.mag[t] = p.n; } equip(t); } else give(t, GUNAMMO.includes(t) ? Math.max(1, Math.round(p.n * (p.id.startsWith('gv') ? 1 : DIFF[S.diff].a))) : p.n);
+  const n = GUNAMMO.includes(t) ? Math.max(1, Math.round(p.n * (p.id.startsWith('gv') ? 1 : DIFF[S.diff].a))) : 0; toast(`حصلت على: ${nameOf(t)}${n || t === 'parts' ? ' ×' + ar(n || p.n) : ''}`); gear.picked(t); goal(); hud();
   if (t === 'pistol') { after(1.3, () => { const e = foes.find(f => f.id === 'e1'); if (e) { wake(e); Snd.play('sting'); } sub('ورا الكنب... فيه أحد يقوم. يا رب يكون فهد. مو فهد.', 3.5); }); after(9, () => sub('الراس، صوّب على الراس. بعضهم ما يفهم من أول مرة ويقوم.', 5)); }
   if (t === 'fuse') after(.6, () => { const e = foes.find(f => f.id === 'e3'); if (e && e.st !== 'dead') { wake(e); Snd.play('sting'); } });
 }
@@ -8748,17 +8792,17 @@ async function boot() {
   Gfx.init(renderer, scene, flash); Gfx.set(+opt.gfx || 0, null, touch); Rain.init(scene, touch); vmScene = new THREE.Scene(); vm.cam = new THREE.PerspectiveCamera(55, 1, .01, 5); vmLight = new THREE.DirectionalLight(0xffe6c4, 1); vmLight.position.set(-.5, 1.2, .8); vmScene.add(vmLight, new THREE.HemisphereLight(0x8090a8, 0x30241a, .5)); const env = {};
   for (const k of ['torch', 'knife', 'axe', 'pistol', 'shotgun', 'magnum', 'rifle', 'hunter', 'ray', ...SCI, 'baton', 'cane', 'duty', 'riot', 'smg', 'flare', ...Object.keys(GOLD).map(k => k + 'X')]) { const g = env[k] = Mod.viewmodel(k); g.visible = false; if (g.slide) { g.userData.slide = g.slide; g.userData.sz = g.slide.position.z; } vmScene.add(g); }
   Gfx.gun(vmScene, env); const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.glint, false), color: 0xffc070, blending: THREE.AdditiveBlending, depthTest: false })); fl.visible = false; vmScene.add(fl);
-  rays = Ray(api); sci = Sci(api); tel = Phone(api); gear = Gear(api); bosses = Bosses(api); lev = { pro: Intro(api), 2: Part2(api), 3: Part3(api), road: Drive(api), 4: Part4(api), f1: Drive(api, FCFG[1]), f2: Drive(api, FCFG[2]), 5: Part5(api), m1: Drive(api, MCFG[1]), m2: Drive(api, MCFG[2]), 6: Part6(api), d1: Drive(api, DCFG), ds: Stuck(api), 7: Part7(api), 8: Part8(api), 10: Part10(api, store), k1: Tanker(api, 1), k2: Tanker(api, 2) }; lev[9] = lev.k1; lev[12] = Trip(api); roles = Roles(api); net = Net(api, { begin, menu: () => menu(), die: die2, keep: () => { if (panel === 'dead') return; }, mode: () => mode, panel: () => panel, diff: () => +document.querySelector('[name=d]:checked').value, flow: v => { if (v) { flow1 = flow; flow = flows[v] ??= new Int16Array(flow.length).fill(-1); } else flow = flow1; }, hurtMe: (d, yaw) => { const s = net.sw; net.sw = 0; hurt(d, { yaw }); net.sw = s; }, noise: r => noise(r), gun: () => gun, fall: (e, part, dir, pw, j, pt, by) => fallen(e, part, dir, pw, j, pt, by), ghostShot }); lev[11] = Survive(api); load(1); await wait(10); makeThumbs(); const c0 = vm.cam; vm = env; Object.defineProperties(vm, { cam: { value: c0 }, fl: { value: fl } });
+  rays = Ray(api); sci = Sci(api); toss = Toss(api); tel = Phone(api); gear = Gear(api); bosses = Bosses(api); lev = { pro: Intro(api), 2: Part2(api), 3: Part3(api), road: Drive(api), 4: Part4(api), f1: Drive(api, FCFG[1]), f2: Drive(api, FCFG[2]), 5: Part5(api), m1: Drive(api, MCFG[1]), m2: Drive(api, MCFG[2]), 6: Part6(api), d1: Drive(api, DCFG), ds: Stuck(api), 7: Part7(api), 8: Part8(api), 10: Part10(api, store), k1: Tanker(api, 1), k2: Tanker(api, 2) }; lev[9] = lev.k1; lev[12] = Trip(api); roles = Roles(api); net = Net(api, { begin, menu: () => menu(), die: die2, keep: () => { if (panel === 'dead') return; }, mode: () => mode, panel: () => panel, diff: () => +document.querySelector('[name=d]:checked').value, flow: v => { if (v) { flow1 = flow; flow = flows[v] ??= new Int16Array(flow.length).fill(-1); } else flow = flow1; }, hurtMe: (d, yaw) => { const s = net.sw; net.sw = 0; hurt(d, { yaw }); net.sw = s; }, noise: r => noise(r), gun: () => gun, fall: (e, part, dir, pw, j, pt, by) => fallen(e, part, dir, pw, j, pt, by), ghostShot }); lev[11] = Survive(api); load(1); await wait(10); makeThumbs(); const c0 = vm.cam; vm = env; Object.defineProperties(vm, { cam: { value: c0 }, fl: { value: fl } });
   elog.seed(); size(); addEventListener('resize', size); sound(); menu(); draw(.016, 0); $('loading').hidden = true; $('menu').hidden = false; if (window.ONLINE) { $('tOnL').hidden = $('tOnT').hidden = $('tOnA').hidden = true; $('tOnM').hidden = false; } if (window.ONLINE && /[?&](room=\d{5}|online)\b/.test(location.search)) { tab('mOn'); net.open(); } requestAnimationFrame(t => { last = t; frame(t); });
   const h = window.claude?.hot; h?.snapshot?.(() => S && !P.dead && !S.flags.out ? { save: serialize() } : {}); h?.ready?.(d => { if (d?.save) { hotSave = moved(d.save); $('cont').hidden = false; } });
 }
 function makeThumbs() { const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .01, 10), l = new THREE.DirectionalLight(0xffeed4, 3.2); l.position.set(-1, 2, 2); s.environment = vmScene.environment; s.add(l, new THREE.HemisphereLight(0xaab4c4, 0x50402c, 1.3)); renderer.setPixelRatio(1); renderer.setSize(200, 200, false); renderer.setClearColor(0, 0); renderer.toneMappingExposure = 1.2;
   for (const t of [...Object.keys(ITEMS), 'cane', 'duty', 'riot', 'smg', ...Object.keys(GOLD).map(k => k + 'X')]) { const g = Mod.item(t), gunny = t.endsWith('X') || !ITEMS[t] || ITEMS[t].eq; if (gunny) g.rotation.set(0, -Math.PI / 2 + .25, 0); else g.rotation.set(.65, .5, 0); const h = new THREE.Group(); h.add(g); if (gunny) h.rotation.z = .45; h.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(h), m = b.getCenter(new V3()), r = b.getSize(new V3()).length() / 2; h.position.sub(m); s.add(h); c.position.set(0, 0, r / Math.sin(.262) * .93); s.background = new THREE.Color(0x1d1611); renderer.clear(); renderer.render(s, c); thumbs[t] = $('view').toDataURL('image/jpeg', .85); s.remove(h); } }
-const api = { mouse, noise: r => noise(r), assist: (...a) => { eye.set(P.x, P.eye, P.z); cam.getWorldDirection(dirv); return assist(...a); }, get net() { return net; }, get roles() { return roles; }, get key() { return key; }, get padOn() { return !!padc?.on; }, icon: (a, b, c) => icon(a, b, c), feel, panel: () => panel, count: t => count(t), get gear() { return gear; }, lev: k => lev[k], get tel() { return tel; }, get rays() { return rays; }, get sci() { return sci; }, get cam() { return cam; }, get vm() { return vm; }, hitFoe: (...a) => hitFoe(...a), wall: (...a) => wallT(...a), tidy() { gore.clear(); sci.clear(); pools.splice(0).forEach(m => scene.remove(m)); holes.forEach(h => h.visible = false); $('toast').textContent = ''; }, store, fresh, get flow() { return flow; }, get shots() { return shots; }, get L2() { return L2; }, sees: (...a) => sees(...a), clearLine: (...a) => clearLine(...a), collide: (...a) => collide(...a), addPick: a => addPick(a), diff: () => DIFF[S.diff], diffOf: d => DIFF[d], draw1: () => draw1(), freeCell: (x, z) => freeCell(x, z), get bosses() { return bosses; }, get scene() { return scene; }, solids: () => solids(), pool: (x, z, s) => bloodPool(x, z, s), get gore() { return gore; }, get S() { return S; }, get W() { return W; }, get foes() { return foes; }, P, Snd, has, give, take, after, sub, toast, goal, hurt, equip, newFoe, wake, setDoor, saveGame, pad, escape, damage, stat, show, hud, $, ar, name: nameOf, thumb: thumbOf, spit: e => spit(e), puff, spawn, pose, begin, get touch() { return touch; }, remove(e) { net.gone(e); scene.remove(e.m.g); foes.splice(foes.indexOf(e), 1); }, film(f, t) { $('clockC').className = 'film'; const g = $('clockC').getContext('2d'); g.clearRect(0, 0, 640, 640); f(g); $('clockP').textContent = t; show('clock'); }, fade: (a, b) => fade(a, b), dirty: () => dirtySh = 2, cine: c => startCine(c), pour: () => cine?.pour || 0, ask, gunLight: v => { gun.light = v; }, gunOn: () => gun.light, touchUI: () => touchUI() };
+const api = { mouse, noise: r => noise(r), assist: (...a) => { eye.set(P.x, P.eye, P.z); cam.getWorldDirection(dirv); return assist(...a); }, get net() { return net; }, get roles() { return roles; }, get toss() { return toss; }, get key() { return key; }, get padOn() { return !!padc?.on; }, icon: (a, b, c) => icon(a, b, c), feel, panel: () => panel, count: t => count(t), get gear() { return gear; }, lev: k => lev[k], get tel() { return tel; }, get rays() { return rays; }, get sci() { return sci; }, get cam() { return cam; }, get vm() { return vm; }, hitFoe: (...a) => hitFoe(...a), wall: (...a) => wallT(...a), tidy() { gore.clear(); sci.clear(); pools.splice(0).forEach(m => scene.remove(m)); holes.forEach(h => h.visible = false); $('toast').textContent = ''; }, store, fresh, get flow() { return flow; }, get shots() { return shots; }, get L2() { return L2; }, sees: (...a) => sees(...a), clearLine: (...a) => clearLine(...a), collide: (...a) => collide(...a), addPick: a => addPick(a), diff: () => DIFF[S.diff], diffOf: d => DIFF[d], draw1: () => draw1(), freeCell: (x, z) => freeCell(x, z), get bosses() { return bosses; }, get scene() { return scene; }, solids: () => solids(), pool: (x, z, s) => bloodPool(x, z, s), get gore() { return gore; }, get S() { return S; }, get W() { return W; }, get foes() { return foes; }, P, Snd, has, give, take, after, sub, toast, goal, hurt, equip, newFoe, wake, setDoor, saveGame, pad, escape, damage, stat, show, hud, $, ar, name: nameOf, thumb: thumbOf, spit: e => spit(e), puff, spawn, pose, begin, get touch() { return touch; }, remove(e) { net.gone(e); scene.remove(e.m.g); foes.splice(foes.indexOf(e), 1); }, film(f, t) { $('clockC').className = 'film'; const g = $('clockC').getContext('2d'); g.clearRect(0, 0, 640, 640); f(g); $('clockP').textContent = t; show('clock'); }, fade: (a, b) => fade(a, b), dirty: () => dirtySh = 2, cine: c => startCine(c), pour: () => cine?.pour || 0, ask, gunLight: v => { gun.light = v; }, gunOn: () => gun.light, touchUI: () => touchUI() };
 boot().catch(e => { console.error(e); $('loading').textContent = 'تعذّر تشغيل العرض ثلاثي الأبعاد على هذا الجهاز. جرّب متصفح أحدث أو فعّل WebGL.'; });
 document.addEventListener('pointerdown', e => { if (!cine || mode !== 'play' || e.target.closest('#tPause')) return; if (e.target.closest('#skip')) return skipCine(); pressMini(e.target.closest('#miniL') ? -1 : e.target.closest('#miniR') ? 1 : 0); });
 for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, releaseMini);
-window.game = { get net() { return net; }, get roles() { return roles; }, key, get flow2() { return flows[1]; }, feel, get tel() { return tel; }, get rays() { return rays; }, elog, get cine() { return cine; }, skipCine, pressMini, releaseMini, draw, get cam() { return cam; }, get flash() { return flash; }, get scene() { return scene; }, get padc() { return padc; }, get bosses() { return bosses; }, get gear() { return gear; }, get DIFF() { return DIFF; }, get gore() { return gore; }, damage, get renderer() { return renderer; }, Opt, hitFoe: (...a) => hitFoe(...a), rayBox, rayShot, fire, pose,  get S() { return S; }, P, gun, get foes() { return foes; }, get target() { return target; }, begin, fresh, use, show, bag, play, get W() { return W; }, get mode() { return mode; }, key, mouse, addFoe: newFoe, get flow() { return flow; }, load, get L2() { return L2; }, foeStep, buildFlow, bossIn, equip, picks: () => picks, menu, pad, opt, spots: () => spots, get vm() { return vm; }, look() { P.gy = W.ground(P.x, P.z); P.eye = 1.62 + P.gy; cam.position.set(P.x, P.eye, P.z); cam.rotation.set(P.pitch + P.kick, P.yaw, 0, "YXZ"); cam.updateMatrixWorld(); target = findTarget(); } };
+window.game = { get net() { return net; }, get toss() { return toss; }, get roles() { return roles; }, key, get flow2() { return flows[1]; }, feel, get tel() { return tel; }, get rays() { return rays; }, elog, get cine() { return cine; }, skipCine, pressMini, releaseMini, draw, get cam() { return cam; }, get flash() { return flash; }, get scene() { return scene; }, get padc() { return padc; }, get bosses() { return bosses; }, get gear() { return gear; }, get DIFF() { return DIFF; }, get gore() { return gore; }, damage, get renderer() { return renderer; }, Opt, hitFoe: (...a) => hitFoe(...a), rayBox, rayShot, fire, pose,  get S() { return S; }, P, gun, get foes() { return foes; }, get target() { return target; }, begin, fresh, use, show, bag, play, get W() { return W; }, get mode() { return mode; }, key, mouse, addFoe: newFoe, get flow() { return flow; }, load, get L2() { return L2; }, foeStep, buildFlow, bossIn, equip, picks: () => picks, menu, pad, opt, spots: () => spots, get vm() { return vm; }, look() { P.gy = W.ground(P.x, P.z); P.eye = 1.62 + P.gy; cam.position.set(P.x, P.eye, P.z); cam.rotation.set(P.pitch + P.kick, P.yaw, 0, "YXZ"); cam.updateMatrixWorld(); target = findTarget(); } };
 }
 
 </script>
