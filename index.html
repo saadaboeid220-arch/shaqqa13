@@ -243,6 +243,8 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
 .appd .full{display:none!important}
 @media(display-mode:standalone){html,body{height:100vh}}
 @media(max-width:560px){.istouch.trip #timer,.istouch .trip #timer{max-width:calc(100vw - 222px);padding:4px 8px}}
+.snd{border:1px solid var(--line);padding:6px 14px 12px;display:grid;gap:6px;width:min(460px,100%);justify-items:stretch}.snd .row{grid-template-columns:150px 1fr}.snd .vTest{justify-self:start}.snd .vMsg{margin:0;font-size:calc(15px*var(--z));color:var(--dim)}.snd .vMsg:empty{display:none}
+.snd input[type=range]{position:static;opacity:1}.snd .sil{display:flex;gap:6px;align-items:center}.snd .sil>span{background:none;padding:0;min-height:0;flex:1 0 100%;place-items:center start}
 
 </style>
 </head>
@@ -329,6 +331,11 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
         <button id="onBack" class="quiet">رجوع</button>
       </div>
       <div id="mSet" class="mp" hidden>
+        <fieldset class="snd"><legend>الصوت</legend>
+    <label class="row">الصوت العام<input class="vVol" type="range" min="0" max="1" step=".05"></label>
+    <label class="row">الأجواء والموسيقى<input class="vAmb" type="range" min="0" max="1" step=".05"></label>
+    <div class="gfx sil" hidden><span>الصوت مع وضع الصامت</span><label><input type="radio" name="solo1" value="1"><span>يطلع</span></label><label><input type="radio" name="solo1" value="0"><span>ينكتم، ويمشي مع المكالمات</span></label></div>
+    <button type="button" class="vTest quiet">جرّب الصوت</button><p class="vMsg" role="status"></p></fieldset>
         <fieldset class="gfx"><legend>الجرافيكس</legend><label><input type="radio" name="gfx" value="0"><span>عادي</span></label><label><input type="radio" name="gfx" value="1"><span>عالي</span></label><label><input type="radio" name="gfx" value="2"><span>خارق PC</span></label></fieldset>
       <fieldset class="gfx"><legend>حجم الخط</legend><label><input type="radio" name="txt" value="0"><span>عادي</span></label><label><input type="radio" name="txt" value="1"><span>كبير</span></label><label><input type="radio" name="txt" value="2"><span>أكبر</span></label></fieldset>
         <fieldset class="gfx"><legend>الاهتزاز (الجوال ويد التحكم)</legend><label><input type="radio" name="vib1" value="1"><span>شغّال</span></label><label><input type="radio" name="vib1" value="0"><span>مطفي</span></label></fieldset>
@@ -375,7 +382,11 @@ article{width:min(640px,100%);margin:auto;background:#eadfc2;color:#120b06;paddi
   <fieldset class="gfx"><legend>عدّاد الفريمات</legend><label><input type="radio" name="fps2" value="0"><span>مخفي</span></label><label><input type="radio" name="fps2" value="1"><span>ظاهر</span></label></fieldset>
   <label class="row">حساسية النظر<input id="sSens" type="range" min=".3" max="2.5" step=".1"></label>
   <label class="row">السطوع<input id="sBright" type="range" min=".6" max="2.2" step=".1"></label>
-  <label class="row">الصوت<input id="sVol" type="range" min="0" max="1" step=".05"></label>
+  <fieldset class="snd"><legend>الصوت</legend>
+    <label class="row">الصوت العام<input class="vVol" type="range" min="0" max="1" step=".05"></label>
+    <label class="row">الأجواء والموسيقى<input class="vAmb" type="range" min="0" max="1" step=".05"></label>
+    <div class="gfx sil" hidden><span>الصوت مع وضع الصامت</span><label><input type="radio" name="solo2" value="1"><span>يطلع</span></label><label><input type="radio" name="solo2" value="0"><span>ينكتم، ويمشي مع المكالمات</span></label></div>
+    <button type="button" class="vTest quiet">جرّب الصوت</button><p class="vMsg" role="status"></p></fieldset>
   <dl id="keys"></dl>
   <button id="quit" class="quiet">الخروج للقائمة</button>
 </div></section>
@@ -638,20 +649,24 @@ const Tex = (() => {
 </script><script>
 // كل الأصوات مولّدة بـ WebAudio
 const Snd = (() => {
-  let rainV = .024, rg0, rf0, ac, master, noise, tension, drone, listener = { x: 0, z: 0, yaw: 0 }, vol = .8;
+  let rainV = .024, rg0, rf0, ac, master, noise, tension, drone, listener = { x: 0, z: 0, yaw: 0 }, vol = .8, ambV = 1, amb, comp, live = 0, solo = true; const ses = navigator.audioSession;
+  // الآيفون: وضع الصامت يكتم صوت المتصفح إلا إذا طلبنا جلسة تشغيل
+  function session() { try { if (ses) ses.type = solo ? 'playback' : 'ambient'; } catch { } }
+  const level = () => { if (master) master.gain.value = live ? vol : 0; if (amb) amb.gain.value = ambV; };
   const R = (a, b) => a + Math.random() * (b - a);
-  function init() {
-    if (ac) { ac.resume(); return; }
+  function init() { live = 1; ready(); level(); }
+  function ready() {
+    if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { }); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ac = new AC(); const comp = ac.createDynamicsCompressor(); master = ac.createGain(); master.gain.value = vol; master.connect(comp); comp.connect(ac.destination);
+    session(); ac = new AC(); comp = ac.createDynamicsCompressor(); master = ac.createGain(); master.connect(comp); amb = ac.createGain(); amb.connect(master); level(); ac.resume().catch(() => { }); comp.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     // مطر
-    const r = ac.createBufferSource(); r.buffer = noise; r.loop = true; const rf = ac.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 900; const rg = ac.createGain(); rg.gain.value = rainV; rg0 = rg; rf0 = rf; r.connect(rf); rf.connect(rg); rg.connect(master); r.start();
+    const r = ac.createBufferSource(); r.buffer = noise; r.loop = true; const rf = ac.createBiquadFilter(); rf.type = 'lowpass'; rf.frequency.value = 900; const rg = ac.createGain(); rg.gain.value = rainV; rg0 = rg; rf0 = rf; r.connect(rf); rf.connect(rg); rg.connect(amb); r.start();
     // همهمة
-    drone = ac.createGain(); drone.gain.value = .07; const df = ac.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 180; df.connect(drone); drone.connect(master);
+    drone = ac.createGain(); drone.gain.value = .07; const df = ac.createBiquadFilter(); df.type = 'lowpass'; df.frequency.value = 180; df.connect(drone); drone.connect(amb);
     for (const f of [41, 41.6, 61.5, 87]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(df); o.start(); }
     // توتر المطاردة
-    tension = ac.createGain(); tension.gain.value = 0; const tf = ac.createBiquadFilter(); tf.type = 'bandpass'; tf.frequency.value = 420; tf.Q.value = 1; tf.connect(tension); tension.connect(master);
+    tension = ac.createGain(); tension.gain.value = 0; const tf = ac.createBiquadFilter(); tf.type = 'bandpass'; tf.frequency.value = 420; tf.Q.value = 1; tf.connect(tension); tension.connect(amb);
     for (const f of [110, 116.5, 164.8, 174.6]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.connect(tf); o.start(); }
     const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 2.4; lg.gain.value = 180; l.connect(lg); lg.connect(tf.frequency); l.start();
   }
@@ -824,9 +839,13 @@ const Snd = (() => {
   function update(l, chase, safe, dead) {
     listener = l; if (!ac) return; const t = ac.currentTime;
     tension.gain.setTargetAtTime(dead ? 0 : chase * .09, t, .7); drone.gain.setTargetAtTime(safe ? .015 : .07, t, .8);
-    if (safe && !chase && t > nt) { const f = tune[ni++ % 16], o = out(null, .5); tone(o, 'sine', f, f, 2, .13); tone(o, 'triangle', f * 2, f * 2, .9, .03); if (ni % 8 === 1) tone(o, 'sine', f / 2, f / 2, 4, .13); nt = t + .62; }
+    if (safe && !chase && t > nt) { const f = tune[ni++ % 16], o = ac.createGain(); o.gain.value = .5; o.connect(amb); tone(o, 'sine', f, f, 2, .13); tone(o, 'triangle', f * 2, f * 2, .9, .03); if (ni % 8 === 1) tone(o, 'sine', f / 2, f / 2, 4, .13); nt = t + .62; }
   }
-  return { get locked() { return !!ac && ac.state === 'suspended'; }, unlock() { if (ac?.state === 'suspended') ac.resume(); }, gun, prep, init, rain, play, groan, confirm, update, engine, pause: b => { if (ac && b) { tension.gain.setTargetAtTime(0, ac.currentTime, .2); engine(0); } }, set volume(v) { vol = v; if (master) master.gain.value = v; } };
+  // المتصفح ما يفتح الصوت إلا بلمسة، والآيفون ما يحسب إلا رفع الإصبع. اللي يدخل غرفة ما يضغط زر البداية بنفسه
+  for (const t of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, e => { if (e.isTrusted) ready(); }, { capture: true, passive: true });
+  document.addEventListener('visibilitychange', () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => { }); });
+  async function test() { ready(); if (!ac) return 'none'; await Promise.race([ac.resume().catch(() => { }), new Promise(r => setTimeout(r, 600))]); const g = ac.createGain(); g.gain.value = vol; g.connect(comp); for (const [f, d] of [[523, 0], [659, .16], [784, .32]]) tone(g, 'triangle', f, f, .3, .35, d); return ac.state; }
+  return { get locked() { return !!ac && ac.state !== 'running'; }, unlock: ready, test, hasSession: !!ses, set solo(b) { solo = b; if (ac) session(); }, set ambient(v) { ambV = v; level(); }, gun, prep, init, rain, play, groan, confirm, update, engine, pause: b => { if (ac && b) { tension.gain.setTargetAtTime(0, ac.currentTime, .2); engine(0); } }, set volume(v) { vol = v; level(); } };
 })();
 
 </script><script>
@@ -8562,7 +8581,13 @@ for (const e of document.querySelectorAll('[name=txt],[name=txt2]')) e.onchange 
 for (const e of document.querySelectorAll('[name=fixr]')) { e.checked = +e.value === +opt.fix; e.onchange = () => { opt.fix = +e.value; store.set('opt', opt); ratio = 1; slow = 0; easy = 0; drops = 0; frames = 0; gfxTip = 0; size(); }; }
 for (const e of document.querySelectorAll('[name=fps1],[name=fps2]')) e.onchange = () => { opt.fps = +e.value; store.set('opt', opt); fpsShow(); }; fpsShow();
 let gfxTip = 0; for (const e of document.querySelectorAll('[name=gfx],[name=gfx2]')) e.onchange = () => setGfx(+e.value); drawGfx();
-for (const [i, k] of [['sSens', 'sens'], ['sBright', 'bright'], ['sVol', 'vol']]) { $(i).value = opt[k]; $(i).oninput = e => { opt[k] = +e.target.value; if (k === 'vol') Snd.volume = opt.vol; store.set('opt', opt); }; }
+// الصوت: نفس الخيارات في الإعدادات والإيقاف
+opt.amb ??= 1; opt.solo ??= 1;
+function sound() { Snd.volume = opt.vol; Snd.ambient = opt.amb; Snd.solo = !!opt.solo; for (const [c, k] of [['.vVol', 'vol'], ['.vAmb', 'amb']]) for (const e of document.querySelectorAll(c)) e.value = opt[k]; for (const e of document.querySelectorAll('[name^=solo]')) e.checked = +e.value === opt.solo; }
+for (const [c, k] of [['.vVol', 'vol'], ['.vAmb', 'amb']]) for (const e of document.querySelectorAll(c)) e.oninput = () => { opt[k] = +e.value; sound(); store.set('opt', opt); };
+for (const e of document.querySelectorAll('[name^=solo]')) e.onchange = () => { opt.solo = +e.value; sound(); store.set('opt', opt); }; for (const e of document.querySelectorAll('.sil')) e.hidden = !Snd.hasSession;
+for (const b of document.querySelectorAll('.vTest')) b.onclick = async () => { const r = await Snd.test(); b.nextElementSibling.textContent = r !== 'running' ? 'المتصفح قافل الصوت. اضغط الزر مرة ثانية.' : !opt.vol ? 'الصوت العام على صفر، ارفعه.' : 'الصوت شغّال. إذا ما سمعت الرنّة، ارفع صوت الجهاز وتأكد من السماعة والبلوتوث.'; };
+for (const [i, k] of [['sSens', 'sens'], ['sBright', 'bright']]) { $(i).value = opt[k]; $(i).oninput = e => { opt[k] = +e.target.value; store.set('opt', opt); }; }
 const drawKeys = () => $('keys').innerHTML = (padc?.on ? padc.keys() : touch ? [] : [['WASD', 'مشي'], ['Shift', 'ركض'], ['يسار الماوس', 'إطلاق'], ['يمين الماوس', 'تصويب'], ['E', 'تفاعل'], ['R', 'تعبئة'], ['F', 'الكشاف / نور السيارة'], ['Enter', 'ملء الشاشة'], ['Tab', 'الشنطة والخريطة'], ['1 2 3', 'السلاح'], ['4', 'الكشاف باليد'], ['5', 'الفأس'], ['6', 'المجنوم'], ['7', 'الرشاش'], ['H', 'علاج سريع'], ['Q', 'لفّة سريعة'], ['0', 'مسدس الأشعة'], ['T', 'الجوال'], ['Esc', 'إيقاف']]).map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join(''); drawKeys();
 padc = Pad({
   Snd, key, mouse, rtl: true, toast, look: (x, y) => lookBy(x, y), mode: () => mode, panel: () => panel, close: () => show(null), pause: () => show('pause'), shake: () => P.shake,
@@ -8610,7 +8635,7 @@ async function boot() {
   for (const k of ['torch', 'knife', 'axe', 'pistol', 'shotgun', 'magnum', 'rifle', 'hunter', 'ray', ...SCI, 'baton', 'cane', 'duty', 'riot', 'smg', 'flare', ...Object.keys(GOLD).map(k => k + 'X')]) { const g = env[k] = Mod.viewmodel(k); g.visible = false; if (g.slide) { g.userData.slide = g.slide; g.userData.sz = g.slide.position.z; } vmScene.add(g); }
   Gfx.gun(vmScene, env); const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: Tex.tex(Tex.glint, false), color: 0xffc070, blending: THREE.AdditiveBlending, depthTest: false })); fl.visible = false; vmScene.add(fl);
   rays = Ray(api); sci = Sci(api); tel = Phone(api); gear = Gear(api); bosses = Bosses(api); lev = { pro: Intro(api), 2: Part2(api), 3: Part3(api), road: Drive(api), 4: Part4(api), f1: Drive(api, FCFG[1]), f2: Drive(api, FCFG[2]), 5: Part5(api), m1: Drive(api, MCFG[1]), m2: Drive(api, MCFG[2]), 6: Part6(api), d1: Drive(api, DCFG), ds: Stuck(api), 7: Part7(api), 8: Part8(api), 10: Part10(api, store), k1: Tanker(api, 1), k2: Tanker(api, 2) }; lev[9] = lev.k1; lev[12] = Trip(api); roles = Roles(api); net = Net(api, { begin, menu: () => menu(), die: die2, keep: () => { if (panel === 'dead') return; }, mode: () => mode, panel: () => panel, diff: () => +document.querySelector('[name=d]:checked').value, flow: v => { if (v) { flow1 = flow; flow = flows[v] ??= new Int16Array(flow.length).fill(-1); } else flow = flow1; }, hurtMe: (d, yaw) => { const s = net.sw; net.sw = 0; hurt(d, { yaw }); net.sw = s; }, noise: r => noise(r), gun: () => gun, fall: (e, part, dir, pw, j, pt, by) => fallen(e, part, dir, pw, j, pt, by), ghostShot }); lev[11] = Survive(api); load(1); await wait(10); makeThumbs(); const c0 = vm.cam; vm = env; Object.defineProperties(vm, { cam: { value: c0 }, fl: { value: fl } });
-  elog.seed(); size(); addEventListener('resize', size); Snd.volume = opt.vol; menu(); draw(.016, 0); $('loading').hidden = true; $('menu').hidden = false; if (window.ONLINE) { $('tOnL').hidden = $('tOnT').hidden = $('tOnA').hidden = true; $('tOnM').hidden = false; } if (window.ONLINE && /[?&](room=\d{5}|online)\b/.test(location.search)) { tab('mOn'); net.open(); } requestAnimationFrame(t => { last = t; frame(t); });
+  elog.seed(); size(); addEventListener('resize', size); sound(); menu(); draw(.016, 0); $('loading').hidden = true; $('menu').hidden = false; if (window.ONLINE) { $('tOnL').hidden = $('tOnT').hidden = $('tOnA').hidden = true; $('tOnM').hidden = false; } if (window.ONLINE && /[?&](room=\d{5}|online)\b/.test(location.search)) { tab('mOn'); net.open(); } requestAnimationFrame(t => { last = t; frame(t); });
   const h = window.claude?.hot; h?.snapshot?.(() => S && !P.dead && !S.flags.out ? { save: serialize() } : {}); h?.ready?.(d => { if (d?.save) { hotSave = moved(d.save); $('cont').hidden = false; } });
 }
 function makeThumbs() { const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .01, 10), l = new THREE.DirectionalLight(0xffeed4, 3.2); l.position.set(-1, 2, 2); s.environment = vmScene.environment; s.add(l, new THREE.HemisphereLight(0xaab4c4, 0x50402c, 1.3)); renderer.setPixelRatio(1); renderer.setSize(200, 200, false); renderer.setClearColor(0, 0); renderer.toneMappingExposure = 1.2;
